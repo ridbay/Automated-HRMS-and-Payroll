@@ -2,15 +2,8 @@ import { humanize } from '../../utils/humanize';
 import React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Wallet,
-  Users,
-  Receipt,
-  ShieldCheck,
-  Landmark,
-  AlertTriangle,
   CheckCircle2,
   ChevronRight,
-  Loader2,
   ArrowRight,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -22,7 +15,9 @@ import {
   useLoans,
   downloadRemittanceSchedule,
 } from "../../api/client";
-import { StatStrip, StatusBadge } from "../../components/ui";
+import { StatStrip, StatusBadge, EmptyState, Steps } from "../../components/ui";
+import { RUN_STAGES, runStage } from "./runStages";
+import { PageSkeleton } from "../../components/Skeleton";
 import { formatDate } from "../../utils/formatDate";
 
 // complianceTasks.type -> the remittance schedule endpoint's type param
@@ -50,11 +45,7 @@ const PayrollDashboard: React.FC = () => {
   const completeTask = useCompleteComplianceTask();
 
   if (isLoading) {
-    return (
-      <div className="flex h-panel items-center justify-center">
-        <Loader2 className="animate-spin text-indigo-600" size={24} />
-      </div>
-    );
+    return <PageSkeleton stats={6} />;
   }
 
   const {
@@ -77,42 +68,12 @@ const PayrollDashboard: React.FC = () => {
   const periodLabel = new Date(periodYear, periodMonth - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" });
 
   const stats = [
-    {
-      label: "Employees on Payroll",
-      value: employeeCount,
-      icon: <Users className="text-indigo-600" />,
-      bg: "bg-indigo-50",
-    },
-    {
-      label: "Gross Pay",
-      value: formatCurrency(totalGross),
-      icon: <Wallet className="text-emerald-700" />,
-      bg: "bg-emerald-50",
-    },
-    {
-      label: "Net Pay",
-      value: formatCurrency(totalNet),
-      icon: <Receipt className="text-indigo-600" />,
-      bg: "bg-indigo-50",
-    },
-    {
-      label: "Total Deductions",
-      value: formatCurrency(totalGross - totalNet),
-      icon: <Landmark className="text-amber-700" />,
-      bg: "bg-amber-50",
-    },
-    {
-      label: "Active Loans",
-      value: `${activeLoanCount} (${formatCurrency(activeLoanBalance)})`,
-      icon: <ShieldCheck className="text-rose-600" />,
-      bg: "bg-rose-50",
-    },
-    {
-      label: "Pending Compliance",
-      value: pendingComplianceCount,
-      icon: <AlertTriangle className={pendingComplianceCount > 0 ? "text-amber-700" : "text-emerald-700"} />,
-      bg: pendingComplianceCount > 0 ? "bg-amber-50" : "bg-emerald-50",
-    },
+    { label: "Employees on Payroll", value: employeeCount },
+    { label: "Gross Pay", value: formatCurrency(totalGross) },
+    { label: "Total Deductions", value: formatCurrency(totalGross - totalNet) },
+    { label: "Net Pay", value: formatCurrency(totalNet) },
+    { label: "Active Loans", value: `${activeLoanCount} (${formatCurrency(activeLoanBalance)})` },
+    { label: "Pending Compliance", value: pendingComplianceCount },
   ];
 
   const handleCompleteTask = (id: string) => {
@@ -151,21 +112,24 @@ const PayrollDashboard: React.FC = () => {
       </section>
 
       {/* KPI Cards */}
-      <StatStrip items={stats.map((s) => ({ label: s.label, value: s.value }))} />
+      <StatStrip items={stats} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Current Run Status */}
-          <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <section className="card p-6">
             <h3 className="text-base font-semibold text-slate-900 mb-6">
               {periodLabel} Run
             </h3>
+            <div className="mb-6">
+              <Steps label="Payroll run progress" steps={RUN_STAGES} current={runStage(currentRun?.status)} />
+            </div>
             {currentRun ? (
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <StatusBadge status={currentRun.status} />
-                  <p className="text-xl font-semibold text-slate-900 mt-3">{formatCurrency(currentRun.totalNet)} net</p>
-                  <p className="text-xs text-slate-500 font-medium mt-1">
+                  <p className="figure text-2xl mt-3">{formatCurrency(currentRun.totalNet)} net</p>
+                  <p className="text-xs text-slate-500 mt-1">
                     {currentRun.status === "paid" && currentRun.paidAt
                       ? `Paid ${formatDate(currentRun.paidAt)}`
                       : currentRun.status === "approved"
@@ -185,8 +149,8 @@ const PayrollDashboard: React.FC = () => {
             ) : (
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
-                  <p className="text-xl font-semibold text-slate-900">{formatCurrency(totalNet)} net (preview)</p>
-                  <p className="text-xs text-slate-500 font-medium mt-1">
+                  <p className="figure text-2xl">{formatCurrency(totalNet)} net (preview)</p>
+                  <p className="text-xs text-slate-500 mt-1">
                     No run submitted yet for {periodLabel} — figures shown are a live preview.
                   </p>
                 </div>
@@ -201,7 +165,7 @@ const PayrollDashboard: React.FC = () => {
 
             {exceptions.length > 0 && (
               <div className="mt-6 pt-6 border-t border-slate-200 space-y-3">
-                <p className="text-xs font-medium text-slate-500 mb-2">
+                <p className="text-xs text-slate-500 mb-2">
                   {exceptions.length} exception{exceptions.length === 1 ? "" : "s"} to resolve before running payroll
                 </p>
                 {exceptions.slice(0, 5).map((ex: any, i: number) => (
@@ -211,9 +175,9 @@ const PayrollDashboard: React.FC = () => {
                   >
                     <div>
                       <p className="text-xs font-semibold text-slate-900">{ex.employeeName}</p>
-                      <p className="text-xs font-medium text-slate-500">{ex.issue}</p>
+                      <p className="text-xs text-slate-500">{ex.issue}</p>
                     </div>
-                    <span className="text-xs font-medium text-slate-500">{humanize(ex.type)}</span>
+                    <span className="text-xs text-slate-500">{humanize(ex.type)}</span>
                   </div>
                 ))}
               </div>
@@ -221,12 +185,12 @@ const PayrollDashboard: React.FC = () => {
           </section>
 
           {/* Recent Runs */}
-          <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <section className="card p-6">
             <h3 className="text-base font-semibold text-slate-900 mb-6">
               Recent Runs
             </h3>
             {recentRuns.length === 0 ? (
-              <p className="text-sm text-slate-500 font-medium">No payroll runs yet.</p>
+              <p className="text-sm text-slate-500">No payroll runs yet.</p>
             ) : (
               <div className="divide-y divide-slate-200">
                 {recentRuns.map((r: any) => (
@@ -235,7 +199,7 @@ const PayrollDashboard: React.FC = () => {
                       <p className="text-sm font-semibold text-slate-900">
                         {new Date(r.periodYear, r.periodMonth - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" })}
                       </p>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs text-slate-500">
                         {formatCurrency(r.totalNet)} net
                       </p>
                     </div>
@@ -250,7 +214,7 @@ const PayrollDashboard: React.FC = () => {
         {/* Right column */}
         <div className="space-y-6">
           {/* Compliance */}
-          <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <section className="card p-6">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-base font-semibold text-slate-900">
                 Upcoming Remittances
@@ -260,10 +224,7 @@ const PayrollDashboard: React.FC = () => {
               )}
             </div>
             {upcomingRemittances.length === 0 ? (
-              <div className="p-6 text-center text-slate-500 border-2 border-dashed border-slate-200 rounded-xl">
-                <CheckCircle2 size={24} className="mx-auto mb-2 text-emerald-700 opacity-50" />
-                <p className="text-xs font-medium">No pending compliance tasks.</p>
-              </div>
+              <EmptyState icon={CheckCircle2} title="No pending compliance tasks." />
             ) : (
               <ul className="divide-y divide-slate-200">
                 {upcomingRemittances.map((t: any) => {
@@ -305,7 +266,7 @@ const PayrollDashboard: React.FC = () => {
             </h3>
             <div className="relative z-10 space-y-3 mb-6 max-h-56 overflow-y-auto scrollbar-hide">
               {loans.filter((l: any) => l.status === "active").length === 0 ? (
-                <p className="text-xs text-slate-500 font-medium">No active loans.</p>
+                <p className="text-xs text-slate-500">No active loans.</p>
               ) : (
                 loans
                   .filter((l: any) => l.status === "active")
@@ -323,7 +284,7 @@ const PayrollDashboard: React.FC = () => {
             </div>
             <button
               onClick={() => navigateTo("loans")}
-              className="btn btn-primary z-10 w-full"
+              className="btn btn-secondary w-full"
             >
               Manage Loans
             </button>

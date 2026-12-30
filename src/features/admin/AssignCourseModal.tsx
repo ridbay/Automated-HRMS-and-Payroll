@@ -61,17 +61,17 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 scrim z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl relative max-h-dialog flex flex-col">
-        <button onClick={onClose} className="absolute right-6 top-6 text-slate-500 hover:text-slate-600">
+        <button aria-label="Close" onClick={onClose} className="absolute right-6 top-6 text-slate-500 hover:text-slate-600">
           <X size={20} />
         </button>
         <h2 className="text-xl font-semibold text-slate-900 mb-1">Manage Assignments</h2>
-        <p className="text-sm text-slate-500 font-medium mb-6">{course.title}</p>
+        <p className="text-sm text-slate-500 mb-6">{course.title}</p>
 
         {enrollments && enrollments.length > 0 && (
           <div className="mb-4">
-            <p className="text-xs font-medium text-slate-500 mb-2">
+            <p className="text-xs text-slate-500 mb-2">
               Already assigned ({enrollments.length})
             </p>
             <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto pr-1">

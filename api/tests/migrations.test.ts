@@ -10,6 +10,7 @@ import * as schema from '../src/db/schema';
 import { InboxService } from '../src/services/inbox.service';
 import { EmployeeService } from '../src/services/employee.service';
 import { SurveyService } from '../src/services/survey.service';
+import { PayrollService } from '../src/services/payroll.service';
 import { LearningService } from '../src/services/learning.service';
 
 // Runs every migration into a real, empty SQLite database, the way D1 does.
@@ -146,5 +147,26 @@ describe('assigning a course to a department', () => {
     expect(await learning.assignDepartment('C1', 'A', 'Operations')).toMatchObject({ count: 2 });
     expect(await learning.assignDepartment('C1', 'A', 'Operations')).toMatchObject({ count: 0 });
     expect(await learning.getAllEnrollments('A')).toHaveLength(2);
+  });
+});
+
+describe('payroll defaults', () => {
+  it('are created once when several requests load them first', async () => {
+    const payroll = use(PayrollService as any) as any;
+    await Promise.all([1, 2, 3].flatMap(() => [payroll.getTaxBrackets('A'), payroll.getSalaryComponents('A')]));
+    expect(await payroll.getTaxBrackets('A')).toHaveLength(6);
+    expect(await payroll.getSalaryComponents('A')).toHaveLength(4);
+  });
+
+  it('lose their duplicates in the migration, keeping custom bands', () => {
+    const old = new Database(':memory:');
+    old.exec(`CREATE TABLE tax_brackets (id, company_id, min_income, max_income, rate_percent, sort_order);
+      CREATE TABLE salary_components (id, company_id, name, type, calculation_type, value, taxable, statutory, active, created_at);
+      INSERT INTO tax_brackets VALUES ('1','A',0,800000,0,0),('2','A',800001,NULL,15,1),('3','A',0,800000,0,0),('4','A',800001,NULL,15,1),
+        ('5','B',0,800000,0,0),('6','B',0,800000,0,1),('7','B',800001,NULL,20,2);
+      INSERT INTO salary_components VALUES ('1','A','Basic','earning','fixed',1,1,1,1,'t'),('2','A','Basic','earning','fixed',1,1,1,1,'t'),('3','A','Basic','earning','fixed',2,1,1,1,'t');`);
+    old.exec(readFileSync(join(DIR, '0053_unique_payroll_defaults.sql'), 'utf8'));
+    expect(old.prepare('SELECT id FROM tax_brackets ORDER BY id').pluck().all()).toEqual(['1', '2', '5', '7']);
+    expect(old.prepare('SELECT id FROM salary_components ORDER BY id').pluck().all()).toEqual(['1', '3']);
   });
 });

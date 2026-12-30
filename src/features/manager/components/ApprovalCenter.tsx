@@ -1,8 +1,8 @@
 import { humanize } from '../../../utils/humanize';
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Umbrella, History } from "lucide-react";
-import { Avatar } from "../../../components/ui";
+import { Avatar, EmptyState } from "../../../components/ui";
 import { formatDays } from "../../../utils/formatDate";
 
 interface ApprovalCenterProps {
@@ -33,14 +33,14 @@ const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
       layout
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="bg-white p-6 rounded-xl border border-slate-200 group"
+      className="card p-6 group"
     >
       <div className="flex flex-col md:flex-row justify-between gap-6 mb-6">
         <div className="flex items-start gap-4">
           <Avatar name={req.name} src={req.avatar} />
           <div>
             <h3 className="text-base font-semibold text-slate-900">{req.name}</h3>
-            <p className="text-xs font-medium text-slate-500 mb-1">
+            <p className="text-xs text-slate-500 mb-1">
               {humanize(req.type)}
             </p>
             <p className="text-xs text-slate-500">
@@ -126,19 +126,11 @@ const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
 
       {/* Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
-        <AnimatePresence mode="popLayout">
+        <>
           {activeTab === "pending" && (
             <>
               {approvals.leave.length === 0 ? (
-                <div className="col-span-full p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                  <Umbrella className="mx-auto w-16 h-16 text-slate-400 mb-4" />
-                  <h4 className="text-slate-500 font-semibold">
-                    Nothing pending
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-2">
-                    Your team's leave requests will show up here.
-                  </p>
-                </div>
+                <EmptyState icon={Umbrella} title="Nothing pending" className="card col-span-full">Your team's leave requests will show up here.</EmptyState>
               ) : (
                 approvals.leave.map((l: any) => (
                   <div key={l.id}>{renderLeaveCard(l)}</div>
@@ -148,17 +140,9 @@ const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
           )}
 
           {activeTab === "history" && (
-            <div className="col-span-full p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              <History className="mx-auto w-16 h-16 text-slate-400 mb-4" />
-              <h4 className="text-slate-500 font-semibold">
-                No recent history
-              </h4>
-              <p className="text-xs text-slate-500 mt-2">
-                Past approvals will appear here.
-              </p>
-            </div>
+            <EmptyState icon={History} title="No recent history" className="card col-span-full">Past approvals will appear here.</EmptyState>
           )}
-        </AnimatePresence>
+        </>
       </div>
     </div>
   );

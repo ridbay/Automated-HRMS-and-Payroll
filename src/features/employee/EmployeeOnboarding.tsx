@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Receipt,
   Landmark,
@@ -308,7 +308,7 @@ const EmployeeOnboarding: React.FC = () => {
       </div>
 
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-4xl bg-white rounded-xl shadow-xl overflow-hidden flex flex-col"
       >
@@ -323,17 +323,17 @@ const EmployeeOnboarding: React.FC = () => {
         </div>
 
         <div className="flex-1 p-6 overflow-y-auto max-h-panel">
-          <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+          <>
+            <motion.div key={step} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }}>
               {renderStep()}
             </motion.div>
-          </AnimatePresence>
+          </>
         </div>
 
         <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
           <button
             onClick={() => setStep(Math.max(1, step - 1))}
-            className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${step === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-100"}`}
+            className={`btn btn-secondary ${step === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-100"}`}
           >
             Go Back
           </button>

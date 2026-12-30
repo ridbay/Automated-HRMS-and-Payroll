@@ -2,13 +2,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-// Defined ConfettiParticleProps interface to fix type mismatch error on line 50
 interface ConfettiParticleProps {
   color: string;
   index: number;
 }
 
-// Typed ConfettiParticle as React.FC to correctly handle standard React props like 'key'
 const ConfettiParticle: React.FC<ConfettiParticleProps> = ({ color, index }) => {
   const randomX = Math.random() * 200 - 100;
   const randomY = Math.random() * -300 - 100;
@@ -25,11 +23,11 @@ const ConfettiParticle: React.FC<ConfettiParticleProps> = ({ color, index }) => 
         rotate: randomRotate 
       }}
       transition={{ 
-        duration: 2 + Math.random(), 
+        duration: 1.4 + Math.random() * 0.6, 
         ease: "easeOut",
         delay: index * 0.01 
       }}
-      className={`absolute w-3 h-3 rounded-sm ${color} z-toast pointer-events-none`}
+      className={`absolute ${index % 3 ? "w-1 h-3" : "w-2 h-2 rounded-full"} ${color} z-toast pointer-events-none`}
       style={{
         left: '50%',
         top: '50%',
@@ -43,16 +41,14 @@ interface CelebrationProps {
 }
 
 const Celebration: React.FC<CelebrationProps> = ({ active }) => {
-  if (!active) return null;
+  if (!active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
 
-  const colors = [
-    'bg-indigo-500', 'bg-rose-500', 'bg-emerald-500', 
-    'bg-amber-500', 'bg-indigo-500', 'bg-indigo-500'
-  ];
+  // Tenant brand first, with two accents.
+  const colors = ['bg-indigo-600', 'bg-indigo-400', 'bg-indigo-200', 'bg-emerald-500', 'bg-amber-400'];
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-toast flex items-center justify-center">
-      {Array.from({ length: 60 }).map((_, i) => (
+    <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-toast flex items-center justify-center">
+      {Array.from({ length: 48 }).map((_, i) => (
         <ConfettiParticle 
           key={i} 
           index={i} 

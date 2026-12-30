@@ -23,10 +23,10 @@ describe('RecruiterDashboard', () => {
     vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [], isLoading: false } as any);
   });
 
-  it('shows a loading spinner while either the report or requisitions are loading', () => {
+  it('shows a loading skeleton while either the report or requisitions are loading', () => {
     vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [], isLoading: true } as any);
     const { container } = render(<RecruiterDashboard />);
-    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('falls back to safe defaults when the report has not loaded any summary yet', () => {

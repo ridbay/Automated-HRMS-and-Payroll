@@ -77,17 +77,17 @@ const AdminLeaveRequests = () => {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-xs text-slate-500">
-              <th className="px-6 py-3 font-medium">Employee</th>
-              <th className="px-6 py-3 font-medium">Type</th>
-              <th className="px-6 py-3 font-medium">Dates</th>
-              <th className="px-6 py-3 text-right font-medium">Length</th>
-              <th className="px-6 py-3 font-medium">Status</th>
+              <th className="px-6 py-3">Employee</th>
+              <th className="px-6 py-3">Type</th>
+              <th className="px-6 py-3">Dates</th>
+              <th className="px-6 py-3 text-right">Length</th>
+              <th className="px-6 py-3">Status</th>
               <th className="px-6 py-3"><span className="sr-only">Action</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
             {filteredRequests.map((req: any) => (
-              <tr key={req.id} className="hover:bg-slate-50">
+              <tr key={req.id} >
                 <td className="px-6 py-3">
                   <div className="flex items-center gap-3">
                     <Avatar name={nameOf(req.employeeId)} src={employeeById.get(req.employeeId)?.avatar} />
@@ -122,7 +122,7 @@ const AdminLeaveRequests = () => {
 
       {/* Review Modal */}
       {selectedRequest && (
-        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 scrim flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="border-b border-slate-200 p-6">
               <h2 className="text-xl font-semibold text-slate-900">{nameOf(selectedRequest.employeeId)}</h2>

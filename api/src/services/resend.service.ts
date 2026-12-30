@@ -30,6 +30,8 @@ export interface SendEmailOptions {
   templateKey?: string;
   variables?: TemplateVariables;
   eventType?: string;
+  /** Ignore the company's own Resend account, whose owner could read the email there. */
+  platformSender?: boolean;
 }
 
 export interface SendEmailResult {
@@ -233,7 +235,7 @@ export class ResendService {
     // Resend rejects an email with no body, e.g. a workflow step without a template.
     if (!text && !html) text = subject;
 
-    const config = await this.getConfig(companyId);
+    const config = await this.getConfig(options.platformSender ? undefined : companyId);
     const summary = `To: ${to.join(', ')} | Subject: ${subject}`;
 
     if (!config.apiKey) {

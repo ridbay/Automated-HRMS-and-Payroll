@@ -26,7 +26,7 @@ import {
   useCancelTransition,
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
-import { StatStrip, Avatar } from "../../components/ui";
+import { StatStrip, Avatar, EmptyState } from "../../components/ui";
 import { formatDate } from "../../utils/formatDate";
 
 const DEVICE_CHECKLIST_ITEMS = ["MacBook Pro", "Office Keys", "ID Card", "Corporate Credit Card"];
@@ -256,17 +256,7 @@ const Onboarding: React.FC = () => {
           <Loader2 className="animate-spin text-indigo-600" size={24} />
         </div>
       ) : visibleWorkflows.length === 0 ? (
-        <div className="bg-white p-6 rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-center">
-          <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center mb-4">
-            {activeTab === "Onboarding" ? <UserPlus size={24} /> : <UserMinus size={24} />}
-          </div>
-          <h3 className="text-base font-semibold text-slate-900 mb-1">
-            No {activeTab.toLowerCase()} journeys yet
-          </h3>
-          <p className="text-slate-500 font-medium text-sm max-w-sm">
-            Start one to track its tasks and progress here.
-          </p>
-        </div>
+        <EmptyState icon={activeTab === "Onboarding" ? UserPlus : UserMinus} title={`No ${activeTab.toLowerCase()} journeys yet`} className="card">Start one to track its tasks and progress here.</EmptyState>
       ) : (
         <div className="space-y-4">
           {visibleWorkflows.map((workflow: Transition) => (
@@ -274,7 +264,7 @@ const Onboarding: React.FC = () => {
               key={workflow.id}
               layoutId={workflow.id}
               onClick={() => setSelectedWorkflowId(workflow.id)}
-              className="group bg-white p-6 rounded-xl border border-slate-200 transition-all cursor-pointer relative overflow-hidden"
+              className="card group p-6 transition-all cursor-pointer relative overflow-hidden"
             >
               <div className="flex flex-col md:flex-row items-center gap-6">
                 {/* Profile */}
@@ -284,7 +274,7 @@ const Onboarding: React.FC = () => {
                     <h3 className="text-base font-semibold text-slate-900 truncate">
                       {workflow.employeeName}
                     </h3>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {humanize(workflow.employee?.role) || "Unknown"}
                     </p>
                   </div>
@@ -319,11 +309,11 @@ const Onboarding: React.FC = () => {
                   <div className="text-center">
                     <p className="text-xl font-semibold text-slate-900">
                       {workflow.tasks.filter((t) => t.status === "completed").length}
-                      <span className="text-slate-400 text-sm">
+                      <span className="text-slate-500 text-sm">
                         / {workflow.tasks.length}
                       </span>
                     </p>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Tasks
                     </p>
                   </div>
@@ -334,7 +324,7 @@ const Onboarding: React.FC = () => {
                         { month: "short", day: "numeric" },
                       )}
                     </p>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Start Date
                     </p>
                   </div>
@@ -357,14 +347,14 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedWorkflowId(null)}
-              className="fixed inset-0 bg-slate-900/40 z-40"
+              className="fixed inset-0 scrim z-40"
             />
             <motion.div
               layoutId={selectedWorkflow.id}
               className="fixed inset-y-0 right-0 w-full max-w-2xl bg-white shadow-xl z-50 overflow-y-auto"
             >
               <div className="p-6 space-y-6">
-                <button
+                <button aria-label="Close"
                   onClick={() => setSelectedWorkflowId(null)}
                   className="btn btn-ghost btn-icon btn-sm absolute top-8 right-8"
                 >
@@ -382,7 +372,7 @@ const Onboarding: React.FC = () => {
                     Current Stage: {humanize(selectedWorkflow.stage)}
                   </p>
                   {selectedWorkflow.type === "Offboarding" && selectedWorkflow.reason && (
-                    <p className="text-slate-500 text-xs font-medium mt-2">
+                    <p className="text-slate-500 text-xs mt-2">
                       Reason: {selectedWorkflow.reason}
                       {selectedWorkflow.targetDate && ` · Last Day: ${formatDate(selectedWorkflow.targetDate)}`}
                     </p>
@@ -394,7 +384,7 @@ const Onboarding: React.FC = () => {
                   <h3 className="text-base font-semibold mb-1">
                     {selectedWorkflow.progress}%
                   </h3>
-                  <p className="text-xs font-medium text-slate-500 mb-6">
+                  <p className="text-xs text-slate-500 mb-6">
                     Workflow Completion
                   </p>
                   <div className="w-full h-3 bg-slate-50 rounded-full overflow-hidden">
@@ -408,7 +398,7 @@ const Onboarding: React.FC = () => {
                 {/* Tasks */}
                 <div className="space-y-6">
                   <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-indigo-600" />{" "}
+                    <CheckCircle2 size={16} className="text-slate-400" />{" "}
                     Action Items
                   </h3>
                   <div className="space-y-3">
@@ -437,13 +427,13 @@ const Onboarding: React.FC = () => {
                               {humanize(task.category)}
                             </span>
                             {task.dueDate && (
-                              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                              <span className="text-xs text-slate-500 flex items-center gap-1">
                                 <Calendar size={16} /> Due{" "}
                                 {formatDate(task.dueDate)}
                               </span>
                             )}
                             {task.assignedTo && (
-                              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                              <span className="text-xs text-slate-500 flex items-center gap-1">
                                 <Users size={16} /> {task.assignedTo}
                               </span>
                             )}
@@ -479,12 +469,12 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={resetOnboardingWizard}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              initial={{ scale: 0.98, opacity: 0, y: 8 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              exit={{ scale: 0.98, opacity: 0, y: 8 }}
               className="relative bg-white w-full max-w-4xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
@@ -496,7 +486,7 @@ const Onboarding: React.FC = () => {
                     <h2 className="text-xl font-semibold">
                       Start Onboarding
                     </h2>
-                    <p className="text-slate-500 text-xs font-medium mt-1">
+                    <p className="text-slate-500 text-xs mt-1">
                       Step {onboardingStep} of 4 • New Hire Journey
                     </p>
                   </div>
@@ -512,12 +502,12 @@ const Onboarding: React.FC = () => {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-                <AnimatePresence mode="wait">
+                <>
                   <motion.div
                     key={onboardingStep}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={{ opacity: 0, x: -8 }}
                   >
                     {onboardingStep === 1 && (
                       <div className="space-y-6 max-w-2xl mx-auto">
@@ -529,7 +519,7 @@ const Onboarding: React.FC = () => {
                               <Loader2 className="animate-spin text-indigo-600" size={24} />
                             </div>
                           ) : onboardingCandidates.length === 0 ? (
-                            <p className="text-sm font-medium text-slate-500 text-center py-6">
+                            <p className="text-sm text-slate-500 text-center py-6">
                               Everyone already has an active onboarding journey.
                             </p>
                           ) : (
@@ -542,7 +532,7 @@ const Onboarding: React.FC = () => {
                                 <Avatar name={emp.name} src={emp.avatar} />
                                 <div>
                                   <h4 className="font-semibold text-slate-900">{emp.name} {emp.lastName}</h4>
-                                  <p className="text-xs font-medium text-slate-500">{humanize(emp.role) || "Employee"} · {emp.department}</p>
+                                  <p className="text-xs text-slate-500">{humanize(emp.role) || "Employee"} · {emp.department}</p>
                                 </div>
                               </div>
                             ))
@@ -649,31 +639,31 @@ const Onboarding: React.FC = () => {
                         </p>
                         <div className="bg-slate-50 p-6 rounded-xl text-left border border-slate-200 mt-6 space-y-3">
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-500 font-medium text-xs">Employee</span>
+                            <span className="text-slate-500 text-xs">Employee</span>
                             <span className="font-semibold text-slate-900">
                               {employees?.find((e) => e.id === onboardingData.employeeId)?.name}{" "}
                               {employees?.find((e) => e.id === onboardingData.employeeId)?.lastName}
                             </span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-500 font-medium text-xs">Start Date</span>
+                            <span className="text-slate-500 text-xs">Start Date</span>
                             <span className="font-semibold text-slate-900">{onboardingData.startDate}</span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-500 font-medium text-xs">Checklist Items</span>
+                            <span className="text-slate-500 text-xs">Checklist Items</span>
                             <span className="font-semibold text-slate-900">{ONBOARDING_PREVIEW_TASKS.length + onboardingData.extraTasks.length}</span>
                           </div>
                         </div>
                       </div>
                     )}
                   </motion.div>
-                </AnimatePresence>
+                </>
               </div>
 
               <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
                 <button
                   onClick={() => setOnboardingStep((prev) => Math.max(1, prev - 1))}
-                  className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${onboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
+                  className={`btn btn-secondary ${onboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
                 >
                   Go Back
                 </button>
@@ -708,12 +698,12 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={resetOffboardingWizard}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              initial={{ scale: 0.98, opacity: 0, y: 8 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              exit={{ scale: 0.98, opacity: 0, y: 8 }}
               className="relative bg-white w-full max-w-4xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
@@ -725,7 +715,7 @@ const Onboarding: React.FC = () => {
                     <h2 className="text-xl font-semibold">
                       Initiate Offboarding
                     </h2>
-                    <p className="text-slate-500 text-xs font-medium mt-1">
+                    <p className="text-slate-500 text-xs mt-1">
                       Step {offboardingStep} of 4 • Employee Departure
                     </p>
                   </div>
@@ -741,12 +731,12 @@ const Onboarding: React.FC = () => {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-                <AnimatePresence mode="wait">
+                <>
                   <motion.div
                     key={offboardingStep}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={{ opacity: 0, x: -8 }}
                   >
                     {offboardingStep === 1 && (
                       <div className="space-y-6 max-w-2xl mx-auto">
@@ -758,7 +748,7 @@ const Onboarding: React.FC = () => {
                               <Loader2 className="animate-spin text-rose-600" size={24} />
                             </div>
                           ) : offboardingCandidates.length === 0 ? (
-                            <p className="text-sm font-medium text-slate-500 text-center py-6">
+                            <p className="text-sm text-slate-500 text-center py-6">
                               No active employees available to offboard.
                             </p>
                           ) : (
@@ -769,7 +759,7 @@ const Onboarding: React.FC = () => {
                                 <Avatar name={emp.name} src={emp.avatar} />
                                 <div>
                                   <h4 className="font-semibold text-slate-900">{emp.name} {emp.lastName}</h4>
-                                  <p className="text-xs font-medium text-slate-500">{humanize(emp.role) || 'Employee'}</p>
+                                  <p className="text-xs text-slate-500">{humanize(emp.role) || 'Employee'}</p>
                                 </div>
                               </div>
                             ))
@@ -880,13 +870,13 @@ const Onboarding: React.FC = () => {
                       </div>
                     )}
                   </motion.div>
-                </AnimatePresence>
+                </>
               </div>
 
               <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
                 <button
                   onClick={() => setOffboardingStep((prev) => Math.max(1, prev - 1))}
-                  className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${offboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
+                  className={`btn btn-secondary ${offboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
                 >
                   Go Back
                 </button>

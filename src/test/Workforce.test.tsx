@@ -164,7 +164,7 @@ describe('Workforce (admin)', () => {
 
       fireEvent.click(screen.getByLabelText('Edit Grace Hopper'));
       expect(screen.getByDisplayValue('Grace')).toBeInTheDocument();
-      expect(screen.getByText('Onboard New Talent')).toBeInTheDocument();
+      expect(screen.getByText('New employee')).toBeInTheDocument();
     });
   });
 
@@ -241,7 +241,7 @@ describe('Workforce (admin)', () => {
         expect.objectContaining({ name: 'Grace', email: 'grace@example.com', status: 'onboarding' }),
         expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
       );
-      expect(screen.queryByText('Onboard New Talent')).not.toBeInTheDocument();
+      expect(screen.queryByText('New employee')).not.toBeInTheDocument();
     });
 
     it('shows the temporary password modal after creating a brand-new employee', () => {

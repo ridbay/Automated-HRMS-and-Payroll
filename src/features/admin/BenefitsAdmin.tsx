@@ -39,7 +39,7 @@ import {
   useEmployees,
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
-import { StatStrip, Avatar } from "../../components/ui";
+import { StatStrip, Avatar, EmptyState } from "../../components/ui";
 
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(val || 0);
@@ -277,13 +277,11 @@ const BenefitsAdmin: React.FC = () => {
           {plansLoading ? (
             <div className="text-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
           ) : plans.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-slate-200 text-slate-500 font-medium text-xs">
-              No benefit plans yet — add your first HMO, pension, or perk plan.
-            </div>
+            <EmptyState icon={Shield} title="No benefit plans yet — add your first HMO, pension, or perk plan." className="card" />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {plans.map((plan: any) => (
-                <motion.div key={plan.id} className="bg-white p-6 rounded-xl border border-slate-200 relative group">
+                <motion.div key={plan.id} className="card p-6 relative group">
                   <div className="flex justify-between items-start mb-4">
                     <div className={`w-12 h-12 bg-slate-50 text-slate-700 rounded-lg flex items-center justify-center `}>
                       {PLAN_ICONS[plan.icon] || <Shield size={20} />}
@@ -293,7 +291,7 @@ const BenefitsAdmin: React.FC = () => {
                     </span>
                   </div>
                   <h3 className="text-base font-semibold text-slate-900 mb-1">{plan.name}</h3>
-                  <p className="text-xs font-medium text-slate-500 mb-4">{plan.provider || "In-house"} {plan.planTier ? `• ${plan.planTier}` : ""}</p>
+                  <p className="text-xs text-slate-500 mb-4">{plan.provider || "In-house"} {plan.planTier ? `• ${plan.planTier}` : ""}</p>
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 mb-4">
                     <div className="flex justify-between text-xs"><span className="text-slate-500 font-medium">Employer Cost</span><span className="font-semibold text-slate-900">{formatCurrency(plan.employerCost)}/mo</span></div>
                     <div className="flex justify-between text-xs"><span className="text-slate-500 font-medium">Employee Cost</span><span className="font-semibold text-slate-900">{formatCurrency(plan.employeeCost)}/mo</span></div>
@@ -322,10 +320,10 @@ const BenefitsAdmin: React.FC = () => {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
+                <thead className="border-b border-slate-200">
                   <tr>
                     <th className="px-6 py-3">Employee</th>
                     <th className="px-6 py-3">Plan</th>
@@ -336,23 +334,23 @@ const BenefitsAdmin: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {enrollmentsLoading ? (
-                    <tr><td colSpan={5} className="text-center py-12 text-slate-400 font-medium text-xs">Loading...</td></tr>
+                    <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-medium text-xs">Loading...</td></tr>
                   ) : enrollments.length === 0 ? (
-                    <tr><td colSpan={5} className="text-center py-12 text-slate-400 font-medium text-xs">No enrollments yet</td></tr>
+                    <tr><td colSpan={5} className="text-center py-12 text-slate-500 font-medium text-xs">No enrollments yet</td></tr>
                   ) : (
                     enrollments.map((e: any) => (
-                      <tr key={e.id} className="hover:bg-slate-50/50 transition-all">
+                      <tr key={e.id} >
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-3">
                             {e.employeeAvatar ? <Avatar name={e.employeeName} src={e.employeeAvatar} size="sm" /> : <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xs font-semibold">{(e.employeeName || "?").charAt(0)}</div>}
                             <div>
                               <p className="text-xs font-semibold text-slate-900">{e.employeeName}</p>
-                              <p className="text-xs text-slate-500 font-medium">{e.employeeDepartment || "—"}</p>
+                              <p className="text-xs text-slate-500">{e.employeeDepartment || "—"}</p>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-3"><span className="text-xs font-medium text-slate-700">{e.plan?.name || "—"}</span></td>
-                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500">{e.coverageLevel}</span></td>
+                        <td className="px-6 py-3"><span className="text-xs text-slate-500">{e.coverageLevel}</span></td>
                         <td className="px-6 py-3 text-center">
                           <span className={`px-3 py-1 rounded-lg text-xs font-medium ${
                             e.status === "enrolled" ? "bg-emerald-50 text-emerald-700" : e.status === "waived" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-500"
@@ -387,19 +385,17 @@ const BenefitsAdmin: React.FC = () => {
           {programsLoading ? (
             <div className="text-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
           ) : programs.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-slate-200 text-slate-500 font-medium text-xs">
-              No wellness programs yet — launch a step challenge or fitness program.
-            </div>
+            <EmptyState icon={Activity} title="No wellness programs yet — launch a step challenge or fitness program." className="card" />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {programs.map((p: any) => (
-                <motion.div key={p.id} className="bg-white p-6 rounded-xl border border-slate-200 group">
+                <motion.div key={p.id} className="card p-6 group">
                   <div className="flex justify-between items-start mb-4">
                     <div className="w-12 h-12 bg-amber-50 text-amber-700 rounded-lg flex items-center justify-center"><Activity size={20} /></div>
                     <span className={`px-3 py-1 rounded-lg text-xs font-medium ${p.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{humanize(p.status)}</span>
                   </div>
                   <h3 className="text-base font-semibold text-slate-900 mb-1">{p.title}</h3>
-                  <p className="text-xs font-medium text-slate-500 mb-4">{humanize(p.category)} • Goal: {p.goalTarget} {p.goalLabel}</p>
+                  <p className="text-xs text-slate-500 mb-4">{humanize(p.category)} • Goal: {p.goalTarget} {p.goalLabel}</p>
                   <button onClick={() => setViewingParticipantsFor(p.id)} className="btn btn-secondary w-full mb-3">
                     {p.participantCount} Participant{p.participantCount === 1 ? "" : "s"}
                   </button>
@@ -433,10 +429,10 @@ const BenefitsAdmin: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
+                <thead className="border-b border-slate-200">
                   <tr>
                     <th className="px-6 py-3">Employee</th>
                     <th className="px-6 py-3">Kind</th>
@@ -448,17 +444,17 @@ const BenefitsAdmin: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {claimsLoading ? (
-                    <tr><td colSpan={6} className="text-center py-12 text-slate-400 font-medium text-xs">Loading...</td></tr>
+                    <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-medium text-xs">Loading...</td></tr>
                   ) : claims.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center py-12 text-slate-400 font-medium text-xs">No claims here</td></tr>
+                    <tr><td colSpan={6} className="text-center py-12 text-slate-500 font-medium text-xs">No claims here</td></tr>
                   ) : (
                     claims.map((c: any) => (
-                      <tr key={c.id} className="hover:bg-slate-50/50 transition-all">
+                      <tr key={c.id} >
                         <td className="px-6 py-3">
                           <p className="text-xs font-semibold text-slate-900">{c.employeeName}</p>
-                          <p className="text-xs text-slate-500 font-medium">{c.employeeDepartment || "—"}</p>
+                          <p className="text-xs text-slate-500">{c.employeeDepartment || "—"}</p>
                         </td>
-                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500 capitalize">{c.kind}</span></td>
+                        <td className="px-6 py-3"><span className="text-xs text-slate-500 capitalize">{c.kind}</span></td>
                         <td className="px-6 py-3"><span className="text-xs font-medium text-slate-700">{humanize(c.category)}</span></td>
                         <td className="px-6 py-3 text-right font-mono text-sm font-semibold text-slate-900">{formatCurrency(c.amount)}</td>
                         <td className="px-6 py-3 text-center">
@@ -473,7 +469,7 @@ const BenefitsAdmin: React.FC = () => {
                               <button aria-label="Reject" title="Reject" onClick={() => handleReviewClaim(c, "rejected")} className="btn btn-danger-quiet btn-icon"><XCircle size={16} /></button>
                             </div>
                           ) : (
-                            <span className="text-xs font-medium text-slate-500">{c.reviewedByName ? `by ${c.reviewedByName}` : "—"}</span>
+                            <span className="text-xs text-slate-500">{c.reviewedByName ? `by ${c.reviewedByName}` : "—"}</span>
                           )}
                         </td>
                       </tr>
@@ -491,11 +487,11 @@ const BenefitsAdmin: React.FC = () => {
       {/* Plan modal */}
       <AnimatePresence>
         {planModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center scrim p-4">
+            <motion.div initial={{ scale: 0.98, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, y: 8 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">{editingPlanId ? "Edit Plan" : "New Benefit Plan"}</h3>
-                <button onClick={() => setPlanModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
+                <button aria-label="Close" onClick={() => setPlanModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -572,11 +568,11 @@ const BenefitsAdmin: React.FC = () => {
       {/* Enroll modal */}
       <AnimatePresence>
         {enrollModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center scrim p-4">
+            <motion.div initial={{ scale: 0.98, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, y: 8 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">Enroll Employee</h3>
-                <button onClick={() => setEnrollModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
+                <button aria-label="Close" onClick={() => setEnrollModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
               <div className="space-y-4">
                 <div>
@@ -615,11 +611,11 @@ const BenefitsAdmin: React.FC = () => {
       {/* Program modal */}
       <AnimatePresence>
         {programModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center scrim p-4">
+            <motion.div initial={{ scale: 0.98, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, y: 8 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">{editingProgramId ? "Edit Program" : "New Wellness Program"}</h3>
-                <button onClick={() => setProgramModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
+                <button aria-label="Close" onClick={() => setProgramModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
@@ -675,14 +671,14 @@ const BenefitsAdmin: React.FC = () => {
       {/* Participants modal */}
       <AnimatePresence>
         {viewingParticipantsFor && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl max-h-dialog overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center scrim p-4">
+            <motion.div initial={{ scale: 0.98, y: 8 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, y: 8 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">Participants</h3>
-                <button onClick={() => setViewingParticipantsFor(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
+                <button aria-label="Close" onClick={() => setViewingParticipantsFor(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
               {participants.length === 0 ? (
-                <p className="text-center py-6 text-slate-400 font-medium text-xs">No participants yet</p>
+                <p className="text-center py-6 text-slate-500 font-medium text-xs">No participants yet</p>
               ) : (
                 <div className="space-y-3">
                   {participants.map((p: any) => (
@@ -690,7 +686,7 @@ const BenefitsAdmin: React.FC = () => {
                       {p.employeeAvatar ? <Avatar name={p.employeeName} src={p.employeeAvatar} /> : <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-slate-500 text-xs font-semibold">{(p.employeeName || "?").charAt(0)}</div>}
                       <div className="flex-1">
                         <p className="text-xs font-semibold text-slate-900">{p.employeeName}</p>
-                        <p className="text-xs text-slate-500 font-medium">{p.progress} progress • {humanize(p.status)}</p>
+                        <p className="text-xs text-slate-500">{p.progress} progress • {humanize(p.status)}</p>
                       </div>
                     </div>
                   ))}

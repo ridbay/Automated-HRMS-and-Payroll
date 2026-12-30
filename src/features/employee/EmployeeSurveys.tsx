@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useActiveSurveys } from '../../api/survey.client';
 import { TakeSurveyModal } from './TakeSurveyModal';
+import { EmptyState } from "../../components/ui";
 
 const EmployeeSurveys: React.FC = () => {
   const { data: surveys = [], isLoading } = useActiveSurveys();
@@ -49,15 +50,7 @@ const EmployeeSurveys: React.FC = () => {
       </div>
 
       {surveys.length === 0 ? (
-        <div className="flex flex-col items-center justify-center min-h-panel text-center">
-          <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
-            <ClipboardList size={24} className="text-indigo-300" />
-          </div>
-          <h2 className="text-xl font-semibold text-slate-700 mb-2">No active surveys</h2>
-          <p className="text-sm text-slate-500 font-medium max-w-xs">
-            Your HR team hasn't published any surveys yet. Check back later.
-          </p>
-        </div>
+        <EmptyState icon={ClipboardList} title="No active surveys" className="card">Your HR team hasn't published any surveys yet. Check back later.</EmptyState>
       ) : (
         <div className="space-y-6">
           {pending.length > 0 && (
@@ -69,10 +62,10 @@ const EmployeeSurveys: React.FC = () => {
                 {pending.map((survey: any, i: number) => (
                   <motion.div
                     key={survey.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="bg-white rounded-xl border border-slate-200 hover:border-indigo-200 transition-all overflow-hidden group"
+                    className="card card-link hover:border-indigo-200 overflow-hidden group"
                   >
                     <div className="p-6 space-y-4">
                       <div className="flex items-start justify-between gap-4">
@@ -86,13 +79,13 @@ const EmployeeSurveys: React.FC = () => {
                       <div>
                         <h3 className="font-semibold text-slate-900 text-base">{survey.title}</h3>
                         {survey.description && (
-                          <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
+                          <p className="text-xs text-slate-500 mt-2 line-clamp-2">
                             {survey.description}
                           </p>
                         )}
                       </div>
                       <div className="flex items-center justify-between pt-2 border-t border-slate-200">
-                        <span className="text-xs font-medium text-slate-500">
+                        <span className="text-xs text-slate-500">
                           {survey.questionCount ?? survey.questions?.length ?? '—'} questions
                         </span>
                         <button
@@ -116,10 +109,10 @@ const EmployeeSurveys: React.FC = () => {
                 {completed.map((survey: any, i: number) => (
                   <motion.div
                     key={survey.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="bg-white rounded-xl border border-slate-200 opacity-75 overflow-hidden"
+                    className="card opacity-75 overflow-hidden"
                   >
                     <div className="p-6 space-y-4">
                       <div className="flex items-start justify-between gap-4">
@@ -133,13 +126,13 @@ const EmployeeSurveys: React.FC = () => {
                       <div>
                         <h3 className="font-semibold text-slate-700 text-base">{survey.title}</h3>
                         {survey.description && (
-                          <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
+                          <p className="text-xs text-slate-500 mt-2 line-clamp-2">
                             {survey.description}
                           </p>
                         )}
                       </div>
                       <div className="pt-2 border-t border-slate-200">
-                        <span className="text-xs font-medium text-slate-500">
+                        <span className="text-xs text-slate-500">
                           Thank you for your feedback
                         </span>
                       </div>

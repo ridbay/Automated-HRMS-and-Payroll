@@ -4,6 +4,8 @@ import { D1Database } from '@cloudflare/workers-types';
 import { sign, verify } from 'hono/jwt';
 import { employees } from '../models/employee.model';
 import * as schema from '../db/schema';
+import { Bindings } from '../types';
+import { ResendService } from './resend.service';
 
 // Helper for PBKDF2 hashing
 export const hashPassword = async (password: string, salt: string): Promise<string> => {
@@ -37,7 +39,7 @@ export const generateSalt = (): string => {
 export class AuthService {
   private db;
 
-  constructor(dbBinding: D1Database) {
+  constructor(private dbBinding: D1Database) {
     this.db = drizzle(dbBinding, { schema });
   }
 
@@ -190,22 +192,16 @@ export class AuthService {
     };
   }
 
-  async requestPasswordReset(email: string, jwtSecret: string) {
+  /** Emails a reset link. The token must never reach the caller, who is anonymous. */
+  async sendPasswordReset(email: string, jwtSecret: string, env: Bindings) {
     const normalizedEmail = (email || '').toLowerCase().trim();
-    if (!normalizedEmail) {
-      throw new Error('Email is required');
-    }
-
     const employee = await this.db.query.employees.findFirst({
       where: eq(schema.employees.email, normalizedEmail),
     });
+    if (!employee?.companyId) return;
 
-    if (!employee) {
-      return {
-        success: true,
-        message: 'If an account exists with this email address, password reset instructions have been dispatched.',
-      };
-    }
+    // From config, never the request's Origin: a forged one would send the token elsewhere.
+    if (!env.APP_URL) throw new Error('APP_URL is not set, so no password reset link can be sent');
 
     // Sign a temporary reset token (valid for 15 minutes)
     const payload = {
@@ -218,12 +214,20 @@ export class AuthService {
 
     const resetToken = await sign(payload, jwtSecret);
 
-    return {
-      success: true,
-      message: 'Password reset token generated successfully.',
-      resetToken,
-      email: employee.email,
-    };
+    // In the fragment, which browsers never send to a server or in a referrer.
+    const link = `${env.APP_URL.replace(/\/$/, '')}/#reset=${resetToken}`;
+
+    const result = await new ResendService(this.dbBinding, env).sendEmail({
+      companyId: employee.companyId,
+      platformSender: true,
+      to: employee.email,
+      subject: 'Reset your ZenHR password',
+      text: `Hello ${employee.name},\n\nUse this link to choose a new password. It works once and expires in 15 minutes.\n\n${link}\n\nIf you did not ask for this, ignore this email. Your password has not changed.`,
+      eventType: 'auth.password_reset',
+    });
+    if (!result.success) throw new Error(`Password reset email failed: ${result.error}`);
+    // No Resend key on a developer's machine: print the link instead.
+    if (result.simulated && /^http:\/\/localhost\b/.test(env.APP_URL)) console.log(`Password reset link: ${link}`);
   }
 
   async resetPassword(token: string, newPassword: string, jwtSecret: string) {
@@ -273,6 +277,7 @@ export class AuthService {
     return {
       success: true,
       message: 'Password has been reset successfully. You may now log in.',
+      email: employee.email,
     };
   }
 }

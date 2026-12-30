@@ -35,8 +35,8 @@ describe('JobApplicationForm (public, unauthenticated)', () => {
   it('submits only the fields that were actually filled in, plus the resume file when attached', () => {
     render(<JobApplicationForm companyIdentifier="zenhr" position={position} onClose={vi.fn()} />);
 
-    fireEvent.change(screen.getByPlaceholderText('Full name *'), { target: { value: 'Ada Lovelace' } });
-    fireEvent.change(screen.getByPlaceholderText('Email *'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Full name *'), { target: { value: 'Ada Lovelace' } });
+    fireEvent.change(screen.getByLabelText('Email *'), { target: { value: 'ada@example.com' } });
     const resumeFile = new File(['resume content'], 'resume.pdf', { type: 'application/pdf' });
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [resumeFile] } });
     fireEvent.click(screen.getByText('Submit Application'));
@@ -66,8 +66,8 @@ describe('JobApplicationForm (public, unauthenticated)', () => {
     mockMutate.mockImplementation((_payload, { onError }) => onError({ message: 'Email already applied to this role.' }));
     render(<JobApplicationForm companyIdentifier="zenhr" position={position} onClose={vi.fn()} />);
 
-    fireEvent.change(screen.getByPlaceholderText('Full name *'), { target: { value: 'Ada Lovelace' } });
-    fireEvent.change(screen.getByPlaceholderText('Email *'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Full name *'), { target: { value: 'Ada Lovelace' } });
+    fireEvent.change(screen.getByLabelText('Email *'), { target: { value: 'ada@example.com' } });
     fireEvent.click(screen.getByText('Submit Application'));
 
     expect(screen.getByText('Email already applied to this role.')).toBeInTheDocument();
@@ -78,6 +78,6 @@ describe('JobApplicationForm (public, unauthenticated)', () => {
     render(<JobApplicationForm companyIdentifier="zenhr" position={position} onClose={vi.fn()} />);
 
     expect(screen.getByText('Application Received')).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText('Full name *')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Full name *')).not.toBeInTheDocument();
   });
 });

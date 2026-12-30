@@ -41,6 +41,18 @@ const Header: React.FC = () => {
     setShowAssistant(true);
   };
 
+  // Escape closes the small menus. Dialogs have their own handler in App.
+  useEffect(() => {
+    if (!showProfileMenu && !showNotifications) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setShowProfileMenu(false);
+      setShowNotifications(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showProfileMenu, showNotifications]);
+
   // Global ⌘+K shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +68,7 @@ const Header: React.FC = () => {
   if (!user) return null;
 
   return (
-    <header className="relative z-40 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 md:px-6">
+    <header className="app-header relative z-40 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 md:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <button
           onClick={toggleMobileSidebar}
@@ -69,11 +81,11 @@ const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowCommandPalette(true)}
-          className="hidden h-10 w-full max-w-sm items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-left text-sm text-slate-500 transition-colors hover:border-slate-400 md:flex"
+          className="hidden h-10 w-full max-w-sm items-center gap-2 rounded-lg bg-slate-100 pl-3 pr-2 text-left text-sm text-slate-500 transition-colors hover:bg-slate-200/70 md:flex"
         >
           <Search size={16} />
           <span className="flex-1 truncate">Search</span>
-          <kbd className="font-sans text-xs text-slate-500">⌘K</kbd>
+          <kbd className="kbd">⌘K</kbd>
         </button>
       </div>
 
@@ -98,7 +110,7 @@ const Header: React.FC = () => {
 
         <form
           onSubmit={handleAiSubmit}
-          className="mr-2 hidden h-10 w-80 items-center rounded-lg border border-slate-300 bg-white transition-colors focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600 hover:border-slate-400 lg:flex"
+          className="mr-2 hidden h-10 w-80 items-center rounded-lg border border-transparent bg-slate-100 transition-colors focus-within:border-indigo-600 focus-within:bg-white hover:bg-slate-200/70 focus-within:hover:bg-white lg:flex"
         >
           <button
             type="button"
@@ -132,7 +144,7 @@ const Header: React.FC = () => {
             className="btn btn-ghost btn-icon relative"
           >
             <Bell size={20} />
-            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-600" />}
+            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-600 ring-2 ring-white" />}
           </button>
           <NotificationDropdown isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
         </div>
@@ -154,11 +166,11 @@ const Header: React.FC = () => {
               <>
                 <div className="fixed inset-0 z-drawer" onClick={() => setShowProfileMenu(false)} />
                 <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.12 }}
-                  className="absolute right-0 z-drawer mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.14 }}
+                  className="menu absolute right-0 z-drawer mt-2 w-64 origin-top-right p-2"
                 >
                   <div className="mb-2 border-b border-slate-200 px-3 pb-3 pt-1">
                     <p className="truncate text-sm text-slate-900">{user.email}</p>

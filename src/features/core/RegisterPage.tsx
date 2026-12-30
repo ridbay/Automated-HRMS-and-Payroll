@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Zap, Mail, Lock, Eye, EyeOff, 
-  ArrowRight, Building2, User
-} from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { User as UserType } from '../../types/index';
+import AuthLayout from './AuthLayout';
 
 interface RegisterPageProps {
   onLogin: (user: UserType, token: string) => void;
@@ -54,34 +51,31 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4">
-      <div className="mb-6 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-          <Zap size={16} fill="currentColor" />
-        </span>
-        <span className="text-xl font-semibold text-slate-900">ZenHR</span>
-      </div>
-
-      <div className="card w-full max-w-lg p-6">
-          <h1 className="mb-6 text-xl font-semibold text-slate-900">Create your company account</h1>
-
+    <AuthLayout
+      wide
+      title="Create your company account"
+      description="You become its first administrator. Add your people and pay settings once you are in."
+      footer={
+        <>
+          Already have an account? <button type="button" onClick={onNavigateLogin} className="btn-link">Log in</button>
+        </>
+      }
+    >
           <form onSubmit={handleRegister} className="space-y-4">
             {errorMsg && (
-              <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
                 {errorMsg}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="label">Company Name</label>
+                <label htmlFor="reg-company" className="label">Company Name</label>
                 <div className="relative">
-                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                  <input 
-                    type="text" 
+                  <input id="reg-company" type="text" 
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    className="field pl-12"
+                    className="field"
                     placeholder="Acme Corp"
                     required
                   />
@@ -89,14 +83,12 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
               </div>
 
               <div className="space-y-1">
-                <label className="label">Industry</label>
+                <label htmlFor="reg-industry" className="label">Industry</label>
                 <div className="relative">
-                  <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                  <input 
-                    type="text" 
+                  <input id="reg-industry" type="text" 
                     value={industry}
                     onChange={(e) => setIndustry(e.target.value)}
-                    className="field pl-12"
+                    className="field"
                     placeholder="Technology"
                     required
                   />
@@ -104,16 +96,14 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
-                <label className="label">First Name</label>
+                <label htmlFor="reg-first" className="label">First Name</label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                  <input 
-                    type="text" 
+                  <input id="reg-first" type="text" 
                     value={adminFirstName}
                     onChange={(e) => setAdminFirstName(e.target.value)}
-                    className="field pl-12"
+                    className="field"
                     placeholder="Jane"
                     required
                   />
@@ -121,14 +111,12 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
               </div>
 
               <div className="space-y-1">
-                <label className="label">Last Name</label>
+                <label htmlFor="reg-last" className="label">Last Name</label>
                 <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                  <input 
-                    type="text" 
+                  <input id="reg-last" type="text" 
                     value={adminLastName}
                     onChange={(e) => setAdminLastName(e.target.value)}
-                    className="field pl-12"
+                    className="field"
                     placeholder="Doe"
                     required
                   />
@@ -137,14 +125,12 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
             </div>
 
             <div className="space-y-1">
-              <label className="label">Work Email Address</label>
+              <label htmlFor="reg-email" className="label">Work Email Address</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                <input 
-                  type="email" 
+                <input id="reg-email" type="email" 
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  className="field pl-12"
+                  className="field"
                   placeholder="name@company.com"
                   required
                 />
@@ -152,14 +138,12 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
             </div>
 
             <div className="space-y-1">
-              <label className="label">Password</label>
+              <label htmlFor="reg-password" className="label">Password</label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                <input 
-                  type={showPassword ? "text" : "password"} 
+                <input id="reg-password" type={showPassword ? "text" : "password"} 
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
-                  className="field pl-12 pr-12"
+                  className="field pr-12"
                   placeholder="••••••••"
                   required
                   minLength={6}
@@ -187,14 +171,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onLogin, onNavigateLogin })
               )}
             </button>
           </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-500">
-              Already have an account? <button onClick={onNavigateLogin} className="btn-link">Log in</button>
-            </p>
-          </div>
-        </div>
-    </div>
+    </AuthLayout>
   );
 };
 

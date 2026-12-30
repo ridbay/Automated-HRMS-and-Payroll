@@ -54,10 +54,10 @@ describe('MyPayroll', () => {
     vi.mocked(client.useMyPayslips).mockReturnValue({ data: [], isLoading: false } as any);
   });
 
-  it('shows a loading spinner while any of profile/compensation/payslips are loading', () => {
+  it('shows a loading skeleton while any of profile/compensation/payslips are loading', () => {
     vi.mocked(client.useMyPayslips).mockReturnValue({ data: [], isLoading: true } as any);
     const { container } = render(<MyPayroll />);
-    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('shows the empty state when there are no payslips yet', () => {

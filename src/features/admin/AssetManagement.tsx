@@ -125,7 +125,7 @@ const AssetManagement: React.FC = () => {
       <StatStrip items={stats.map((s) => ({ label: s.label, value: s.value, hint: s.sub }))} />
 
       {/* Main Content */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="card overflow-hidden">
         {/* Toolbar */}
         <div className="p-6 border-b border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-50/50">
           <div className="tabs">
@@ -198,7 +198,7 @@ const AssetManagement: React.FC = () => {
                       {humanize(asset.status)}
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs text-slate-500">
                     SN: {asset.serialNumber} • Purchased:{" "}
                     {formatDate(asset.purchaseDate)}
                   </p>
@@ -213,13 +213,13 @@ const AssetManagement: React.FC = () => {
                         <p className="text-xs font-medium text-slate-700">
                           {[assignee.name, assignee.lastName].filter(Boolean).join(" ")}
                         </p>
-                        <p className="text-xs text-slate-500 font-medium">
+                        <p className="text-xs text-slate-500">
                           {assignee.department}
                         </p>
                       </div>
                     </div>
                   ) : (
-                    <span className="text-xs font-medium text-slate-400">
+                    <span className="text-xs font-medium text-slate-500">
                       Unassigned
                     </span>
                   )}
@@ -230,7 +230,7 @@ const AssetManagement: React.FC = () => {
                   <p className="text-xs font-semibold text-slate-900 tabular-nums">
                     ₦{asset.value.toLocaleString()}
                   </p>
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs text-slate-500">
                     Value
                   </p>
                 </div>

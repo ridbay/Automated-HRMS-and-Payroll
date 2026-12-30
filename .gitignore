@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Secrets (.env.production holds only the public API URL)
+.env
+
 # Wrangler local secrets and temp/state
 api/.dev.vars
 .wrangler

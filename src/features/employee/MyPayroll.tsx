@@ -1,8 +1,10 @@
 import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Download, Eye, EyeOff, FileText, Printer, History, ArrowLeft, ChevronRight } from "lucide-react";
-import { PageHeader, Section } from "../../components/ui";
+import { motion } from "framer-motion";
+import { PageSkeleton } from "../../components/Skeleton";
+import { Rosette } from "../../components/Guilloche";
+import { Download, Eye, EyeOff, FileText, Printer, History, ArrowLeft, ChevronRight, Wallet } from "lucide-react";
+import { PageHeader, Section, EmptyState } from "../../components/ui";
 import { formatDate } from "../../utils/formatDate";
 import {
   PieChart,
@@ -19,6 +21,7 @@ import { useMyCompensation, useMyPayslips, useMyProfile } from "../../api/client
 import { useBranding } from "../../context/BrandingContext";
 import { allowanceLines, deductionLines, totalDeductions } from "../../utils/payslip";
 import { CHART, axisTick } from "../../utils/chart";
+import { chartTooltip } from "../../components/Chart";
 
 const formatCurrency = (val: number | undefined | null) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" }).format(val || 0);
@@ -97,50 +100,48 @@ const MyPayroll: React.FC = () => {
   const renderDashboard = () => {
     if (!latestPayslip) {
       return (
-        <div className="card p-6 text-center">
-          <h2 className="text-base font-semibold text-slate-900">No payslips yet</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Your first one appears here once payroll has been run and paid.
-          </p>
-        </div>
+        <EmptyState icon={Wallet} title="No payslips yet" className="card">Your first one appears here once payroll has been run and paid.</EmptyState>
       );
     }
     return (
       <div className="space-y-6 pb-12">
-        <section className="card p-6">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <div className="flex items-center gap-1">
-                <p className="text-sm text-slate-500">
-                  Take-home pay, {periodLabel(latestPayslip.periodMonth, latestPayslip.periodYear)}
-                </p>
-                <button
-                  onClick={() => setShowValues(!showValues)}
-                  aria-label={showValues ? "Hide amounts" : "Show amounts"}
-                  title={showValues ? "Hide amounts" : "Show amounts"}
-                  className="btn btn-ghost btn-icon btn-sm"
-                >
-                  {showValues ? <Eye size={16} /> : <EyeOff size={16} />}
-                </button>
+        <section className="card overflow-hidden">
+          <div className="ink on-ink relative overflow-hidden p-6 md:p-8">
+            <Rosette className="absolute -right-12 -top-24 h-96 w-96 text-indigo-400/60" />
+            <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div>
+                <div className="flex items-center gap-1">
+                  <p className="text-sm text-white/70">
+                    Take-home pay, {periodLabel(latestPayslip.periodMonth, latestPayslip.periodYear)}
+                  </p>
+                  <button
+                    onClick={() => setShowValues(!showValues)}
+                    aria-label={showValues ? "Hide amounts" : "Show amounts"}
+                    title={showValues ? "Hide amounts" : "Show amounts"}
+                    className="flex h-10 w-10 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    {showValues ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </button>
+                </div>
+                <p className="font-display text-3xl font-semibold tabular-nums text-white">{money(latestPayslip.netPay)}</p>
+                {latestPayslip.paidAt && (
+                  <p className="mt-2 text-sm text-white/70">Paid {formatDate(latestPayslip.paidAt)}</p>
+                )}
               </div>
-              <p className="text-3xl font-semibold tabular-nums text-slate-900">{money(latestPayslip.netPay)}</p>
-              {latestPayslip.paidAt && (
-                <p className="mt-1 text-sm text-slate-500">Paid {formatDate(latestPayslip.paidAt)}</p>
-              )}
+              <button onClick={() => openPayslip(latestPayslip)} className="btn bg-white text-slate-900 hover:bg-slate-100">
+                <FileText size={16} /> View payslip
+              </button>
             </div>
-            <button onClick={() => openPayslip(latestPayslip)} className="btn btn-primary">
-              <FileText size={16} /> View payslip
-            </button>
           </div>
-          <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
               { label: "Gross pay", value: latestPayslip.grossPay },
               { label: "Deductions", value: totalDeductions(latestPayslip) },
               { label: `Gross pay so far in ${latestPayslip.periodYear}`, value: ytdGross },
             ].map((item) => (
-              <div key={item.label}>
+              <div key={item.label} className="flex items-baseline justify-between gap-4 p-4 sm:block sm:px-6">
                 <dt className="text-sm text-slate-500">{item.label}</dt>
-                <dd className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{money(item.value)}</dd>
+                <dd className="figure text-xl sm:mt-1">{money(item.value)}</dd>
               </div>
             ))}
           </dl>
@@ -184,7 +185,7 @@ const MyPayroll: React.FC = () => {
           <ArrowLeft size={16} /> Back to Dashboard
         </button>
 
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden print:border-none">
+        <div className="card overflow-hidden print:border-none">
           <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start print:bg-white print:text-black text-slate-900">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center print:border print:border-black">
@@ -192,11 +193,11 @@ const MyPayroll: React.FC = () => {
               </div>
               <div>
                 <h2 className="text-xl font-semibold">{companyName}</h2>
-                <p className="text-slate-500 text-xs font-medium print:text-slate-500">Payroll Department</p>
+                <p className="text-slate-500 text-xs print:text-slate-500">Payroll Department</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-xs font-medium text-slate-500 mb-1">Payslip For</p>
+              <p className="text-xs text-slate-500 mb-1">Payslip For</p>
               <h3 className="text-base font-semibold">{periodLabel(displayedPayslip.periodMonth, displayedPayslip.periodYear)}</h3>
               {displayedPayslip.paidAt && <p className="text-xs text-emerald-700 font-medium mt-1 print:text-black">Paid on {formatDate(displayedPayslip.paidAt)}</p>}
             </div>
@@ -204,19 +205,19 @@ const MyPayroll: React.FC = () => {
 
           <div className="p-6 border-b border-slate-200 bg-slate-50/50 flex flex-wrap gap-y-6 justify-between">
             <div>
-              <p className="text-xs font-medium text-slate-500 mb-1">Employee</p>
+              <p className="text-xs text-slate-500 mb-1">Employee</p>
               <p className="text-sm font-semibold text-slate-900">{profile?.name} {profile?.lastName}</p>
-              <p className="text-xs text-slate-500 font-medium">ID: {profile?.id}</p>
+              <p className="text-xs text-slate-500">ID: {profile?.id}</p>
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 mb-1">Role</p>
+              <p className="text-xs text-slate-500 mb-1">Role</p>
               <p className="text-sm font-medium text-slate-900">{humanize(profile?.role)}</p>
-              <p className="text-xs text-slate-500 font-medium">{profile?.department}</p>
+              <p className="text-xs text-slate-500">{profile?.department}</p>
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500 mb-1">Bank Details</p>
+              <p className="text-xs text-slate-500 mb-1">Bank Details</p>
               <p className="text-sm font-medium text-slate-900">{profile?.bankName || "Not on file"}</p>
-              {profile?.accountNumber && <p className="text-xs text-slate-500 font-medium">****{String(profile.accountNumber).slice(-4)}</p>}
+              {profile?.accountNumber && <p className="text-xs text-slate-500">****{String(profile.accountNumber).slice(-4)}</p>}
             </div>
           </div>
 
@@ -259,8 +260,8 @@ const MyPayroll: React.FC = () => {
           </div>
 
           <div className="bg-slate-50 p-6 flex flex-col items-center justify-center border-t border-slate-200">
-            <p className="text-xs font-medium text-slate-500 mb-2">Net Pay (Take Home)</p>
-            <h2 className="text-3xl font-semibold text-slate-900 mb-2">{formatCurrency(displayedPayslip.netPay)}</h2>
+            <p className="text-xs text-slate-500 mb-2">Net Pay (Take Home)</p>
+            <h2 className="figure text-3xl mb-2">{formatCurrency(displayedPayslip.netPay)}</h2>
             <div className="px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-medium text-slate-500">
               {amountInWords(displayedPayslip.netPay)}
             </div>
@@ -275,7 +276,7 @@ const MyPayroll: React.FC = () => {
             </button>
           </div>
         </div>
-        <p className="text-center mt-6 text-xs text-slate-500 font-medium print:hidden">
+        <p className="text-center mt-6 text-xs text-slate-500 print:hidden">
           Confidential Document • Generated by ZenHR • {new Date().toLocaleDateString()}
         </p>
       </div>
@@ -287,15 +288,12 @@ const MyPayroll: React.FC = () => {
       <button onClick={() => setActiveView("dashboard")} className="btn-link">
         <ArrowLeft size={16} /> Back to Dashboard
       </button>
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="card overflow-hidden">
         {(!payslips || payslips.length === 0) ? (
-          <div className="text-center py-12">
-            <History className="mx-auto text-slate-300 mb-4" size={24} />
-            <h2 className="text-base font-semibold text-slate-400">No payslip history yet</h2>
-          </div>
+          <EmptyState icon={History} title="No payslip history yet" />
         ) : (
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b">
+          <div className="overflow-x-auto"><table className="w-full text-left">
+            <thead className="border-b">
               <tr>
                 <th className="px-6 py-3">Period</th>
                 <th className="px-6 py-3">Gross</th>
@@ -306,7 +304,7 @@ const MyPayroll: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-200">
               {payslips.map((p: any) => (
-                <tr key={p.id} className="hover:bg-slate-50/50">
+                <tr key={p.id} >
                   <td className="px-6 py-3 text-sm font-semibold text-slate-900">{periodLabel(p.periodMonth, p.periodYear)}</td>
                   <td className="px-6 py-3 text-sm font-medium text-slate-600">{formatCurrency(p.grossPay)}</td>
                   <td className="px-6 py-3 text-sm font-medium text-rose-600">-{formatCurrency(totalDeductions(p))}</td>
@@ -319,7 +317,7 @@ const MyPayroll: React.FC = () => {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
     </div>
@@ -332,21 +330,21 @@ const MyPayroll: React.FC = () => {
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-slate-200">
+        <div className="card p-6">
           <h3 className="text-base font-semibold text-slate-900 mb-6">Latest Payslip Structure</h3>
           {salaryDistribution.length === 0 ? (
-            <p className="text-sm text-slate-500 font-medium text-center py-12">No payslip data available yet.</p>
+            <p className="text-sm text-slate-500 text-center py-12">No payslip data available yet.</p>
           ) : (
             <>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={salaryDistribution} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                    <Pie data={salaryDistribution} innerRadius={60} outerRadius={80} paddingAngle={2} cornerRadius={3} dataKey="value">
                       {salaryDistribution.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => formatCurrency(value)} />
+                    <Tooltip {...chartTooltip} formatter={(value: number) => formatCurrency(value)} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -356,7 +354,7 @@ const MyPayroll: React.FC = () => {
                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
                     <div>
                       <p className="text-sm font-medium text-slate-600">{d.name}</p>
-                      <p className="text-xs text-slate-500 font-medium">{((d.value / displayedPayslip.grossPay) * 100).toFixed(0)}%</p>
+                      <p className="text-xs text-slate-500">{((d.value / displayedPayslip.grossPay) * 100).toFixed(0)}%</p>
                     </div>
                   </div>
                 ))}
@@ -365,18 +363,18 @@ const MyPayroll: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-slate-200">
+        <div className="card p-6">
           <h3 className="text-base font-semibold text-slate-900 mb-6">Net Pay Progression</h3>
           {salaryHistory.length === 0 ? (
-            <p className="text-sm text-slate-500 font-medium text-center py-12">Not enough history yet.</p>
+            <p className="text-sm text-slate-500 text-center py-12">Not enough history yet.</p>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={salaryHistory}>
-                  <CartesianGrid stroke={CHART.grid} />
+                  <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
-                  <Tooltip formatter={(value: number) => formatCurrency(value)} />
-                  <Area type="monotone" dataKey="amount" stroke="var(--brand-primary)" fill="rgb(var(--color-primary-100))" strokeWidth={3} />
+                  <Tooltip {...chartTooltip} formatter={(value: number) => formatCurrency(value)} />
+                  <Area type="monotone" dataKey="amount" name="Net pay" stroke={CHART.primary} fill={CHART.primary} fillOpacity={0.1} strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -395,7 +393,7 @@ const MyPayroll: React.FC = () => {
               { l: "Pension Match (Annual)", v: compData?.benefits?.employerMatchRate ? compData.baseSalary * (compData.benefits.employerMatchRate / 100) * 12 : 0 },
             ].map((item, i) => (
               <div key={i}>
-                <p className="text-xs font-medium text-slate-500 mb-2">{item.l}</p>
+                <p className="text-xs text-slate-500 mb-2">{item.l}</p>
                 <p className="text-xl font-semibold">{formatCurrency(item.v)}</p>
               </div>
             ))}
@@ -407,9 +405,7 @@ const MyPayroll: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="p-6 flex justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
-      </div>
+      <PageSkeleton stats={3} />
     );
   }
 
@@ -430,14 +426,14 @@ const MyPayroll: React.FC = () => {
         </div>
       )}
 
-      <AnimatePresence mode="wait">
-        <motion.div key={activeView} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }} transition={{ duration: 0.3 }}>
+      <>
+        <motion.div key={activeView} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
           {activeView === "dashboard" && renderDashboard()}
           {activeView === "payslip" && renderPayslip()}
           {activeView === "history" && renderHistory()}
           {activeView === "compensation" && renderCompensation()}
         </motion.div>
-      </AnimatePresence>
+      </>
     </div>
   );
 };

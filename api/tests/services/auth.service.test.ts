@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ResendService } from '../../src/services/resend.service';
 import { AuthService, hashPassword, generateSalt } from '../../src/services/auth.service';
 
 vi.mock('hono/jwt', () => ({
@@ -175,28 +176,30 @@ describe('Auth Service', () => {
     });
   });
 
-  describe('requestPasswordReset', () => {
-    it('should throw if email is missing', async () => {
-      await expect(service.requestPasswordReset('', 'secret')).rejects.toThrow('Email is required');
-    });
+  describe('sendPasswordReset', () => {
+    const env = { APP_URL: 'https://app.test' } as any;
+    const employee = { id: 'emp-1', companyId: 'comp-1', name: 'John', email: 'john@company.com', passwordHash: 'valid_hash_12345' };
+    const sendEmail = vi.spyOn(ResendService.prototype, 'sendEmail');
+    beforeEach(() => { sendEmail.mockReset().mockResolvedValue({ success: true }); });
 
-    it('should return safe message when employee does not exist', async () => {
+    it('sends nothing when the account does not exist', async () => {
       mockDb.query.employees.findFirst.mockResolvedValueOnce(undefined);
-      const res = await service.requestPasswordReset('nonexistent@company.com', 'secret');
-      expect(res.success).toBe(true);
-      expect(res.resetToken).toBeUndefined();
+      await service.sendPasswordReset('nobody@company.com', 'secret', env);
+      expect(sendEmail).not.toHaveBeenCalled();
     });
 
-    it('should generate resetToken when employee exists', async () => {
-      mockDb.query.employees.findFirst.mockResolvedValueOnce({
-        id: 'emp-1',
-        email: 'john@company.com',
-        passwordHash: 'valid_hash_12345',
-      });
+    it('emails the link from the platform account and returns nothing', async () => {
+      mockDb.query.employees.findFirst.mockResolvedValueOnce(employee);
+      expect(await service.sendPasswordReset('john@company.com', 'secret', env)).toBeUndefined();
+      const email = sendEmail.mock.calls[0][0];
+      expect(email).toMatchObject({ to: 'john@company.com', platformSender: true });
+      expect(email.text).toContain('https://app.test/#reset=mocked_jwt_token');
+    });
 
-      const res = await service.requestPasswordReset('john@company.com', 'secret');
-      expect(res.success).toBe(true);
-      expect(res.resetToken).toBe('mocked_jwt_token');
+    it('fails loudly when the email is refused', async () => {
+      mockDb.query.employees.findFirst.mockResolvedValueOnce(employee);
+      sendEmail.mockResolvedValue({ success: false, error: 'domain not verified' });
+      await expect(service.sendPasswordReset('john@company.com', 'secret', env)).rejects.toThrow('domain not verified');
     });
   });
 

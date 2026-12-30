@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { relations, sql } from 'drizzle-orm';
 import { companies } from './company.model';
 import { employees } from './employee.model';
@@ -42,7 +42,7 @@ export const taxBrackets = sqliteTable('tax_brackets', {
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text('updated_at').$onUpdate(() => new Date().toISOString()),
-});
+}, (t) => [uniqueIndex('idx_tax_brackets_company_order').on(t.companyId, t.sortOrder)]);
 
 // Reusable earning/deduction line definitions surfaced in Salary Setup and
 // used to describe the composition of `previewRun`'s computed payslips.

@@ -13,14 +13,14 @@ const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
 const start = '(?<![\\w-])';
 const end = '(?![\\w.\\[-])';
 const RULES: Record<string, RegExp> = {
-  'spacing outside 4/8/12/16/24/32/48': new RegExp(
-    `${start}-?(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?!(?:0|px|1|2|3|4|6|8|12|auto|reverse)${end})[\\d.]+${end}`,
+  'spacing outside 4/8/12/16/24/32/48/64': new RegExp(
+    `${start}-?(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?!(?:0|px|1|2|3|4|6|8|12|16|auto|reverse)${end})[\\d.]+${end}`,
     'g',
   ),
-  'type size outside xs/sm/base/xl/2xl/3xl': new RegExp(`${start}text-(?:lg|[4-9]xl)${end}`, 'g'),
+  'type size outside xs/sm/base/xl/2xl/3xl/4xl': new RegExp(`${start}text-(?:lg|[5-9]xl)${end}`, 'g'),
   'weight outside normal/medium/semibold': new RegExp(`${start}font-(?:thin|light|bold|extrabold|black)${end}`, 'g'),
   'radius outside sm/lg/xl/full': new RegExp(`${start}rounded(?:-[trblse]{1,2})?(?:-(?:md|2xl|3xl))?(?=[\\s"\`'])`, 'g'),
-  'shadow outside sm/lg/xl': new RegExp(`${start}shadow(?:-(?:md|2xl|inner))?(?=[\\s"\`'])`, 'g'),
+  'shadow outside xs/sm/md/lg/xl': new RegExp(`${start}shadow(?:-(?:2xl|inner))?(?=[\\s"\`'])`, 'g'),
   'arbitrary value': /(?<![\w-])-?[a-z]+(?:-[a-z]+)*-\[[^\]\s]+\]/g,
   'letter-spacing or forced capitals': new RegExp(`${start}(?:tracking-\\w+|uppercase)${end}`, 'g'),
   'decorative gradient': new RegExp(`${start}bg-gradient-to-\\w+`, 'g'),
@@ -30,7 +30,21 @@ const RULES: Record<string, RegExp> = {
 const classStrings = (text: string) =>
   [...text.matchAll(/className=(?:"([^"]*)"|\{`([\s\S]*?)`\})/g)].map((m) => m[1] ?? m[2]);
 
+// Large type and the widest gap belong to the public pages, where there is one message per screen.
+const PUBLIC = /features\/(?:public\/|core\/(?:LoginPage|RegisterPage|AuthLayout))|components\/Guilloche/;
+
 describe('design tokens', () => {
+  it('keeps 4xl type and 64px spacing on the public pages', () => {
+    const offenders = files
+      .filter(({ file }) => !PUBLIC.test(file))
+      .flatMap(({ file, text }) =>
+        classStrings(text).flatMap((cls) =>
+          (cls.match(/(?<![\w-])(?:text-4xl|(?:p|m|px|py|pt|pr|pb|pl|mx|my|mt|mr|mb|ml|gap|space-y)-16)(?![\w-])/g) ?? []).map((hit) => `${file}: ${hit}`),
+        ),
+      );
+    expect(offenders).toEqual([]);
+  });
+
   it('reads the component sources', () => {
     expect(files.length).toBeGreaterThan(50);
   });

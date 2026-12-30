@@ -18,6 +18,7 @@ import { TakeCourseModal } from "./TakeCourseModal";
 import { fullName } from "../../utils/fullName";
 import { useAuth } from "../../context/AuthContext";
 import { CertificateModal } from "../lms/CertificateModal";
+import { EmptyState } from "../../components/ui";
 
 const progressColor = (pct: number) => {
   if (pct >= 100) return "bg-emerald-500";
@@ -83,7 +84,7 @@ const EmployeeLMS: React.FC = () => {
 
     return (
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: i * 0.05 }}
         className={`bg-white rounded-xl border transition-all overflow-hidden group ${
@@ -125,7 +126,7 @@ const EmployeeLMS: React.FC = () => {
               {course.title ?? course.name}
             </h3>
             {course.description && (
-              <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
+              <p className="text-xs text-slate-500 mt-2 line-clamp-2">
                 {course.description}
               </p>
             )}
@@ -133,7 +134,7 @@ const EmployeeLMS: React.FC = () => {
 
           <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+              <span className="text-xs text-slate-500 flex items-center gap-1">
                 <BarChart2 size={16} /> Progress
               </span>
               <span className="text-xs font-semibold text-slate-600">
@@ -152,7 +153,7 @@ const EmployeeLMS: React.FC = () => {
 
           <div className="flex items-center justify-between pt-2 border-t border-slate-200">
             {course.duration ? (
-              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+              <span className="text-xs text-slate-500 flex items-center gap-1">
                 <Clock size={16} /> {course.duration}
               </span>
             ) : (
@@ -234,13 +235,13 @@ const EmployeeLMS: React.FC = () => {
 
       {/* Manager Team Learning View */}
       {isManager && managerViewTab === "team" ? (
-        <div className="bg-white rounded-xl p-6 border border-slate-200 space-y-6">
+        <div className="card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
                 Team Learning & Compliance
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 Monitor training progress and completions for your direct
                 reports.
               </p>
@@ -266,16 +267,11 @@ const EmployeeLMS: React.FC = () => {
               <Loader2 className="animate-spin" size={24} />
             </div>
           ) : teamEnrollments.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <Users size={24} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm font-medium">
-                No direct reports currently enrolled in courses.
-              </p>
-            </div>
+            <EmptyState icon={Users} title="No direct reports currently enrolled in courses." />
           ) : (
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 font-medium text-xs border-b border-slate-200">
+                <thead className="border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-6">Employee</th>
                     <th className="py-3 px-6">Course</th>
@@ -305,7 +301,7 @@ const EmployeeLMS: React.FC = () => {
                       return (
                         <tr
                           key={enr.id}
-                          className="hover:bg-slate-50/70 transition-colors"
+                          className="hover:bg-slate-50/70"
                         >
                           <td className="py-3 px-6 font-semibold text-slate-900">
                             {emp?.name} {emp?.lastName}
@@ -380,18 +376,7 @@ const EmployeeLMS: React.FC = () => {
         /* Regular Employee Courses View */
         <>
           {enrollments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center min-h-panel text-center">
-              <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
-                <GraduationCap size={24} className="text-indigo-300" />
-              </div>
-              <h2 className="text-xl font-semibold text-slate-700 mb-2">
-                No courses assigned
-              </h2>
-              <p className="text-sm text-slate-500 font-medium max-w-xs">
-                Your HR team hasn't enrolled you in any courses yet. Check back
-                soon.
-              </p>
-            </div>
+            <EmptyState icon={GraduationCap} title="No courses assigned" className="card">Your HR team hasn't enrolled you in any courses yet. Check back soon.</EmptyState>
           ) : (
             <div className="space-y-6">
               {inProgress.length > 0 && (

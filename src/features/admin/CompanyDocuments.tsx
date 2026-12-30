@@ -11,6 +11,7 @@ import {
 import { useCompanyDocuments, useCreateCompanyDocument, useDeleteCompanyDocument } from "../../api/companyDocument.client";
 import { usePopup } from "../../components/PopupProvider";
 import { formatDate } from "../../utils/formatDate";
+import { EmptyState } from "../../components/ui";
 
 const CompanyDocuments: React.FC = () => {
   const { data: documents = [], isLoading } = useCompanyDocuments();
@@ -82,9 +83,9 @@ const CompanyDocuments: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl p-6 border border-slate-200">
+      <div className="card p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="text-indigo-600" />
+          <Sparkles className="text-slate-400" />
           <h2 className="text-base font-semibold text-slate-900">Documents the AI Assistant Can Read</h2>
         </div>
 
@@ -93,11 +94,7 @@ const CompanyDocuments: React.FC = () => {
             <RefreshCw className="animate-spin" size={24} />
           </div>
         ) : documents.length === 0 ? (
-          <div className="py-12 text-center text-slate-500">
-            <FileText size={24} className="mx-auto mb-4 opacity-40" />
-            <p className="text-sm font-medium">No documents uploaded yet.</p>
-            <p className="text-xs mt-1">Add your employee handbook, policies, or FAQs so the AI assistant can answer questions about them.</p>
-          </div>
+          <EmptyState icon={FileText} title="No documents uploaded yet.">Add your employee handbook, policies, or FAQs so the AI assistant can answer questions about them.</EmptyState>
         ) : (
           <div className="divide-y divide-slate-200">
             {documents.map((doc: any) => (
@@ -133,11 +130,11 @@ const CompanyDocuments: React.FC = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
+        <div className="fixed inset-0 z-modal flex items-center justify-center scrim p-4">
           <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl max-h-dialog overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-base font-semibold text-slate-900">New Document</h3>
-              <button
+              <button aria-label="Close"
                 onClick={() => { setIsModalOpen(false); resetForm(); }}
                 className="btn btn-ghost btn-icon btn-sm"
               >
@@ -170,7 +167,7 @@ const CompanyDocuments: React.FC = () => {
                   onChange={handleFileChange}
                   className="w-full text-xs font-medium text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100"
                 />
-                <p className="text-xs text-slate-500 font-medium mt-2">
+                <p className="text-xs text-slate-500 mt-2">
                   The AI assistant automatically extracts and indexes the file's contents — no need to retype anything. New uploads can take a few minutes to become searchable.
                 </p>
               </div>

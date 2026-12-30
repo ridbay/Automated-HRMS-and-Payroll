@@ -12,11 +12,12 @@ import {
 } from 'recharts';
 import { useRecruitmentReport } from '../../api/client';
 import { StatStrip } from "../../components/ui";
-import { CHART_SERIES, CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { CHART_SERIES, CHART, axisTick } from "../../utils/chart";
+import { chartLegend, chartTooltip } from "../../components/Chart";
 
 
 const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ title, icon, children }) => (
-  <section className="bg-white p-6 rounded-xl border border-slate-200">
+  <section className="card p-6">
     <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">{icon}{title}</h3>
     {children}
   </section>
@@ -25,7 +26,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
   <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
-    <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
+    <p className="text-xs text-slate-500">{label || 'No data yet'}</p>
   </div>
 );
 
@@ -38,7 +39,7 @@ const DistributionBar: React.FC<{ data: { name: string; value: number; fill?: st
           <CartesianGrid horizontal={false} stroke={CHART.grid} />
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="name" width={110} axisLine={false} tickLine={false} tick={axisTick} />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f8fafc' }} />
+          <Tooltip {...chartTooltip} />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={18}>
             {data.map((d, i) => <Cell key={i} fill={CHART.primary} />)}
           </Bar>
@@ -54,11 +55,11 @@ const DistributionPie: React.FC<{ data: { name: string; value: number; fill?: st
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} innerRadius={60} outerRadius={90} paddingAngle={6} dataKey="value">
+          <Pie data={data} innerRadius={60} outerRadius={90} paddingAngle={2} cornerRadius={3} dataKey="value">
             {data.map((d, i) => <Cell key={i} fill={CHART_SERIES[i % CHART_SERIES.length]} />)}
           </Pie>
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip {...chartTooltip} />
+          <Legend {...chartLegend} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -115,8 +116,8 @@ export const RecruitmentAnalyticsBody: React.FC = () => {
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                 <YAxis axisLine={false} tickLine={false} tick={axisTick} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip {...chartTooltip} />
+                <Legend {...chartLegend} />
                 <Bar dataKey="opened" name="Opened" fill={CHART.primary} radius={[4, 4, 0, 0]} barSize={18} />
                 <Bar dataKey="filled" name="Filled" fill={CHART.positive} radius={[4, 4, 0, 0]} barSize={18} />
               </BarChart>

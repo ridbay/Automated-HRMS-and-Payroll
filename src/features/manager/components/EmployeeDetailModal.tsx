@@ -84,7 +84,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
         </div>
 
         <div className="col-span-2 space-y-6">
-          <div className="p-6 bg-white border border-slate-200 rounded-xl">
+          <div className="card p-6">
             <h4 className="text-sm font-semibold text-slate-900 mb-6 flex items-center gap-2">
               <Briefcase size={16} /> Current Role
             </h4>
@@ -92,7 +92,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
               <h5 className="text-base font-semibold text-slate-900">
                 {humanize(employee.role) || "—"}
               </h5>
-              <p className="text-xs font-medium text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 {employee.department || "Unassigned"} • Reports to {employee.managerName || "you"}
               </p>
             </div>
@@ -105,19 +105,19 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
   const renderPerformance = () => (
     <div className="space-y-6 duration-500">
       <div className="p-6 bg-slate-50 border border-slate-200 rounded-xl">
-        <p className="text-xs text-slate-500 font-medium">
+        <p className="text-xs text-slate-500">
           Individual rating history isn't exposed at the team-member level yet —
           check the <strong>Performance</strong> tab for your team's rating
           distribution and pending reviews.
         </p>
       </div>
 
-      <div className="p-6 bg-white border border-slate-200 rounded-xl">
+      <div className="card p-6">
         <h4 className="text-sm font-semibold text-slate-900 mb-6">
           Goals ({goals.length})
         </h4>
         {goals.length === 0 ? (
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             No goals assigned to {employee.name} yet.
           </p>
         ) : (
@@ -166,7 +166,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
             </div>
           </div>
           {attendanceToday?.clockIn && (
-            <p className="text-xs font-medium text-slate-500">
+            <p className="text-xs text-slate-500">
               Clocked in at {new Date(attendanceToday.clockIn).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
               {attendanceToday.clockOut &&
                 ` • out at ${new Date(attendanceToday.clockOut).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}`}
@@ -175,7 +175,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
         </div>
 
         <div className="p-6 bg-slate-50 border border-slate-200 rounded-xl">
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-500">
             Full attendance history is available from the Team Calendar / Attendance
             module for a company-wide view.
           </p>
@@ -191,7 +191,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40"
+        className="absolute inset-0 scrim"
       />
 
       <motion.div
@@ -210,12 +210,12 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
                 <h2 className="text-xl font-semibold text-slate-900">
                   {employee.name} {employee.lastName}
                 </h2>
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm text-slate-500">
                   {humanize(employee.role)}
                 </p>
               </div>
             </div>
-            <button
+            <button aria-label="Close"
               onClick={onClose}
               className="btn btn-ghost btn-icon btn-sm"
             >

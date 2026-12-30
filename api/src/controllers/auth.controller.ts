@@ -1,6 +1,7 @@
 import { Context } from 'hono';
 import { AuthService } from '../services/auth.service';
 import { AppEnv } from '../types';
+import { runInBackground } from '../utils/background';
 
 // Refuse to sign tokens without a real secret rather than silently falling
 // back to a predictable key any attacker could use — mirrors the same
@@ -91,8 +92,9 @@ export const forgotPassword = async (c: Context<AppEnv>) => {
     }
 
     const authService = new AuthService(c.env.DB);
-    const result = await authService.requestPasswordReset(email, jwtSecret);
-    return c.json(result);
+    // After the response, so neither its body nor its timing reveals whether the account exists.
+    runInBackground(c, authService.sendPasswordReset(String(email), jwtSecret, c.env));
+    return c.json({ success: true, message: 'If an account uses that email address, a reset link is on its way.' });
   } catch (error: any) {
     return c.json({ error: error.message }, 400);
   }

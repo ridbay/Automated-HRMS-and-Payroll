@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAdminSurveys, useDeleteSurvey } from "../../api/survey.client";
 import { SurveyModal } from "./SurveyModal";
+import { EmptyState } from "../../components/ui";
 
 const SurveysAdmin: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,9 +50,9 @@ const SurveysAdmin: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-white rounded-xl p-6 border border-slate-200">
+      <div className="card p-6">
         <div className="flex items-center gap-2 mb-6">
-          <MessageSquare className="text-indigo-600" />
+          <MessageSquare className="text-slate-400" />
           <h2 className="text-base font-semibold text-slate-900">All Surveys</h2>
         </div>
 
@@ -60,10 +61,7 @@ const SurveysAdmin: React.FC = () => {
             <RefreshCw className="animate-spin" size={24} />
           </div>
         ) : surveys.length === 0 ? (
-          <div className="py-12 text-center text-slate-500">
-            <PieChart size={24} className="mx-auto mb-4 opacity-40" />
-            <p className="text-sm font-medium">No surveys created yet.</p>
-          </div>
+          <EmptyState icon={PieChart} title="No surveys created yet." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {surveys.map((survey: any) => (

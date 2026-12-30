@@ -121,37 +121,31 @@ describe('LoginPage', () => {
   });
 
   describe('Forgot password flow', () => {
-    it('shows an account-not-found error when the server returns no reset token', async () => {
-      vi.mocked(client.requestPasswordReset).mockResolvedValue({});
+    afterEach(() => window.history.replaceState(null, '', '/'));
+
+    it('says the same thing whether or not the account exists', async () => {
+      vi.mocked(client.requestPasswordReset).mockResolvedValue({ success: true });
       render(<LoginPage onLogin={vi.fn()} />);
 
       fireEvent.click(screen.getByText('Forgot?'));
       fireEvent.change(screen.getByPlaceholderText('employee@company.com'), { target: { value: 'nobody@acme.com' } });
-      fireEvent.click(screen.getByText('Generate Reset Token'));
+      fireEvent.click(screen.getByText('Send reset link'));
 
-      await waitFor(() => expect(screen.getByText(/No account found with this email/)).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText('Check your email')).toBeInTheDocument());
+      expect(screen.queryByText('Create New Password')).not.toBeInTheDocument();
     });
 
-    it('advances to the reset step once a token is issued', async () => {
-      vi.mocked(client.requestPasswordReset).mockResolvedValue({ resetToken: 'RESET-TOKEN-123' });
+    it('opens the reset step from an emailed link and clears the token from the address', () => {
+      window.history.replaceState(null, '', '/#reset=TOK-1');
       render(<LoginPage onLogin={vi.fn()} />);
-
-      fireEvent.click(screen.getByText('Forgot?'));
-      fireEvent.change(screen.getByPlaceholderText('employee@company.com'), { target: { value: 'ada@acme.com' } });
-      fireEvent.click(screen.getByText('Generate Reset Token'));
-
-      await waitFor(() => expect(screen.getByText('Create New Password')).toBeInTheDocument());
-      expect(screen.getByDisplayValue('RESET-TOKEN-123')).toBeInTheDocument();
+      expect(screen.getByText('Create New Password')).toBeInTheDocument();
+      expect(window.location.hash).toBe('');
     });
 
     it('rejects a too-short new password on the reset step', async () => {
-      vi.mocked(client.requestPasswordReset).mockResolvedValue({ resetToken: 'TOK-1' });
+      window.history.replaceState(null, '', '/#reset=TOK-1');
       render(<LoginPage onLogin={vi.fn()} />);
 
-      fireEvent.click(screen.getByText('Forgot?'));
-      fireEvent.change(screen.getByPlaceholderText('employee@company.com'), { target: { value: 'ada@acme.com' } });
-      fireEvent.click(screen.getByText('Generate Reset Token'));
-      await waitFor(() => expect(screen.getByText('Create New Password')).toBeInTheDocument());
 
       fireEvent.change(screen.getByPlaceholderText('•••••••• (min 6 characters)'), { target: { value: 'abc' } });
       // The confirm-password field's placeholder is a bare "••••••••", which
@@ -167,14 +161,10 @@ describe('LoginPage', () => {
     });
 
     it('completes the reset and pre-fills the sign-in form with the new credentials', async () => {
-      vi.mocked(client.requestPasswordReset).mockResolvedValue({ resetToken: 'TOK-1' });
-      vi.mocked(client.resetPasswordWithToken).mockResolvedValue({ message: 'All set!' });
+      window.history.replaceState(null, '', '/#reset=TOK-1');
+      vi.mocked(client.resetPasswordWithToken).mockResolvedValue({ message: 'All set!', email: 'ada@acme.com' });
       render(<LoginPage onLogin={vi.fn()} />);
 
-      fireEvent.click(screen.getByText('Forgot?'));
-      fireEvent.change(screen.getByPlaceholderText('employee@company.com'), { target: { value: 'ada@acme.com' } });
-      fireEvent.click(screen.getByText('Generate Reset Token'));
-      await waitFor(() => expect(screen.getByText('Create New Password')).toBeInTheDocument());
 
       // Same overlap as above: the underlying sign-in form's password field
       // is still in the DOM, so take the last two password inputs (the

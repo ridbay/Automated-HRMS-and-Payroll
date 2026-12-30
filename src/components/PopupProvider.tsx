@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from "react";
-import { AlertCircle, HelpCircle, Info, X } from "lucide-react";
+import React, { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 type PopupType = "alert" | "confirm" | "prompt";
 
@@ -16,6 +16,9 @@ interface PopupContextType {
   confirm: (message: string, title?: string) => Promise<boolean>;
   prompt: (message: string, defaultValue?: string, title?: string) => Promise<string | null>;
 }
+
+// Red is saved for confirmations that take something away.
+const DESTRUCTIVE = /\b(delete|remove|reject|cancel|terminate|deactivate|disconnect|archive|withdraw|revoke|discard)/i;
 
 const PopupContext = createContext<PopupContextType | undefined>(undefined);
 
@@ -69,63 +72,73 @@ export const PopupProvider = ({ children }: { children: ReactNode }) => {
     else close();
   };
 
+  useEffect(() => {
+    if (!popup) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      handleCancel();
+    };
+    // Capture phase: this sits above any dialog that opened it, so it closes first.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  });
+
   return (
     <PopupContext.Provider value={{ alert, confirm, prompt }}>
       {children}
-      {popup && (
-        <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-slate-900/40 transition-opacity"
-            onClick={handleCancel}
-          />
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative z-10 overflow-hidden border border-slate-200 transform transition-all scale-100">
-            <div className="p-6">
-              <div className="flex items-center gap-4 mb-6">
-                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${popup.type === 'alert' ? 'bg-amber-50 text-amber-700' : popup.type === 'confirm' ? 'bg-rose-50 text-rose-600' : 'bg-indigo-50 text-indigo-600'}`}>
-                  {popup.type === 'alert' ? <AlertCircle size={20} /> : popup.type === 'confirm' ? <HelpCircle size={20} /> : <Info size={20} />}
-                </div>
-                <h3 className="text-base font-semibold text-slate-900">
-                  {popup.title}
-                </h3>
-              </div>
-              <p className="text-sm font-medium text-slate-500 mb-6">
-                {popup.message}
-              </p>
-              
+      <AnimatePresence>
+        {popup && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="fixed inset-0 z-toast flex items-center justify-center p-4"
+          >
+            <div className="scrim absolute inset-0" onClick={handleCancel} />
+            <motion.div
+              initial={{ y: 8, scale: 0.98 }}
+              animate={{ y: 0, scale: 1 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              role={popup.type === "alert" ? "alertdialog" : "dialog"}
+              aria-modal="true"
+              aria-labelledby="popup-title"
+              className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            >
+              <h3 id="popup-title" className="text-xl font-semibold text-slate-900">
+                {popup.title}
+              </h3>
+              <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{popup.message}</p>
+
               {popup.type === "prompt" && (
                 <input
                   type="text"
+                  aria-label={popup.title}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  className="field mb-2"
+                  className="field mt-4"
                   autoFocus
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleConfirm();
-                    if (e.key === 'Escape') handleCancel();
+                    if (e.key === "Enter") handleConfirm();
                   }}
                 />
               )}
-            </div>
 
-            <div className="px-6 py-4 bg-slate-50 flex justify-end gap-3 border-t border-slate-200">
-              {popup.type !== "alert" && (
-                <button
-                  onClick={handleCancel}
-                  className="btn btn-ghost"
-                >
-                  Cancel
+              <div className="mt-6 flex justify-end gap-2">
+                {popup.type !== "alert" && (
+                  <button onClick={handleCancel} className="btn btn-secondary">
+                    Cancel
+                  </button>
+                )}
+                <button onClick={handleConfirm} autoFocus={popup.type !== "prompt"} className={`btn ${popup.type === "confirm" && DESTRUCTIVE.test(popup.message) ? "btn-danger" : "btn-primary"}`}>
+                  {popup.type === "alert" ? "OK" : "Confirm"}
                 </button>
-              )}
-              <button
-                onClick={handleConfirm}
-                className={`px-6 py-2 rounded-lg text-xs font-medium text-white transition-transform ${popup.type === 'alert' ? 'bg-amber-500 hover:bg-amber-600' : popup.type === 'confirm' ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}
-              >
-                {popup.type === "alert" ? "OK" : "Confirm"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </PopupContext.Provider>
   );
 };

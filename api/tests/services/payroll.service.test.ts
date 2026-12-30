@@ -13,6 +13,7 @@ describe('Payroll Service', () => {
       orderBy: vi.fn().mockReturnThis(),
       insert: vi.fn().mockReturnThis(),
       values: vi.fn().mockReturnThis(),
+      onConflictDoNothing: vi.fn().mockResolvedValue(undefined),
       update: vi.fn().mockReturnThis(),
       set: vi.fn().mockReturnThis(),
       delete: vi.fn().mockReturnThis(),
@@ -225,6 +226,13 @@ describe('Payroll Service', () => {
       expect(ps.nhfDeductions).toBe(0);
       expect(ps.nsitfContribution).toBe(0);
       expect(ps.itfContribution).toBe(0);
+    });
+
+    it.each([[2026, '2026-02-28'], [2028, '2028-02-29']])('dates January %i remittances to the end of February', async (periodYear, expected) => {
+      mockDb.query.payrollRuns.findFirst.mockResolvedValueOnce({ id: 'RUN-1', status: 'approved', periodMonth: 1, periodYear, payslips: [] });
+      await service.markRunPaid('comp-1', 'RUN-1');
+      const tasks = mockDb.values.mock.calls.find((call: any) => Array.isArray(call[0]) && call[0][0]?.title?.includes('PAYE Filing'))[0];
+      expect(tasks.find((t: any) => t.type === 'nhf').dueDate).toBe(expected);
     });
 
     it('markRunPaid generates PAYE/Pension/NHF compliance tasks every run, but not NSITF/ITF for a mid-quarter month', async () => {

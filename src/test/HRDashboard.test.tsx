@@ -67,10 +67,10 @@ describe('HRDashboard (admin)', () => {
     vi.mocked(client.useDashboardStats).mockReturnValue({ data: dashboardData(), isLoading: false } as any);
   });
 
-  it('shows a loading spinner while stats load', () => {
+  it('shows a loading skeleton while stats load', () => {
     vi.mocked(client.useDashboardStats).mockReturnValue({ data: undefined, isLoading: true } as any);
     const { container } = render(<HRDashboard />);
-    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('renders KPI values from the dashboard stats, formatting payroll in millions', () => {

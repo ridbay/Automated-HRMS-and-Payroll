@@ -49,8 +49,9 @@ import {
 import EmployeeDetailModal from "./components/EmployeeDetailModal";
 import ApprovalCenter from "./components/ApprovalCenter";
 import { StageTimeline, DeadlineBanner } from "../../components/StageTimeline";
-import { StatStrip, Avatar, PageHeader } from "../../components/ui";
-import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { StatStrip, Avatar, PageHeader, EmptyState } from "../../components/ui";
+import { CHART, axisTick } from "../../utils/chart";
+import { chartTooltip } from "../../components/Chart";
 import { formatDateRange } from "../../utils/formatDate";
 
 const ManagerDashboard: React.FC = () => {
@@ -256,7 +257,7 @@ const ManagerDashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Waiting for you */}
-          <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <section className="card overflow-hidden">
             <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
               <h3 className="text-base font-semibold text-slate-900">
                 Waiting for you
@@ -272,9 +273,9 @@ const ManagerDashboard: React.FC = () => {
               {approvalsData.leave.slice(0, 2).map((req) => (
                 <div
                   key={req.id}
-                  className="p-6 hover:bg-slate-50/50 transition-all flex items-center justify-between group"
+                  className="flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-4">
                     <Avatar name={req.name} src={req.avatar} />
                     <div>
                       <div className="flex items-center gap-3 mb-1">
@@ -283,12 +284,12 @@ const ManagerDashboard: React.FC = () => {
                         </h4>
                         
                       </div>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs text-slate-500">
                         {humanize(req.type)} • {req.range}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 max-sm:grid max-sm:grid-cols-2">
                     <button
                       onClick={() => updateLeaveStatus.mutate({ id: req.id, status: "rejected" })}
                       disabled={updateLeaveStatus.isPending}
@@ -310,15 +311,12 @@ const ManagerDashboard: React.FC = () => {
           </section>
 
           {/* Team Attendance Widget */}
-          <section className="bg-white rounded-xl border border-slate-200 overflow-hidden p-6">
+          <section className="card overflow-hidden p-6">
             <h3 className="text-base font-semibold text-slate-900 mb-6">
               Team Presence Today
             </h3>
             {teamAttendanceToday.length === 0 ? (
-              <div className="py-6 text-center text-slate-500">
-                <Users size={24} className="mx-auto mb-2 opacity-40" />
-                <p className="text-xs font-medium">No direct reports yet.</p>
-              </div>
+              <EmptyState icon={Users} title="No direct reports yet." />
             ) : (
               <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
                 {teamAttendanceToday.map((m: any) => {
@@ -343,7 +341,7 @@ const ManagerDashboard: React.FC = () => {
                       <p className="text-xs font-medium text-slate-700 text-center">
                         {m.name?.split(" ")[0]}
                       </p>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs text-slate-500">
                         {meta.label}
                       </p>
                     </div>
@@ -379,10 +377,10 @@ const ManagerDashboard: React.FC = () => {
             </div>
             <div className="space-y-4 mb-6 max-h-64 overflow-y-auto scrollbar-hide relative">
               {myRequisitionsLoading && (
-                <p className="text-xs text-slate-500 font-medium">Loading…</p>
+                <p className="text-xs text-slate-500">Loading…</p>
               )}
               {!myRequisitionsLoading && myRequisitions.length === 0 && (
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500">
                   No requests yet — raise one below to open a new position.
                 </p>
               )}
@@ -422,9 +420,9 @@ const ManagerDashboard: React.FC = () => {
           </section>
 
           {/* Performance Snapshot */}
-          <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <section className="card p-6">
             <h3 className="text-sm font-semibold text-slate-900 mb-6 flex items-center gap-2">
-              <Trophy size={16} className="text-indigo-600" /> Team Pulse
+              <Trophy size={16} className="text-slate-400" /> Team Pulse
             </h3>
             {teamAnalytics?.avgRating ? (
               <div className="flex items-center gap-4">
@@ -435,7 +433,7 @@ const ManagerDashboard: React.FC = () => {
                   <p className="text-xl font-semibold text-slate-900">
                     {teamAnalytics.avgRating} / 5.0
                   </p>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500">
                     Team average rating this cycle
                   </p>
                 </div>
@@ -448,7 +446,7 @@ const ManagerDashboard: React.FC = () => {
               </div>
             ) : (
               <div className="text-center py-4">
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500">
                   No rated reviews yet this cycle.
                 </p>
                 <button
@@ -472,22 +470,14 @@ const ManagerDashboard: React.FC = () => {
           <h2 className="text-xl font-semibold text-slate-900">
             My Direct Reports
           </h2>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             Managing performance and growth for {teamMembers.length} members.
           </p>
         </div>
       </div>
 
       {teamMembers.length === 0 ? (
-        <div className="p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-          <Users className="mx-auto w-16 h-16 text-slate-400 mb-4" />
-          <h4 className="text-slate-500 font-semibold">
-            No direct reports yet
-          </h4>
-          <p className="text-xs text-slate-500 mt-2">
-            Employees assigned to you as their manager will show up here.
-          </p>
-        </div>
+        <EmptyState icon={Users} title="No direct reports yet" className="card">Employees assigned to you as their manager will show up here.</EmptyState>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {teamMembers.map((emp: any) => {
@@ -501,7 +491,7 @@ const ManagerDashboard: React.FC = () => {
               <motion.div
                 key={emp.id}
                 onClick={() => setViewingEmployee(emp)}
-                className="bg-white p-6 rounded-xl border border-slate-200 transition-all cursor-pointer relative group overflow-hidden"
+                className="card p-6 transition-all cursor-pointer relative group overflow-hidden"
               >
                 <div className="relative mb-6 pt-4">
                   <div className="relative mx-auto w-24 h-24">
@@ -517,7 +507,7 @@ const ManagerDashboard: React.FC = () => {
                   <h3 className="text-base font-semibold text-slate-900 mb-1">
                     {emp.name} {emp.lastName}
                   </h3>
-                  <p className="text-xs font-medium text-slate-500 mb-6">
+                  <p className="text-xs text-slate-500 mb-6">
                     {humanize(emp.role)}
                   </p>
 
@@ -556,7 +546,7 @@ const ManagerDashboard: React.FC = () => {
       {activeCycle?.stages?.length > 0 && (
         <div className="space-y-4">
           <DeadlineBanner stages={activeCycle.stages} cycleName={activeCycle.name} />
-          <div className="bg-white p-6 rounded-xl border border-slate-200">
+          <div className="card p-6">
             <StageTimeline stages={activeCycle.stages} />
           </div>
         </div>
@@ -567,7 +557,7 @@ const ManagerDashboard: React.FC = () => {
           <h2 className="text-xl font-semibold text-slate-900">
             Team Performance
           </h2>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             Goals, reviews and growth for your direct reports.
           </p>
         </div>
@@ -580,7 +570,7 @@ const ManagerDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white p-6 rounded-xl border border-slate-200">
+        <section className="card p-6">
           <h3 className="text-base font-semibold text-slate-900 mb-6">
             Team Rating Distribution
           </h3>
@@ -595,7 +585,7 @@ const ManagerDashboard: React.FC = () => {
                     tickLine={false}
                     tick={axisTick}
                   />
-                  <Tooltip contentStyle={tooltipStyle} />
+                  <Tooltip {...chartTooltip} />
                   <Bar
                     dataKey="count"
                     fill="var(--brand-primary)"
@@ -612,13 +602,13 @@ const ManagerDashboard: React.FC = () => {
           </div>
         </section>
 
-        <section className="bg-white p-6 rounded-xl border border-slate-200">
+        <section className="card p-6">
           <h3 className="text-base font-semibold text-slate-900 mb-6">
             Pending Reviews {pendingReviews.length > 0 && <span className="text-indigo-600">({pendingReviews.length})</span>}
           </h3>
           <div className="space-y-6">
             {pendingReviews.length === 0 ? (
-              <p className="text-sm text-slate-500 font-medium">
+              <p className="text-sm text-slate-500">
                 No self-assessments waiting on your review right now.
               </p>
             ) : (
@@ -633,7 +623,7 @@ const ManagerDashboard: React.FC = () => {
                       <p className="text-sm font-semibold text-slate-900">
                         {a.employeeName} {a.employeeLastName}
                       </p>
-                      <p className="text-xs text-slate-500 font-medium">
+                      <p className="text-xs text-slate-500">
                         {a.cycleName}
                       </p>
                     </div>
@@ -655,10 +645,10 @@ const ManagerDashboard: React.FC = () => {
         </section>
       </div>
 
-      <section className="bg-white p-6 rounded-xl border border-slate-200">
+      <section className="card p-6">
         <h3 className="text-base font-semibold text-slate-900 mb-6">Team Goals & OKRs</h3>
         {teamGoals.length === 0 ? (
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             No goals set for your direct reports yet — assign one to get started.
           </p>
         ) : (
@@ -666,7 +656,7 @@ const ManagerDashboard: React.FC = () => {
             {teamGoals.map((g: any) => (
               <div key={g.id} className="p-6 bg-slate-50 rounded-xl border border-slate-200">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs text-slate-500">
                     {g.employeeName} {g.employeeLastName}
                   </p>
                   <span className={`px-2 py-1 rounded-sm text-xs font-medium ${g.status === "completed" ? "bg-emerald-100 text-emerald-700" : g.status === "at_risk" ? "bg-amber-100 text-amber-700" : "bg-indigo-100 text-indigo-600"}`}>
@@ -684,12 +674,12 @@ const ManagerDashboard: React.FC = () => {
         )}
       </section>
 
-      <section className="bg-white p-6 rounded-xl border border-slate-200">
+      <section className="card p-6">
         <h3 className="text-base font-semibold text-slate-900 mb-6">
           Peer Reviewer Approvals {pendingPeerApprovals.length > 0 && <span className="text-indigo-600">({pendingPeerApprovals.length})</span>}
         </h3>
         {pendingPeerApprovals.length === 0 ? (
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             No peer reviewer nominations waiting on your approval.
           </p>
         ) : (
@@ -701,7 +691,7 @@ const ManagerDashboard: React.FC = () => {
                   <span className="font-semibold text-slate-900">{n.reviewerName} {n.reviewerLastName}</span> as a peer reviewer
                 </p>
                 <div className="flex gap-2 shrink-0">
-                  <button
+                  <button aria-label="Close"
                     onClick={() => approvePeerNomination.mutate({ id: n.id, approve: false })}
                     className="btn btn-ghost btn-icon btn-sm"
                   >
@@ -729,28 +719,20 @@ const ManagerDashboard: React.FC = () => {
           <h2 className="text-xl font-semibold text-slate-900">
             1-on-1 Meetings
           </h2>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             Manage syncs and performance discussions.
           </p>
         </div>
       </div>
 
       {meetings.length === 0 ? (
-        <div className="p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-          <Video className="mx-auto w-16 h-16 text-slate-400 mb-4" />
-          <h4 className="text-slate-500 font-semibold">
-            No meetings scheduled
-          </h4>
-          <p className="text-xs text-slate-500 mt-2">
-            Sync scheduling isn't wired up yet — check back soon.
-          </p>
-        </div>
+        <EmptyState icon={Video} title="No meetings scheduled" className="card">Sync scheduling isn't wired up yet — check back soon.</EmptyState>
       ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {meetings.map((m) => (
           <div
             key={m.id}
-            className="bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-200 transition-colors group"
+            className="card card-link p-6 hover:border-indigo-200 group"
           >
             <div className="flex justify-between items-start mb-6">
               <div className="p-4 bg-indigo-50 text-indigo-600 rounded-lg transition-transform">
@@ -758,7 +740,7 @@ const ManagerDashboard: React.FC = () => {
               </div>
             </div>
             <h4 className="text-base font-semibold text-slate-900 mb-2">{m.with}</h4>
-            <p className="text-xs font-medium text-slate-500 mb-6">
+            <p className="text-xs text-slate-500 mb-6">
               {humanize(m.type)}
             </p>
 
@@ -816,12 +798,12 @@ const ManagerDashboard: React.FC = () => {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
+      <>
         <motion.div
           key={activeSection}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
+          exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
         >
           {activeSection === "dashboard" && renderDashboard()}
@@ -836,7 +818,7 @@ const ManagerDashboard: React.FC = () => {
           {activeSection === "performance" && renderPerformance()}
           {activeSection === "meetings" && renderMeetings()}
         </motion.div>
-      </AnimatePresence>
+      </>
 
       {/* Employee Detail Modal */}
       <AnimatePresence>
@@ -859,12 +841,12 @@ const ManagerDashboard: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowRequisitionModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.98, opacity: 0, y: 8 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              exit={{ scale: 0.98, opacity: 0, y: 8 }}
               className="relative bg-white w-full max-w-2xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
@@ -872,11 +854,11 @@ const ManagerDashboard: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     Request New Hire
                   </h2>
-                  <p className="text-slate-500 text-sm font-medium">
+                  <p className="text-slate-500 text-sm">
                     Submit a headcount request for HR/Admin review.
                   </p>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowRequisitionModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1025,20 +1007,20 @@ const ManagerDashboard: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowAssignGoalModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-lg rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Assign Goal</h2>
-                  <p className="text-slate-500 text-sm font-medium">Set a new objective for a direct report.</p>
+                  <p className="text-slate-500 text-sm">Set a new objective for a direct report.</p>
                 </div>
-                <button onClick={() => setShowAssignGoalModal(false)} className="btn btn-ghost btn-icon btn-sm">
+                <button aria-label="Close" onClick={() => setShowAssignGoalModal(false)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />
                 </button>
               </div>
@@ -1116,12 +1098,12 @@ const ManagerDashboard: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setReviewingAssessment(null)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
@@ -1129,29 +1111,29 @@ const ManagerDashboard: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     Review {reviewingAssessment.employeeName} {reviewingAssessment.employeeLastName}
                   </h2>
-                  <p className="text-slate-500 text-sm font-medium">{reviewingAssessment.cycleName}</p>
+                  <p className="text-slate-500 text-sm">{reviewingAssessment.cycleName}</p>
                 </div>
-                <button onClick={() => setReviewingAssessment(null)} className="btn btn-ghost btn-icon btn-sm">
+                <button aria-label="Close" onClick={() => setReviewingAssessment(null)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />
                 </button>
               </div>
               <div className="p-6 space-y-6">
                 {reviewingAssessment.selfComment && (
                   <div className="p-4 bg-slate-50 rounded-lg">
-                    <p className="text-xs font-medium text-slate-500 mb-1">Self Comment</p>
+                    <p className="text-xs text-slate-500 mb-1">Self Comment</p>
                     <p className="text-sm font-medium text-slate-700">{reviewingAssessment.selfComment}</p>
                   </div>
                 )}
                 {reviewingAssessment.selfRating && (
                   <div className="p-4 bg-slate-50 rounded-lg">
-                    <p className="text-xs font-medium text-slate-500 mb-1">Self Rating</p>
+                    <p className="text-xs text-slate-500 mb-1">Self Rating</p>
                     <p className="text-sm font-medium text-slate-700">{reviewingAssessment.selfRating.replace(/_/g, " ")}</p>
                   </div>
                 )}
                 <div className="p-4 bg-slate-50 rounded-lg">
-                  <p className="text-xs font-medium text-slate-500 mb-3">KPI Evidence</p>
+                  <p className="text-xs text-slate-500 mb-3">KPI Evidence</p>
                   {reviewingEvidence.length === 0 ? (
-                    <p className="text-xs text-slate-500 font-medium">No evidence documents were submitted for this assessment.</p>
+                    <p className="text-xs text-slate-500">No evidence documents were submitted for this assessment.</p>
                   ) : (
                     <div className="space-y-2">
                       {reviewingEvidence.map((doc: any) => (
@@ -1160,7 +1142,7 @@ const ManagerDashboard: React.FC = () => {
                             <FileText size={16} className="text-indigo-600 shrink-0" />
                             <span className="text-xs font-medium text-slate-700 truncate">{doc.name}</span>
                           </div>
-                          <span className="text-xs text-slate-500 font-medium shrink-0">{humanize(doc.type)}</span>
+                          <span className="text-xs text-slate-500 shrink-0">{humanize(doc.type)}</span>
                         </div>
                       ))}
                     </div>

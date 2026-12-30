@@ -69,10 +69,10 @@ describe('PayrollDashboard', () => {
     vi.mocked(client.useLoans).mockReturnValue({ data: [] } as any);
   });
 
-  it('shows a loading spinner while the dashboard loads', () => {
+  it('shows a loading skeleton while the dashboard loads', () => {
     vi.mocked(client.usePayrollDashboard).mockReturnValue({ data: undefined, isLoading: true } as any);
     const { container } = render(<PayrollDashboard />);
-    expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
   });
 
   it('renders KPI values, including total deductions and formatted active loans', () => {

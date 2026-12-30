@@ -60,8 +60,9 @@ import {
   Radar,
 } from "recharts";
 import Celebration from "../../components/Celebration";
-import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
-import { StatStrip, Avatar } from "../../components/ui";
+import { CHART, axisTick } from "../../utils/chart";
+import { chartTooltip } from "../../components/Chart";
+import { StatStrip, Avatar, EmptyState } from "../../components/ui";
 import { formatDate, formatDateRange } from "../../utils/formatDate";
 
 const Performance: React.FC = () => {
@@ -289,7 +290,7 @@ const Performance: React.FC = () => {
       {activeCycle?.stages?.length > 0 && (
         <div className="space-y-4">
           <DeadlineBanner stages={activeCycle.stages} cycleName={activeCycle.name} />
-          <div className="bg-white p-6 rounded-xl border border-slate-200">
+          <div className="card p-6">
             <StageTimeline stages={activeCycle.stages} />
           </div>
         </div>
@@ -307,13 +308,13 @@ const Performance: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Goals at a glance */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 overflow-hidden">
+        <div className="card lg:col-span-2 p-6 overflow-hidden">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="text-base font-semibold text-slate-900">
                 My Goals at a Glance
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 Your most recently updated goals.
               </p>
             </div>
@@ -325,12 +326,7 @@ const Performance: React.FC = () => {
             </button>
           </div>
           {myGoals.length === 0 ? (
-            <div className="py-12 text-center">
-              <Target size={24} className="text-slate-400 mx-auto mb-4" />
-              <p className="text-slate-500 font-medium">
-                No goals set yet — add one from the Goals tab.
-              </p>
-            </div>
+            <EmptyState icon={Target} title="No goals set yet — add one from the Goals tab." />
           ) : (
             <div className="space-y-6">
               {myGoals.slice(0, 5).map((goal: any) => (
@@ -352,13 +348,13 @@ const Performance: React.FC = () => {
         </div>
 
         {/* Recent Recognition */}
-        <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col">
+        <div className="card p-6 flex flex-col">
           <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">
-            <Heart className="text-rose-600" /> Recent Recognition
+            <Heart className="text-slate-400" /> Recent Recognition
           </h3>
           <div className="space-y-6 flex-1">
             {shoutouts.length === 0 ? (
-              <p className="text-sm text-slate-500 font-medium">
+              <p className="text-sm text-slate-500">
                 No shoutouts yet — be the first to send one!
               </p>
             ) : (
@@ -371,7 +367,7 @@ const Performance: React.FC = () => {
                     <p className="text-xs font-medium text-slate-700">
                       To <span className="text-indigo-600">{fb.toEmployeeName}</span>: "{fb.message}"
                     </p>
-                    <p className="text-xs text-slate-500 font-medium mt-1">#{humanize(fb.type)}</p>
+                    <p className="text-xs text-slate-500 mt-1">#{humanize(fb.type)}</p>
                   </div>
                 </div>
               ))
@@ -387,24 +383,24 @@ const Performance: React.FC = () => {
       </div>
 
       {/* Review Cycle Section */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200">
+      <div className="card p-6">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-            <Calendar className="text-indigo-600" /> Review Cycle
+            <Calendar className="text-slate-400" /> Review Cycle
           </h3>
           {activeCycle && (
-            <span className="text-xs font-medium text-slate-500">{activeCycle.name}</span>
+            <span className="text-xs text-slate-500">{activeCycle.name}</span>
           )}
         </div>
         {!activeCycle ? (
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             No review cycle is open right now — check back once HR starts one.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">My Self-Assessment</p>
-              <p className="text-xs text-slate-500 font-medium mb-4">
+              <p className="text-xs text-slate-500 mb-4">
                 {activeCycle.selfReviewDueDate ? `Due ${formatDate(activeCycle.selfReviewDueDate)}` : "No due date set"}
               </p>
               <span
@@ -420,13 +416,13 @@ const Performance: React.FC = () => {
             </div>
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">Manager Reviews Due</p>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 {activeCycle.managerReviewDueDate ? formatDate(activeCycle.managerReviewDueDate) : "No due date set"}
               </p>
             </div>
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">Cycle Window</p>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 {formatDateRange(activeCycle.startDate, activeCycle.endDate)}
               </p>
             </div>
@@ -441,7 +437,7 @@ const Performance: React.FC = () => {
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Strategic OKRs</h2>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             Aligning individual growth with the ZenHR mission.
           </p>
         </div>
@@ -454,18 +450,15 @@ const Performance: React.FC = () => {
       </div>
 
       {myGoals.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 py-12 text-center">
-          <Target size={24} className="text-slate-400 mx-auto mb-4" />
-          <p className="text-slate-500 font-medium">No objectives yet — set your first one above.</p>
-        </div>
+        <EmptyState icon={Target} title="No objectives yet — set your first one above." className="card" />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {myGoals.map((goal: any) => (
             <motion.div
               key={goal.id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white p-6 rounded-xl border border-slate-200 transition-all group relative"
+              className="card p-6 transition-all group relative"
             >
               {goal.progress === 100 && (
                 <div className="absolute top-6 right-8 text-emerald-700">
@@ -503,14 +496,14 @@ const Performance: React.FC = () => {
                 {goal.title}
               </h3>
               {goal.description && (
-                <p className="text-xs text-slate-500 font-medium mb-6 h-12 overflow-hidden">
+                <p className="text-xs text-slate-500 mb-6 h-12 overflow-hidden">
                   {goal.description}
                 </p>
               )}
 
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between items-end">
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs text-slate-500">
                     Progress
                   </span>
                   <span className="text-xl font-semibold text-slate-900">
@@ -528,7 +521,7 @@ const Performance: React.FC = () => {
 
               {goal.keyResults && goal.keyResults.length > 0 && (
                 <div className="space-y-3 mb-6">
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs text-slate-500">
                     Key Results
                   </p>
                   {goal.keyResults.map((kr: any, idx: number) => (
@@ -575,7 +568,7 @@ const Performance: React.FC = () => {
       <div className="card p-6 relative text-slate-900">
         <Sparkles className="absolute top-10 right-10 text-indigo-600 w-32 h-32" />
         <h3 className="text-base font-semibold mb-6 flex items-center gap-3">
-          <MapIcon className="text-indigo-600" /> Strategic Alignment
+          <MapIcon className="text-slate-400" /> Strategic Alignment
         </h3>
         {myObjectives.length === 0 ? (
           <p className="text-slate-500 font-medium relative">
@@ -596,7 +589,7 @@ const Performance: React.FC = () => {
                   <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-500" style={{ width: `${obj.progress}%` }} />
                   </div>
-                  <p className="text-xs font-medium text-slate-500 mt-2">{obj.progress}% complete</p>
+                  <p className="text-xs text-slate-500 mt-2">{obj.progress}% complete</p>
                 </div>
               </div>
             ))}
@@ -644,24 +637,24 @@ const Performance: React.FC = () => {
       </div>
 
       {/* Main View Transition Area */}
-      <AnimatePresence mode="wait">
+      <>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
+          exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
         >
           {activeTab === "dashboard" && renderDashboard()}
           {activeTab === "goals" && renderGoals()}
           {activeTab === "feedback" && (
             <div className="max-w-4xl mx-auto space-y-6 pb-12">
-              <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200">
+              <div className="card flex justify-between items-center p-6">
                 <div>
                   <h2 className="text-xl font-semibold text-slate-900">
                     ZenHR Wall of Praise
                   </h2>
-                  <p className="text-sm text-slate-500 font-medium">
+                  <p className="text-sm text-slate-500">
                     Celebrating wins, big and small.
                   </p>
                 </div>
@@ -675,28 +668,25 @@ const Performance: React.FC = () => {
               <div className="space-y-6 relative">
                 <div className="absolute left-10 top-0 bottom-0 w-0.5 bg-slate-100 hidden md:block" />
                 {shoutouts.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Ghost size={24} className="text-slate-400 mx-auto mb-4" />
-                    <p className="text-slate-500 font-medium">No shoutouts yet. Be the first to give recognition!</p>
-                  </div>
+                  <EmptyState icon={Ghost} title="No shoutouts yet. Be the first to give recognition!" />
                 ) : (
                   shoutouts.map((fb: any, idx: number) => (
                     <motion.div
                       key={fb.id}
-                      initial={{ opacity: 0, x: -20 }}
+                      initial={{ opacity: 0, x: -8 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
                       className="relative flex flex-col md:flex-row gap-6"
                     >
                       <div className="shrink-0 relative z-10 hidden md:block">
-                        <div className="w-20 h-20 bg-white rounded-xl p-2 border border-slate-200">
+                        <div className="card w-20 h-20 p-2">
                           <div className="w-full h-full rounded-lg bg-indigo-100 flex items-center justify-center">
                             <User size={24} className="text-indigo-600" />
                           </div>
                         </div>
                       </div>
                       <div
-                        className={`bg-white p-6 rounded-xl border border-slate-200 flex-1 relative group hover:border-indigo-100 transition-all ${fb.type === "praise" ? "bg-indigo-50/20" : ""
+                        className={`card card-link p-6 flex-1 relative group hover:border-indigo-100 ${fb.type === "praise" ? "bg-indigo-50/20" : ""
                           }`}
                       >
                         {fb.type === "praise" && (
@@ -716,7 +706,7 @@ const Performance: React.FC = () => {
                               </span>
                               {fb.toEmployeeName}
                             </p>
-                            <p className="text-xs text-slate-500 font-medium mt-1">
+                            <p className="text-xs text-slate-500 mt-1">
                               {new Date(fb.createdAt).toLocaleDateString(
                                 "en-US",
                                 {
@@ -752,10 +742,10 @@ const Performance: React.FC = () => {
           {activeTab === "growth" && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-12">
               <div className="lg:col-span-2 space-y-6">
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="card p-6">
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-base font-semibold text-slate-900 flex items-center gap-4">
-                      <Flame className="text-rose-600" /> Development Goals
+                      <Flame className="text-slate-400" /> Development Goals
                     </h3>
                     <span className="px-4 py-2 bg-slate-50 text-slate-500 rounded-xl text-xs font-medium border border-slate-200">
                       From latest self-assessment
@@ -763,7 +753,7 @@ const Performance: React.FC = () => {
                   </div>
                   {latestDevelopmentGoals.length === 0 ? (
                     <div className="mb-12 p-6 bg-slate-50 rounded-xl border border-slate-200 text-center">
-                      <p className="text-sm text-slate-500 font-medium">
+                      <p className="text-sm text-slate-500">
                         No development goals on file yet — set some in your next self-assessment.
                       </p>
                     </div>
@@ -774,14 +764,14 @@ const Performance: React.FC = () => {
                           <div className="absolute -top-4 -right-4 w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-lg text-indigo-600 transition-transform">
                             <Target size={20} />
                           </div>
-                          <p className="text-xs font-medium text-slate-500 mb-3">
+                          <p className="text-xs text-slate-500 mb-3">
                             {humanize(dg.category) || "Development"}
                           </p>
                           <h5 className="text-base font-semibold text-slate-900 mb-3">
                             {dg.title}
                           </h5>
                           {dg.targetDate && (
-                            <p className="text-xs text-slate-500 font-medium">
+                            <p className="text-xs text-slate-500">
                               Target: {dg.targetDate}
                             </p>
                           )}
@@ -797,13 +787,13 @@ const Performance: React.FC = () => {
                       <div className="flex gap-4">
                         <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-indigo-600" />
-                          <span className="text-xs font-medium text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Current
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-indigo-100" />
-                          <span className="text-xs font-medium text-slate-500">
+                          <span className="text-xs text-slate-500">
                             Growth Target
                           </span>
                         </div>
@@ -811,7 +801,7 @@ const Performance: React.FC = () => {
                     </div>
                     {skillRadarData.length === 0 ? (
                       <div className="h-48 w-full bg-slate-50/50 rounded-xl flex items-center justify-center">
-                        <p className="text-sm text-slate-500 font-medium">Rate your skills in a self-assessment to see them here.</p>
+                        <p className="text-sm text-slate-500">Rate your skills in a self-assessment to see them here.</p>
                       </div>
                     ) : (
                       <div className="h-panel w-full bg-slate-50/50 rounded-xl p-6 flex items-center justify-center">
@@ -840,7 +830,7 @@ const Performance: React.FC = () => {
                               fillOpacity={0.1}
                             />
                             <Tooltip
-                              contentStyle={tooltipStyle}
+                              {...chartTooltip}
                             />
                           </RadarChart>
                         </ResponsiveContainer>
@@ -851,7 +841,7 @@ const Performance: React.FC = () => {
               </div>
               <div className="space-y-6">
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   className="card p-6 relative text-slate-900"
                 >
@@ -864,14 +854,14 @@ const Performance: React.FC = () => {
                         <div className="flex items-center gap-6 mb-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
                           <Avatar name={profile.managerName} src={managerRecord?.avatar} size="lg" />
                           <div>
-                            <p className="text-xs font-medium text-slate-500 mb-1">
+                            <p className="text-xs text-slate-500 mb-1">
                               Growth Partner
                             </p>
                             <p className="text-base font-semibold">
                               {profile.managerName}
                             </p>
                             {managerRecord?.role && (
-                              <p className="text-xs text-slate-500 font-medium">{humanize(managerRecord.role)}</p>
+                              <p className="text-xs text-slate-500">{humanize(managerRecord.role)}</p>
                             )}
                           </div>
                         </div>
@@ -891,7 +881,7 @@ const Performance: React.FC = () => {
                         </button>
                       </>
                     ) : (
-                      <p className="text-sm text-slate-500 font-medium">
+                      <p className="text-sm text-slate-500">
                         No manager is assigned to you yet.
                       </p>
                     )}
@@ -902,7 +892,7 @@ const Performance: React.FC = () => {
           )}
           {activeTab === "reviews" && (
             <div className="space-y-6 pb-12">
-              <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+              <div className="card p-6 flex flex-col items-center justify-center text-center">
                 {!activeCycle ? (
                   <>
                     <motion.div className="w-32 h-32 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 mb-6">
@@ -944,7 +934,7 @@ const Performance: React.FC = () => {
                     )}
                     {activeAssessment.status === 'completed' && activeAssessment.managerRating && (
                       <div className="mt-6 w-full max-w-md p-6 bg-slate-50 rounded-xl text-left">
-                        <p className="text-xs font-medium text-slate-500 mb-2">Manager Rating</p>
+                        <p className="text-xs text-slate-500 mb-2">Manager Rating</p>
                         <p className="text-base font-semibold text-slate-900 mb-4">{activeAssessment.managerRating.replace(/_/g, ' ')}</p>
                         {activeAssessment.managerComment && (
                           <p className="text-sm text-slate-600 font-medium">"{activeAssessment.managerComment}"</p>
@@ -989,14 +979,14 @@ const Performance: React.FC = () => {
               </div>
 
               {myAssessments.length > 0 && (
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="card p-6">
                   <h4 className="text-sm font-semibold text-slate-900 mb-6">Review History</h4>
                   <div className="divide-y divide-slate-200">
                     {myAssessments.map((a: any) => (
                       <div key={a.id} className="py-4 flex items-center justify-between">
                         <div>
                           <p className="text-sm font-medium text-slate-900">{a.cycleName}</p>
-                          <p className="text-xs text-slate-500 font-medium">{humanize(a.status)}</p>
+                          <p className="text-xs text-slate-500">{humanize(a.status)}</p>
                         </div>
                         <p className="text-xs font-semibold text-slate-600">
                           {a.managerRating?.replace(/_/g, ' ') || a.selfRating?.replace(/_/g, ' ') || '—'}
@@ -1009,9 +999,9 @@ const Performance: React.FC = () => {
 
               {/* 360: Select Peer Reviewers */}
               {activeCycle && (
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="card p-6">
                   <h4 className="text-sm font-semibold text-slate-900 mb-2">Select Peer Reviewers</h4>
-                  <p className="text-xs text-slate-500 font-medium mb-6">Nominate colleagues to review you this cycle — your manager approves each one before they can write it.</p>
+                  <p className="text-xs text-slate-500 mb-6">Nominate colleagues to review you this cycle — your manager approves each one before they can write it.</p>
                   <div className="relative mb-4">
                     <input
                       type="text"
@@ -1042,7 +1032,7 @@ const Performance: React.FC = () => {
                       {selectedPeers.map((p) => (
                         <span key={p.id} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium">
                           {p.name} {p.lastName}
-                          <button onClick={() => setSelectedPeers(selectedPeers.filter((sp) => sp.id !== p.id))}>
+                          <button aria-label="Close" onClick={() => setSelectedPeers(selectedPeers.filter((sp) => sp.id !== p.id))}>
                             <X size={16} />
                           </button>
                         </span>
@@ -1075,7 +1065,7 @@ const Performance: React.FC = () => {
 
               {/* 360: Reviews To Write */}
               {activeCycle && (reviewsAssignedToMe.length > 0 || profile?.managerId) && (
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="card p-6">
                   <h4 className="text-sm font-semibold text-slate-900 mb-6">Reviews To Write</h4>
                   <div className="space-y-3">
                     {reviewsAssignedToMe.map((r: any) => (
@@ -1110,12 +1100,12 @@ const Performance: React.FC = () => {
 
               {/* 360: Feedback received about me */}
               {activeCycle && (
-                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <div className="card p-6">
                   <h4 className="text-sm font-semibold text-slate-900 mb-6">360 Feedback Received</h4>
                   {receivedReviewsData?.released === false ? (
-                    <p className="text-sm text-slate-500 font-medium">Available once HR releases results for this cycle.</p>
+                    <p className="text-sm text-slate-500">Available once HR releases results for this cycle.</p>
                   ) : receivedReviews.length === 0 ? (
-                    <p className="text-sm text-slate-500 font-medium">No peer or upward feedback submitted about you yet this cycle.</p>
+                    <p className="text-sm text-slate-500">No peer or upward feedback submitted about you yet this cycle.</p>
                   ) : (
                     <div className="space-y-4">
                       {receivedReviews.map((r: any, i: number) => (
@@ -1136,7 +1126,7 @@ const Performance: React.FC = () => {
             </div>
           )}
         </motion.div>
-      </AnimatePresence>
+      </>
 
       {/* Goal Creation Modal */}
       <AnimatePresence>
@@ -1147,12 +1137,12 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowGoalModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-2xl rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
@@ -1160,11 +1150,11 @@ const Performance: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     Set Strategic Objective
                   </h2>
-                  <p className="text-slate-500 text-sm font-medium">
+                  <p className="text-slate-500 text-sm">
                     Define high-impact goals that drive growth.
                   </p>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowGoalModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1253,22 +1243,22 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowFeedbackModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Send a Shoutout</h2>
-                  <p className="text-slate-500 text-sm font-medium">
+                  <p className="text-slate-500 text-sm">
                     Appreciation is the catalyst for brilliance.
                   </p>
                 </div>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowFeedbackModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1402,12 +1392,12 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setWritingReview(null)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
@@ -1415,11 +1405,11 @@ const Performance: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     {writingReview.direction === "upward" ? "Upward Review" : "Peer Review"}
                   </h2>
-                  <p className="text-slate-500 text-sm font-medium">
+                  <p className="text-slate-500 text-sm">
                     For {writingReview.revieweeName} {writingReview.revieweeLastName || ""}
                   </p>
                 </div>
-                <button onClick={() => setWritingReview(null)} className="btn btn-ghost btn-icon btn-sm">
+                <button aria-label="Close" onClick={() => setWritingReview(null)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />
                 </button>
               </div>

@@ -67,7 +67,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useBranding } from '../../context/BrandingContext';
 import { CURATED_PRESETS, DEFAULT_PRIMARY_COLOR, isValidHexColor } from '../../utils/themeColors';
-import { StatStrip } from "../../components/ui";
+import { StatStrip, EmptyState } from "../../components/ui";
 
 const WEEKDAYS = [
   { iso: 1, label: 'M' }, { iso: 2, label: 'T' }, { iso: 3, label: 'W' }, { iso: 4, label: 'T' },
@@ -317,7 +317,7 @@ const Settings: React.FC = () => {
         <div className="flex justify-between items-end">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Company profile</h2>
-            <p className="text-sm text-slate-500 font-medium">Manage your organization's core details and branding.</p>
+            <p className="text-sm text-slate-500">Manage your organization's core details and branding.</p>
           </div>
           <button
             type="submit"
@@ -331,7 +331,7 @@ const Settings: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
             {/* Company Logo Card */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center relative overflow-hidden">
+            <div className="card p-6 flex flex-col items-center text-center relative overflow-hidden">
                 <label className="relative group cursor-pointer mb-4">
                   <div className="w-32 h-32 bg-slate-50 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-200 group-hover:border-indigo-500 transition-all overflow-hidden p-2">
                       {uploadLogoMutation.isPending || deleteLogoMutation.isPending ? (
@@ -357,7 +357,7 @@ const Settings: React.FC = () => {
                   />
                 </label>
                 <h3 className="font-semibold text-slate-900 text-sm">Company Logo</h3>
-                <p className="text-xs text-slate-500 font-medium mt-1">SVG, PNG, JPG, WebP (Max 5MB)</p>
+                <p className="text-xs text-slate-500 mt-1">SVG, PNG, JPG, WebP (Max 5MB)</p>
 
                 {logoPreview && (
                   <button
@@ -373,7 +373,7 @@ const Settings: React.FC = () => {
             </div>
 
             {/* Sitewide Brand & Theme Color Card */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+            <div className="card p-6 space-y-6">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <div className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
@@ -381,7 +381,7 @@ const Settings: React.FC = () => {
                     </div>
                     <h3 className="font-semibold text-slate-900 text-sm">Brand Color</h3>
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500">
                     Customizes buttons, navigation highlights, badges, and focus rings across ZenHR.
                   </p>
                 </div>
@@ -430,7 +430,7 @@ const Settings: React.FC = () => {
                       />
                     </div>
                     <div className="relative flex-1">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-500 text-xs">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-slate-500 text-xs">
                         #
                       </span>
                       <input
@@ -454,7 +454,7 @@ const Settings: React.FC = () => {
                 {/* Live UI Preview Card */}
                 <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Live UI Preview
                     </span>
                     <span className="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-1 rounded-sm">
@@ -473,7 +473,7 @@ const Settings: React.FC = () => {
                         Verified
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold">
+                    <div className="ink flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium">
                       <Zap size={16} fill="currentColor" />
                       <span>Sidebar Highlight</span>
                     </div>
@@ -486,7 +486,7 @@ const Settings: React.FC = () => {
           </div>
 
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+            <div className="card p-6 space-y-6">
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
                       <label className="label">Registered Name</label>
@@ -522,7 +522,7 @@ const Settings: React.FC = () => {
                 </div>
             </div>
 
-            <div className="bg-white p-6 rounded-xl border border-slate-200">
+            <div className="card p-6">
                 <h3 className="text-sm font-semibold text-slate-900 mb-6">Operational Calendar</h3>
                 <div className="space-y-6">
                   <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -588,9 +588,9 @@ const Settings: React.FC = () => {
                                   <div className="flex items-center gap-3">
                                     <Calendar size={16} className="text-indigo-600" />
                                     <span className="text-xs font-medium text-slate-700">{h.name}</span>
-                                    <span className="text-xs font-medium text-slate-500">{h.date}</span>
+                                    <span className="text-xs text-slate-500">{h.date}</span>
                                   </div>
-                                  <button
+                                  <button aria-label="Close"
                                     onClick={async () => {
                                       if (await confirm(`Remove "${h.name}" from the holiday calendar?`, 'Remove Holiday')) {
                                         deleteHoliday.mutate(h.id);
@@ -603,7 +603,7 @@ const Settings: React.FC = () => {
                                 </div>
                               ))
                             ) : (
-                              <p className="text-xs text-slate-500 font-medium text-center py-3">No holidays added yet</p>
+                              <p className="text-xs text-slate-500 text-center py-3">No holidays added yet</p>
                             )}
                           </div>
                         </div>
@@ -624,12 +624,12 @@ const Settings: React.FC = () => {
         <div className="flex justify-between items-end">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Departments & Locations</h2>
-            <p className="text-sm text-slate-500 font-medium">Manage your organizational structure and office locations.</p>
+            <p className="text-sm text-slate-500">Manage your organizational structure and office locations.</p>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
-          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><Globe className="text-indigo-600" /> Departments</h3>
+        <div className="card p-6 space-y-6">
+          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><Globe className="text-slate-400" /> Departments</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -671,7 +671,7 @@ const Settings: React.FC = () => {
                   <div className="flex justify-between items-start p-4 gap-4">
                     <div className="min-w-0">
                       <h4 className="font-semibold text-slate-900 truncate">{d.name}</h4>
-                      <p className="text-xs font-medium text-slate-500 truncate">{d.description || 'No description'}</p>
+                      <p className="text-xs text-slate-500 truncate">{d.description || 'No description'}</p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-500">
@@ -768,7 +768,7 @@ const Settings: React.FC = () => {
                                     {m.id === d.managerId && <span className="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-sm text-xs font-medium">Manager</span>}
                                     {m.id === d.teamLeadId && <span className="px-2 py-1 bg-amber-50 text-amber-700 rounded-sm text-xs font-medium">Lead</span>}
                                   </div>
-                                  <button
+                                  <button aria-label="Close"
                                     onClick={() => removeDeptMember.mutate({ departmentId: d.id, employeeId: m.id })}
                                     className="text-slate-400 hover:text-rose-600 shrink-0"
                                   >
@@ -777,7 +777,7 @@ const Settings: React.FC = () => {
                                 </div>
                               ))
                             ) : (
-                              <p className="text-xs text-slate-500 font-medium text-center py-3">No members yet</p>
+                              <p className="text-xs text-slate-500 text-center py-3">No members yet</p>
                             )}
                           </div>
                         </div>
@@ -790,8 +790,8 @@ const Settings: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
-          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><MapPin className="text-indigo-600" /> Locations</h3>
+        <div className="card p-6 space-y-6">
+          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><MapPin className="text-slate-400" /> Locations</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -816,7 +816,7 @@ const Settings: React.FC = () => {
               <div key={l.id} className="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <div>
                   <h4 className="font-semibold text-slate-900">{l.name}</h4>
-                  <p className="text-xs font-medium text-slate-500">{l.city}, {l.country}</p>
+                  <p className="text-xs text-slate-500">{l.city}, {l.country}</p>
                 </div>
                 <button aria-label="Delete" title="Delete"
                   onClick={async () => {
@@ -886,7 +886,7 @@ const Settings: React.FC = () => {
         <div className="flex justify-between items-center">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">RBAC Controls</h2>
-              <p className="text-sm text-slate-500 font-medium">Define access layers and administrative permissions. Custom roles narrow what an employee's base role already allows — they can't grant more.</p>
+              <p className="text-sm text-slate-500">Define access layers and administrative permissions. Custom roles narrow what an employee's base role already allows — they can't grant more.</p>
             </div>
             <button
               onClick={async () => {
@@ -916,9 +916,9 @@ const Settings: React.FC = () => {
                     <Trash2 size={16} />
                   </button>
                   <h3 className="text-base font-semibold text-slate-900 mb-2 pr-6">{role.name}</h3>
-                  <p className="text-xs text-slate-500 font-medium mb-6">{role.description || 'No description'}</p>
+                  <p className="text-xs text-slate-500 mb-6">{role.description || 'No description'}</p>
                   <div className="flex items-center justify-between mt-auto">
-                    <span className="text-xs font-medium text-slate-500">{role.usersCount || 0} Users</span>
+                    <span className="text-xs text-slate-500">{role.usersCount || 0} Users</span>
                     <button className={`p-2 transition-all ${selectedRoleId === role.id ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600'}`}>
                         <ChevronRight size={20} />
                     </button>
@@ -926,12 +926,12 @@ const Settings: React.FC = () => {
               </motion.div>
             ))}
             {roles && roles.length === 0 && (
-              <p className="col-span-full text-center text-sm text-slate-500 font-medium py-6">No custom roles yet — every employee is governed by their base role only.</p>
+              <p className="col-span-full text-center text-sm text-slate-500 py-6">No custom roles yet — every employee is governed by their base role only.</p>
             )}
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="card overflow-hidden">
             <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
               <h3 className="font-semibold text-slate-900 text-sm">
                 Permission Matrix {selectedRole ? `(${selectedRole.name})` : ''}
@@ -956,14 +956,11 @@ const Settings: React.FC = () => {
             </div>
 
             {!selectedRole ? (
-              <div className="p-6 text-center">
-                <ShieldCheck className="mx-auto text-slate-300 mb-4" size={24} />
-                <p className="text-sm font-medium text-slate-500">Select a role above to view and edit its permissions.</p>
-              </div>
+              <EmptyState icon={ShieldCheck} title="Select a role above to view and edit its permissions." />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                    <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
+                    <thead className="border-b border-slate-200">
                       <tr>
                           <th className="px-6 py-3">Module</th>
                           {PERMISSION_COLUMNS.map((col) => (
@@ -973,7 +970,7 @@ const Settings: React.FC = () => {
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       {PERMISSION_MODULES.map((mod) => (
-                          <tr key={mod.key} className="hover:bg-slate-50/50 transition-all">
+                          <tr key={mod.key} >
                             <td className="px-6 py-3">
                                 <span className="text-xs font-medium text-slate-700">{mod.label}</span>
                             </td>
@@ -1008,7 +1005,7 @@ const Settings: React.FC = () => {
     <div className="space-y-6">
        <div>
           <h2 className="text-xl font-semibold text-slate-900">App Ecosystem</h2>
-          <p className="text-sm text-slate-500 font-medium">Connect ZenHR with your existing productivity and finance stack.</p>
+          <p className="text-sm text-slate-500">Connect ZenHR with your existing productivity and finance stack.</p>
        </div>
 
        {isIntegrationsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
@@ -1029,7 +1026,7 @@ const Settings: React.FC = () => {
               return (
                 <motion.div
                   key={app.id}
-                  className="bg-white p-6 rounded-xl border border-slate-200 relative group"
+                  className="card p-6 relative group"
                 >
                    <div className="flex justify-between items-start mb-6">
                       <div className="w-14 h-14 bg-slate-50 text-indigo-600 rounded-lg flex items-center justify-center transition-transform">
@@ -1042,7 +1039,7 @@ const Settings: React.FC = () => {
                       </span>
                    </div>
                    <h3 className="text-base font-semibold text-slate-900 mb-1">{app.name}</h3>
-                   <p className="text-xs text-slate-500 font-medium mb-2">{humanize(app.category)}</p>
+                   <p className="text-xs text-slate-500 mb-2">{humanize(app.category)}</p>
                    {!isReal && (
                      <p className="text-xs text-amber-700 font-medium mb-4">Requires setup — not live yet</p>
                    )}
@@ -1123,7 +1120,7 @@ const Settings: React.FC = () => {
        )}
 
        {slackConnected && slackEvents?.length > 0 && (
-         <div className="bg-white p-6 rounded-xl border border-slate-200">
+         <div className="card p-6">
            <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Slack Activity</h3>
            <div className="space-y-2">
              {slackEvents.slice(0, 8).map((e: any) => (
@@ -1139,7 +1136,7 @@ const Settings: React.FC = () => {
        )}
 
        {resendConnected && resendEvents?.length > 0 && (
-         <div className="bg-white p-6 rounded-xl border border-slate-200">
+         <div className="card p-6">
            <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Resend Activity</h3>
            <div className="space-y-2">
              {resendEvents.slice(0, 8).map((e: any) => (
@@ -1155,10 +1152,10 @@ const Settings: React.FC = () => {
        )}
 
        {showSlackModal && (
-         <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
+         <div className="fixed inset-0 z-toast flex items-center justify-center scrim p-6">
            <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
              <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Slack</h3>
-             <p className="text-sm text-slate-500 font-medium mb-6">
+             <p className="text-sm text-slate-500 mb-6">
                In Slack, create an{' '}
                <a href="https://api.slack.com/messaging/webhooks" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
                  Incoming Webhook
@@ -1197,10 +1194,10 @@ const Settings: React.FC = () => {
        )}
 
        {showResendModal && (
-         <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
+         <div className="fixed inset-0 z-toast flex items-center justify-center scrim p-6">
            <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
              <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Resend</h3>
-             <p className="text-sm text-slate-500 font-medium mb-6">
+             <p className="text-sm text-slate-500 mb-6">
                Paste your{' '}
                <a href="https://resend.com/api-keys" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
                  Resend API key
@@ -1259,7 +1256,7 @@ const Settings: React.FC = () => {
          <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
             <div>
                <h2 className="text-xl font-semibold text-slate-900">Security Audit Logs</h2>
-               <p className="text-sm text-slate-500 font-medium">Immutable record of administrative actions across the org (latest 200).</p>
+               <p className="text-sm text-slate-500">Immutable record of administrative actions across the org (latest 200).</p>
             </div>
             <div className="flex gap-3">
                <div className="relative">
@@ -1293,10 +1290,10 @@ const Settings: React.FC = () => {
             </div>
          </div>
 
-         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+         <div className="card overflow-hidden">
             <div className="overflow-x-auto">
                <table className="w-full text-left">
-                  <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
+                  <thead className="border-b border-slate-200">
                      <tr>
                         <th className="px-6 py-3">Timestamp</th>
                         <th className="px-6 py-3">Actor</th>
@@ -1310,9 +1307,9 @@ const Settings: React.FC = () => {
                      {isAuditLoading ? (
                        <tr><td colSpan={6} className="py-12 text-center"><Loader2 className="animate-spin text-indigo-600 mx-auto" /></td></tr>
                      ) : auditLogs?.length ? auditLogs.map((log: any) => (
-                       <tr key={log.id} className="hover:bg-slate-50/50 transition-all group">
+                       <tr key={log.id} className="group">
                           <td className="px-6 py-3">
-                             <span className="text-xs font-medium text-slate-500 font-mono whitespace-nowrap">{new Date(log.createdAt).toLocaleString()}</span>
+                             <span className="text-xs text-slate-500 font-mono whitespace-nowrap">{new Date(log.createdAt).toLocaleString()}</span>
                           </td>
                           <td className="px-6 py-3">
                              <div className="flex items-center gap-2">
@@ -1329,14 +1326,14 @@ const Settings: React.FC = () => {
                              <span className="px-2 py-1 bg-slate-100 text-slate-500 rounded-sm text-xs font-medium whitespace-nowrap">{log.module || '—'}</span>
                           </td>
                           <td className="px-6 py-3">
-                             <span className="text-xs font-medium text-slate-500 font-mono">{log.ipAddress || '—'}</span>
+                             <span className="text-xs text-slate-500 font-mono">{log.ipAddress || '—'}</span>
                           </td>
                           <td className="px-6 py-3 max-w-xs">
-                             <span className="text-xs font-medium text-slate-500 line-clamp-1" title={log.details}>{log.details || '—'}</span>
+                             <span className="text-xs text-slate-500 line-clamp-1" title={log.details}>{log.details || '—'}</span>
                           </td>
                        </tr>
                      )) : (
-                       <tr><td colSpan={6} className="py-12 text-center text-sm font-medium text-slate-500">No audit activity matches these filters yet.</td></tr>
+                       <tr><td colSpan={6} className="py-12 text-center text-sm text-slate-500">No audit activity matches these filters yet.</td></tr>
                      )}
                   </tbody>
                </table>
@@ -1353,7 +1350,7 @@ const Settings: React.FC = () => {
         <div className="flex justify-between items-end">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Security & Privacy</h2>
-            <p className="text-sm text-slate-500 font-medium">Configure access controls, MFA requirements, and password policies.</p>
+            <p className="text-sm text-slate-500">Configure access controls, MFA requirements, and password policies.</p>
           </div>
           <button
             onClick={() => updateSettingsMutation.mutate({
@@ -1368,7 +1365,7 @@ const Settings: React.FC = () => {
           </button>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+        <div className="card p-6 space-y-6">
           <div className="flex items-center justify-between p-6 border-2 border-slate-200 rounded-lg">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center">
@@ -1376,7 +1373,7 @@ const Settings: React.FC = () => {
               </div>
               <div>
                 <h4 className="font-semibold text-slate-900">Require Two-Factor Authentication (2FA)</h4>
-                <p className="text-xs font-medium text-slate-500">Enforce MFA for all admin and employee accounts.</p>
+                <p className="text-xs text-slate-500">Enforce MFA for all admin and employee accounts.</p>
               </div>
             </div>
             <button
@@ -1427,10 +1424,10 @@ const Settings: React.FC = () => {
       <div className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Notification Preferences</h2>
-          <p className="text-sm text-slate-500 font-medium">Choose which events trigger notifications for your admin team.</p>
+          <p className="text-sm text-slate-500">Choose which events trigger notifications for your admin team.</p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+        <div className="card p-6 space-y-6">
           {NOTIF_ROWS.map((row) => {
             const enabled = !!(settings as any)?.[row.key];
             return (
@@ -1441,7 +1438,7 @@ const Settings: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-slate-900">{row.label}</h4>
-                    <p className="text-xs font-medium text-slate-500">{row.desc}</p>
+                    <p className="text-xs text-slate-500">{row.desc}</p>
                   </div>
                 </div>
                 <button
@@ -1467,12 +1464,12 @@ const Settings: React.FC = () => {
       <div className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Email Templates</h2>
-          <p className="text-sm text-slate-500 font-medium">Customize the transactional emails ZenHR sends on your behalf. Use <code className="px-1 bg-slate-100 rounded-sm text-indigo-600">{'{{variables}}'}</code> to personalize.</p>
+          <p className="text-sm text-slate-500">Customize the transactional emails ZenHR sends on your behalf. Use <code className="px-1 bg-slate-100 rounded-sm text-indigo-600">{'{{variables}}'}</code> to personalize.</p>
         </div>
 
         {isTemplatesLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 h-fit">
+            <div className="card p-4 space-y-2 h-fit">
               {emailTemplates?.map((t: any) => (
                 <button
                   key={t.key}
@@ -1480,17 +1477,17 @@ const Settings: React.FC = () => {
                     setSelectedTemplateKey(t.key);
                     setTemplateDraft(null);
                   }}
-                  className={`w-full text-left px-4 py-4 rounded-lg transition-all ${activeKey === t.key ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+                  className={`w-full text-left px-4 py-4 rounded-lg transition-all ${activeKey === t.key ? 'bg-indigo-50 text-indigo-800' : 'text-slate-700 hover:bg-slate-50'}`}
                 >
                   <span className="font-semibold text-sm block">{t.name}</span>
-                  <span className={`text-xs font-medium ${activeKey === t.key ? 'text-indigo-200' : 'text-slate-500'}`}>{t.key}</span>
+                  <span className={`text-xs font-medium ${activeKey === t.key ? 'text-indigo-700' : 'text-slate-500'}`}>{t.key}</span>
                 </button>
               ))}
             </div>
 
-            <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+            <div className="card lg:col-span-2 p-6 space-y-6">
               {!selected ? (
-                <p className="text-sm font-medium text-slate-500 text-center py-12">Select a template to edit.</p>
+                <p className="text-sm text-slate-500 text-center py-12">Select a template to edit.</p>
               ) : (
                 <>
                   <div className="flex justify-between items-start gap-3">
@@ -1562,7 +1559,7 @@ const Settings: React.FC = () => {
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">HR Workflows & Automations</h2>
-          <p className="text-sm text-slate-500 font-medium">Configure automated task pipelines for onboarding and offboarding.</p>
+          <p className="text-sm text-slate-500">Configure automated task pipelines for onboarding and offboarding.</p>
         </div>
       </div>
 
@@ -1571,7 +1568,7 @@ const Settings: React.FC = () => {
           {workflows?.map((wf: any) => {
             const isExpanded = expandedWorkflowKey === wf.key;
             return (
-              <div key={wf.key} className="bg-white rounded-xl border border-slate-200 hover:border-indigo-300 transition-all relative overflow-hidden">
+              <div key={wf.key} className="card card-link hover:border-indigo-300 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-xl -z-10" />
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-6">
@@ -1585,7 +1582,7 @@ const Settings: React.FC = () => {
                     </button>
                   </div>
                   <h3 className="text-base font-semibold text-slate-900 mb-2">{wf.name}</h3>
-                  <p className="text-xs font-medium text-slate-500 mb-6">{wf.description}</p>
+                  <p className="text-xs text-slate-500 mb-6">{wf.description}</p>
                   <button onClick={() => openWorkflow(wf)} className="btn-link">
                     {isExpanded ? 'Close Pipeline' : 'Edit Pipeline'}
                     {isExpanded ? <ChevronDown size={16} /> : <ArrowRight size={16} />}
@@ -1614,7 +1611,7 @@ const Settings: React.FC = () => {
                               onChange={(e) => setWorkflowStepsDraft((prev) => prev.map((s, idx) => idx === i ? { ...s, assignee: e.target.value } : s))}
                               className="w-28 text-xs font-medium text-indigo-600 text-right shrink-0"
                             />
-                            <button onClick={() => setWorkflowStepsDraft((prev) => prev.filter((_, idx) => idx !== i))} className="text-slate-400 hover:text-rose-600 shrink-0">
+                            <button aria-label="Close" onClick={() => setWorkflowStepsDraft((prev) => prev.filter((_, idx) => idx !== i))} className="text-slate-400 hover:text-rose-600 shrink-0">
                               <X size={16} />
                             </button>
                           </div>
@@ -1664,15 +1661,15 @@ const Settings: React.FC = () => {
       )}
 
       {/* Execution History Panel */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="card overflow-hidden">
         <button
           onClick={() => setShowExecutionLog((v) => !v)}
           className="btn btn-ghost w-full"
         >
           <div className="flex items-center gap-3">
-            <History className="text-indigo-600" size={20} />
+            <History className="text-slate-400" size={20} />
             <h3 className="font-semibold text-slate-900 text-sm">Execution History</h3>
-            <span className="text-xs text-slate-500 font-medium">(last 20 runs)</span>
+            <span className="text-xs text-slate-500">(last 20 runs)</span>
           </div>
           <ChevronDown size={16} className={`text-slate-500 transition-transform ${showExecutionLog ? 'rotate-180' : ''}`} />
         </button>
@@ -1703,7 +1700,7 @@ const Settings: React.FC = () => {
                 {isExecutionsLoading ? (
                   <div className="flex justify-center py-6"><Loader2 className="animate-spin text-indigo-600" size={20} /></div>
                 ) : workflowExecutions?.length === 0 || !workflowExecutions ? (
-                  <p className="text-sm font-medium text-slate-500 text-center py-6">No executions recorded yet.</p>
+                  <p className="text-sm text-slate-500 text-center py-6">No executions recorded yet.</p>
                 ) : (
                   <div className="space-y-2">
                     {workflowExecutions.map((exec: any) => (
@@ -1720,7 +1717,7 @@ const Settings: React.FC = () => {
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-slate-700 truncate">{exec.workflowName ?? exec.workflowKey}</p>
                             {exec.triggerEvent && (
-                              <p className="text-xs font-medium text-slate-500 truncate">{exec.triggerEvent}</p>
+                              <p className="text-xs text-slate-500 truncate">{exec.triggerEvent}</p>
                             )}
                           </div>
                         </div>
@@ -1753,11 +1750,11 @@ const Settings: React.FC = () => {
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">API Access & Webhooks</h2>
-          <p className="text-sm text-slate-500 font-medium">Manage developer API keys and real-time event webhooks.</p>
+          <p className="text-sm text-slate-500">Manage developer API keys and real-time event webhooks.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+      <div className="card p-6 space-y-6">
         <h3 className="font-semibold text-slate-900 text-base">Generate New Key</h3>
         <div className="flex gap-4">
           <input
@@ -1787,14 +1784,14 @@ const Settings: React.FC = () => {
             <Loader2 className="animate-spin text-indigo-600" />
           ) : (
             <div className="space-y-4">
-              {apiKeys?.length === 0 && <p className="text-sm font-medium text-slate-500">No active API keys found.</p>}
+              {apiKeys?.length === 0 && <p className="text-sm text-slate-500">No active API keys found.</p>}
               {apiKeys?.map((key: any) => (
                 <div key={key.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl border border-slate-200">
                   <div className="flex items-center gap-4">
                     <KeyRound className="text-indigo-600" size={20} />
                     <div>
                       <h4 className="font-semibold text-slate-900">{key.name}</h4>
-                      <p className="text-xs font-mono font-medium text-slate-500 mt-1">
+                      <p className="text-xs font-mono text-slate-500 mt-1">
                         {key.key.substring(0, 8)}...{key.key.substring(key.key.length - 4)}
                       </p>
                     </div>
@@ -1836,7 +1833,7 @@ const Settings: React.FC = () => {
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Data & Backup</h2>
-          <p className="text-sm text-slate-500 font-medium">A snapshot of what's stored, and an on-demand export of your company's records.</p>
+          <p className="text-sm text-slate-500">A snapshot of what's stored, and an on-demand export of your company's records.</p>
         </div>
         <button
           onClick={async () => {
@@ -1864,13 +1861,13 @@ const Settings: React.FC = () => {
         />
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6 flex items-center gap-6">
+      <div className="card p-6 flex items-center gap-6">
         <div className="w-14 h-14 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center shrink-0">
           <HardDrive size={24} />
         </div>
         <div>
           <h4 className="font-semibold text-slate-900">About this export</h4>
-          <p className="text-xs font-medium text-slate-500 mt-1">
+          <p className="text-xs text-slate-500 mt-1">
             Downloads a sanitized JSON snapshot of company profile, settings, employees, departments, locations, roles, and payroll runs.
             Password hashes and raw document files are never included. Every export is recorded in the Audit Logs.
           </p>
@@ -1881,15 +1878,7 @@ const Settings: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-12 px-4 min-h-panel">
-        <div className="w-28 h-28 bg-indigo-50 rounded-full flex items-center justify-center mb-6 border-4 border-white">
-          <ShieldCheck size={24} className="text-indigo-300" />
-        </div>
-        <h2 className="text-xl font-semibold text-slate-900 mb-3">Org Setup is Admin-Only</h2>
-        <p className="text-slate-500 font-medium max-w-md">
-          Company profile, roles &amp; permissions, integrations, and other organization-wide settings are managed by your Super Admin or HR Admin. Reach out to them if something needs to change.
-        </p>
-      </div>
+      <EmptyState icon={ShieldCheck} title="Org Setup is Admin-Only" className="min-h-panel">Company profile, roles &amp; permissions, integrations, and other organization-wide settings are managed by your Super Admin or HR Admin. Reach out to them if something needs to change.</EmptyState>
     );
   }
 
@@ -1921,13 +1910,13 @@ const Settings: React.FC = () => {
 
        {/* Settings Content Area */}
        <main className="flex-1 min-w-0">
-          <AnimatePresence mode="wait">
+          <>
              <motion.div
                key={activeSection}
-               initial={{ opacity: 0, x: 20 }}
+               initial={{ opacity: 0, x: 8 }}
                animate={{ opacity: 1, x: 0 }}
-               exit={{ opacity: 0, x: -20 }}
-               transition={{ duration: 0.3 }}
+               exit={{ opacity: 0, x: -8 }}
+               transition={{ duration: 0.18 }}
              >
                 {activeSection === 'profile' && renderProfile()}
                 {activeSection === 'roles' && renderRoles()}
@@ -1941,7 +1930,7 @@ const Settings: React.FC = () => {
                 {activeSection === 'email' && renderEmailTemplates()}
                 {activeSection === 'data' && renderData()}
              </motion.div>
-          </AnimatePresence>
+          </>
        </main>
     </div>
   );

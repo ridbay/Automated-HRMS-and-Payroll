@@ -32,6 +32,13 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
   const handleChange = (field: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [field]: e.target.value }));
 
+  const input = (field: keyof typeof emptyForm, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <div className="space-y-1">
+      <label htmlFor={`apply-${field}`} className="label">{label}</label>
+      <input id={`apply-${field}`} value={form[field]} onChange={handleChange(field)} className="field" {...props} />
+    </div>
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim()) {
@@ -52,9 +59,9 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
 
   if (submit.isSuccess) {
     return (
-      <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
+      <div className="fixed inset-0 z-toast flex items-center justify-center scrim p-6">
         <div className="bg-white rounded-xl p-6 max-w-md w-full text-center shadow-xl">
-          <CheckCircle2 size={24} className="mx-auto text-emerald-700 mb-6" />
+          <CheckCircle2 size={24} className="mx-auto text-emerald-600 mb-4" />
           <h2 className="text-xl font-semibold text-slate-900 mb-2">Application Received</h2>
           <p className="text-slate-500 font-medium mb-6">
             Thanks for applying to {position.title}. We'll be in touch if there's a match.
@@ -71,110 +78,70 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
   }
 
   return (
-    <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6 overflow-y-auto">
-      <div className="bg-white rounded-xl max-w-2xl w-full my-6 shadow-xl">
-        <div className="p-6 border-b border-slate-200 flex items-center justify-between">
+    <div className="scrim fixed inset-0 z-toast flex items-center justify-center sm:p-6">
+      <div role="dialog" aria-modal="true" aria-label={`Apply for ${position.title}`} className="flex h-full w-full max-w-2xl flex-col bg-white shadow-xl sm:h-auto sm:max-h-dialog sm:rounded-xl">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-4 sm:p-6">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Apply for {position.title}</h2>
-            <p className="text-sm text-slate-500 font-medium">{position.department} · {position.location}</p>
+            <p className="text-sm text-slate-500">{position.department} · {position.location}</p>
           </div>
-          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm">
+          <button aria-label="Close" onClick={onClose} className="btn btn-ghost btn-icon btn-sm">
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-8 overflow-y-auto p-4 sm:p-6">
+          {error && (
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>
+          )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              required
-              placeholder="Full name *"
-              value={form.name}
-              onChange={handleChange("name")}
-              className="field w-auto"
-            />
-            <input
-              required
-              type="email"
-              placeholder="Email *"
-              value={form.email}
-              onChange={handleChange("email")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Phone"
-              value={form.phone}
-              onChange={handleChange("phone")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Location"
-              value={form.location}
-              onChange={handleChange("location")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Current title"
-              value={form.currentTitle}
-              onChange={handleChange("currentTitle")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Current employer"
-              value={form.currentEmployer}
-              onChange={handleChange("currentEmployer")}
-              className="field w-auto"
-            />
-            <input
-              type="number"
-              min="0"
-              placeholder="Years of experience"
-              value={form.experienceYears}
-              onChange={handleChange("experienceYears")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Education"
-              value={form.education}
-              onChange={handleChange("education")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="LinkedIn URL"
-              value={form.linkedinUrl}
-              onChange={handleChange("linkedinUrl")}
-              className="field w-auto"
-            />
-            <input
-              placeholder="Portfolio / GitHub URL"
-              value={form.portfolioUrl}
-              onChange={handleChange("portfolioUrl")}
-              className="field w-auto"
-            />
+          <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <legend className="mb-3 font-display text-base font-semibold text-slate-900">About you</legend>
+            {input("name", "Full name *", { required: true, autoComplete: "name" })}
+            {input("email", "Email *", { required: true, type: "email", autoComplete: "email" })}
+            {input("phone", "Phone", { type: "tel", autoComplete: "tel" })}
+            {input("location", "Location")}
+          </fieldset>
+
+          <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <legend className="mb-3 font-display text-base font-semibold text-slate-900">Experience</legend>
+            {input("currentTitle", "Current title", { autoComplete: "organization-title" })}
+            {input("currentEmployer", "Current employer", { autoComplete: "organization" })}
+            {input("experienceYears", "Years of experience", { type: "number", min: "0" })}
+            {input("education", "Education")}
+          </fieldset>
+
+          <fieldset className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <legend className="mb-3 font-display text-base font-semibold text-slate-900">Your work</legend>
+            {input("linkedinUrl", "LinkedIn URL")}
+            {input("portfolioUrl", "Portfolio / GitHub URL")}
+            <div className="space-y-1 sm:col-span-2">
+              <label htmlFor="apply-coverLetter" className="label">Cover letter (optional)</label>
+              <textarea
+                id="apply-coverLetter"
+                value={form.coverLetter}
+                onChange={handleChange("coverLetter")}
+                rows={4}
+                className="field"
+              />
+            </div>
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 transition-colors focus-within:border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50/40 sm:col-span-2">
+              {resume ? <CheckCircle2 size={20} className="text-emerald-600" /> : <Upload size={20} className="text-slate-500" />}
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
+                {resume ? resume.name : "Attach resume (PDF, optional)"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                className="sr-only"
+                onChange={(e) => setResume(e.target.files?.[0] || null)}
+              />
+            </label>
+          </fieldset>
           </div>
 
-          <textarea
-            placeholder="Cover letter (optional)"
-            value={form.coverLetter}
-            onChange={handleChange("coverLetter")}
-            rows={4}
-            className="field resize-none"
-          />
-
-          <label className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg border border-dashed border-slate-200 cursor-pointer hover:border-indigo-300">
-            <Upload size={16} className="text-slate-500" />
-            <span className="text-sm font-medium text-slate-600">
-              {resume ? resume.name : "Attach resume (PDF, optional)"}
-            </span>
-            <input
-              type="file"
-              accept=".pdf,.doc,.docx"
-              className="hidden"
-              onChange={(e) => setResume(e.target.files?.[0] || null)}
-            />
-          </label>
-
+          <div className="border-t border-slate-200 p-4 sm:px-6">
           <button
             type="submit"
             disabled={submit.isPending}
@@ -183,6 +150,7 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
             {submit.isPending ? <Loader2 size={16} className="animate-spin" /> : null}
             {submit.isPending ? "Submitting…" : "Submit Application"}
           </button>
+          </div>
         </form>
       </div>
     </div>

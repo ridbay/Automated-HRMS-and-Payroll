@@ -22,7 +22,7 @@ import {
   useAddTicketMessage
 } from '../../api/client';
 import { usePopup } from '../../components/PopupProvider';
-import { Avatar } from "../../components/ui";
+import { Avatar, EmptyState } from "../../components/ui";
 import { formatDate } from "../../utils/formatDate";
 
 const Support: React.FC = () => {
@@ -97,13 +97,7 @@ const Support: React.FC = () => {
           <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
         </div>
       ) : filteredTickets?.length === 0 ? (
-        <div className="bg-white rounded-xl p-6 text-center border border-slate-200">
-          <div className="w-20 h-20 bg-slate-50 rounded-xl flex items-center justify-center mx-auto mb-6 text-slate-400">
-            <LifeBuoy size={24} />
-          </div>
-          <h3 className="text-base font-semibold text-slate-900 mb-2">No tickets found</h3>
-          <p className="text-slate-500 font-medium">You don't have any support tickets at the moment.</p>
-        </div>
+        <EmptyState icon={LifeBuoy} title="No tickets found" className="card">You don't have any support tickets at the moment.</EmptyState>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className={`${selectedTicket ? 'hidden lg:block' : ''} lg:col-span-1 space-y-4`}>
@@ -162,11 +156,7 @@ const Support: React.FC = () => {
                 }}
               />
             ) : (
-              <div className="h-full bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center p-6">
-                <MessageCircle size={24} className="text-slate-300 mb-6" />
-                <h3 className="text-base font-semibold text-slate-900 mb-2">Select a Ticket</h3>
-                <p className="text-slate-500 font-medium">Choose a ticket from the list to view details and replies.</p>
-              </div>
+              <EmptyState icon={MessageCircle} title="Select a Ticket" className="card h-full">Choose a ticket from the list to view details and replies.</EmptyState>
             )}
           </div>
         </div>
@@ -204,7 +194,7 @@ const TicketDetail = ({ ticket, onClose, isAdmin, onUpdateStatus }: any) => {
   };
 
   return (
-    <div className="h-full bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden">
+    <div className="card h-full flex flex-col overflow-hidden">
       <div className="p-6 md:p-6 border-b border-slate-200 flex justify-between items-start bg-slate-50/50">
         <div className="flex-1">
           <button onClick={onClose} className="btn-link lg:hidden mb-4">
@@ -242,7 +232,7 @@ const TicketDetail = ({ ticket, onClose, isAdmin, onUpdateStatus }: any) => {
             <div key={msg.id} className={`flex gap-4 ${isMe ? 'flex-row-reverse' : ''}`}>
               <Avatar name={msg.senderName || 'U'} src={msg.senderAvatar} />
               <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-bubble`}>
-                <span className="text-xs font-medium text-slate-500 mb-1">
+                <span className="text-xs text-slate-500 mb-1">
                   {msg.senderName} • {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 <div className={`p-4 rounded-xl text-sm ${
@@ -280,7 +270,7 @@ const TicketDetail = ({ ticket, onClose, isAdmin, onUpdateStatus }: any) => {
         </div>
       ) : (
         <div className="p-6 md:p-6 bg-slate-50 border-t border-slate-200 text-center">
-          <p className="text-sm font-medium text-slate-500">This ticket has been marked as resolved and is now closed.</p>
+          <p className="text-sm text-slate-500">This ticket has been marked as resolved and is now closed.</p>
         </div>
       )}
     </div>
@@ -295,19 +285,19 @@ const CreateTicketModal = ({ onClose, onSubmit, isPending }: any) => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/40"
+        className="absolute inset-0 scrim"
       />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
+        exit={{ opacity: 0, scale: 0.98 }}
         className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden flex flex-col max-h-dialog"
       >
         <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-            <LifeBuoy size={20} className="text-indigo-600" /> New Support Ticket
+            <LifeBuoy size={20} className="text-slate-400" /> New Support Ticket
           </h3>
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             className="btn btn-ghost btn-icon btn-sm"
           >

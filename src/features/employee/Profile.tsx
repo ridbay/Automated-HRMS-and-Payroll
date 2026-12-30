@@ -37,7 +37,7 @@ import {
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
 import { useAuth } from "../../context/AuthContext";
-import { Avatar } from "../../components/ui";
+import { Avatar, EmptyState } from "../../components/ui";
 import { formatDate } from "../../utils/formatDate";
 
 const ProfileField = ({
@@ -50,7 +50,7 @@ const ProfileField = ({
 }: any) => (
   <div className={`flex items-start justify-between gap-2 ${fullWidth ? "sm:col-span-2" : ""}`}>
     <div className="min-w-0">
-      <p className="text-xs font-medium text-slate-500">{label}</p>
+      <p className="text-xs text-slate-500">{label}</p>
       <p className="mt-1 break-words text-sm text-slate-900">{value || "Not set"}</p>
     </div>
     {editable ? (
@@ -278,16 +278,16 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Tab Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <AnimatePresence mode="wait">
+          <>
             {activeTab === "personal" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
                 {/* Basic Info */}
-                <section className="bg-white p-6 rounded-xl border border-slate-200 group hover:border-indigo-200 transition-colors">
+                <section className="card card-link p-6 group hover:border-indigo-200">
                   <div className="flex justify-between items-center mb-6">
                     <SectionTitle
                       icon={User}
@@ -380,7 +380,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                 </section>
 
                 {/* Contact Info */}
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <div className="flex justify-between items-center mb-6">
                     <SectionTitle
                       icon={Phone}
@@ -468,12 +468,12 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
             {activeTab === "employment" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <SectionTitle
                     icon={Briefcase}
                     title="Job Details"
@@ -566,7 +566,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                   </div>
                 </section>
 
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <SectionTitle
                     icon={Users}
                     title="Reporting Manager"
@@ -586,12 +586,12 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
             {activeTab === "documents" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <div className="flex justify-between items-center mb-6">
                     <SectionTitle
                       icon={FileText}
@@ -607,10 +607,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                   </div>
                   
                   {me?.employeeDocuments?.length === 0 ? (
-                    <div className="text-center py-12 bg-slate-50 rounded-xl border border-slate-200">
-                      <FileText className="mx-auto text-slate-400 mb-4" size={24} />
-                      <p className="text-slate-500 font-medium">No documents uploaded yet.</p>
-                    </div>
+                    <EmptyState icon={FileText} title="No documents uploaded yet." />
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {me?.employeeDocuments?.map((doc: any) => (
@@ -631,7 +628,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                           <h4 className="font-semibold text-slate-900 mb-1">
                             {doc.name}
                           </h4>
-                          <p className="text-xs font-medium text-slate-500">
+                          <p className="text-xs text-slate-500">
                             {humanize(doc.type)} • {formatDate(doc.createdAt)}
                           </p>
                           <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
@@ -664,12 +661,12 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
             {activeTab === "bank" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <SectionTitle
                     icon={Landmark}
                     title="Bank Accounts"
@@ -695,7 +692,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                               <div className="w-12 h-8 from-amber-200 to-amber-500 rounded-sm opacity-80 mt-2" />
                             </div>
                             <div className="text-right">
-                              <p className="text-xs font-medium text-slate-500 mb-1">
+                              <p className="text-xs text-slate-500 mb-1">
                                 Bank Name
                               </p>
                               <p className="text-xl font-semibold bg-clip-text text-transparent from-white to-slate-300">
@@ -704,7 +701,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                             </div>
                           </div>
                           <div className="mt-8 mb-6">
-                            <p className="text-xs font-medium text-slate-500 mb-2">
+                            <p className="text-xs text-slate-500 mb-2">
                               Account Number
                             </p>
                             <div className="flex items-center justify-between">
@@ -717,7 +714,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                           </div>
                           <div className="flex items-center justify-between mt-auto pt-6 border-t border-slate-200">
                             <div>
-                              <p className="text-xs font-medium text-slate-500 mb-1">Account Holder</p>
+                              <p className="text-xs text-slate-500 mb-1">Account Holder</p>
                               <p className="text-sm font-medium">{me.accountName || me.name}</p>
                             </div>
                             <button
@@ -793,7 +790,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                               <Plus size={24} className="transition-transform duration-500" />
                             </div>
                             <h4 className="text-base font-semibold text-slate-900 mb-2">Secondary Account</h4>
-                            <p className="text-xs font-medium text-slate-500 mb-6 max-w-56">
+                            <p className="text-xs text-slate-500 mb-6 max-w-56">
                               Add a secondary bank account to split your payroll seamlessly.
                             </p>
                             <button
@@ -821,13 +818,13 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
             
             {activeTab === "tax" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
                 {/* Tax & Statutory */}
-                <section className="bg-white p-6 rounded-xl border border-slate-200 group hover:border-indigo-200 transition-colors">
+                <section className="card card-link p-6 group hover:border-indigo-200">
                   <div className="flex justify-between items-center mb-6">
                     <SectionTitle
                       icon={ShieldCheck}
@@ -855,13 +852,13 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
             {activeTab === "dependents" && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, y: -8 }}
                 className="space-y-6"
               >
                 {/* Emergency Contacts & Dependents */}
-                <section className="bg-white p-6 rounded-xl border border-slate-200">
+                <section className="card p-6">
                   <div className="flex justify-between items-center mb-6">
                     <SectionTitle
                       icon={AlertCircle}
@@ -889,7 +886,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                             <p className="text-sm font-semibold text-slate-900">
                               {contact.name}
                             </p>
-                            <p className="text-xs font-medium text-slate-500">
+                            <p className="text-xs text-slate-500">
                               {contact.relationship} • {contact.phone}
                             </p>
                           </div>
@@ -906,7 +903,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                 </section>
               </motion.div>
             )}
-          </AnimatePresence>
+          </>
         </div>
 
         <div className="space-y-6">
@@ -919,7 +916,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
           </div>
 
           {/* Profile Completion */}
-          <div className="bg-white p-6 rounded-xl border border-slate-200">
+          <div className="card p-6">
             <h3 className="text-sm font-semibold text-slate-900 mb-6">
               Profile Completion
             </h3>
@@ -944,7 +941,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
               </div>
             ) : (
               <div className="space-y-3 mt-6">
-                <p className="text-xs font-medium text-slate-500 mb-3">Tasks to complete</p>
+                <p className="text-xs text-slate-500 mb-3">Tasks to complete</p>
                 {missingItems.map(item => (
                   <div 
                     key={item.key}
@@ -972,17 +969,17 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowChangeRequestModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-center text-slate-900">
                 <h3 className="text-base font-semibold">Request Change</h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowChangeRequestModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1053,19 +1050,19 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowAdminEditModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="p-6 bg-emerald-700 text-white flex justify-between items-center">
                 <h3 className="text-base font-semibold flex items-center gap-2">
                   <ShieldCheck size={20} /> Edit {adminEditField}
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowAdminEditModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1137,19 +1134,19 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowPasswordModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-center text-slate-900">
                 <h3 className="text-base font-semibold flex items-center gap-2">
                   <Lock size={20} /> Change Password
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowPasswordModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1243,17 +1240,17 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowEmergencyModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="relative w-full max-w-md bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="p-6 bg-rose-500 text-white flex justify-between items-center">
                 <h3 className="text-base font-semibold flex items-center gap-2"><Heart size={20} fill="currentColor" /> Add Contact</h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowEmergencyModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1327,18 +1324,18 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Document Upload Modal */}
       <AnimatePresence>
         {showUploadModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 scrim">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="w-full max-w-md bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
                 <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <Upload className="text-indigo-600" /> Upload Document
+                  <Upload className="text-slate-400" /> Upload Document
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowUploadModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1392,18 +1389,18 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Secondary Bank Modal */}
       <AnimatePresence>
         {showSecondaryBankModal && (
-          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 bg-slate-900/40">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 scrim">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden"
             >
               <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
                 <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <Landmark className="text-indigo-600" /> Secondary Bank Details
+                  <Landmark className="text-slate-400" /> Secondary Bank Details
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowSecondaryBankModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -1465,18 +1462,18 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Statutory Modal */}
       <AnimatePresence>
         {showStatutoryModal && (
-          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 bg-slate-900/40">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 scrim">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.98 }}
               className="w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden max-h-dialog overflow-y-auto"
             >
               <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50 sticky top-0 z-10">
                 <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                  <ShieldCheck className="text-indigo-600" /> Tax & Statutory
+                  <ShieldCheck className="text-slate-400" /> Tax & Statutory
                 </h3>
-                <button
+                <button aria-label="Close"
                   onClick={() => setShowStatutoryModal(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >

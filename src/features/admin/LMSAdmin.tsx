@@ -26,6 +26,7 @@ import { CourseDetailModal } from "./CourseDetailModal";
 import { CertificateModal } from "../lms/CertificateModal";
 import { fullName } from "../../utils/fullName";
 import { formatDate } from "../../utils/formatDate";
+import { EmptyState } from "../../components/ui";
 
 const LMSAdmin: React.FC = () => {
   const popupAlert = (msg: string) => window.alert(msg);
@@ -153,10 +154,10 @@ const LMSAdmin: React.FC = () => {
 
       {/* Tab 1: Course Library */}
       {activeTab === "courses" && (
-        <div className="bg-white rounded-xl p-6 border border-slate-200 space-y-6">
+        <div className="card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-2">
-              <GraduationCap className="text-indigo-600" />
+              <GraduationCap className="text-slate-400" />
               <h2 className="text-base font-semibold text-slate-900">Course Library</h2>
             </div>
 
@@ -190,15 +191,9 @@ const LMSAdmin: React.FC = () => {
               <RefreshCw className="animate-spin" size={24} />
             </div>
           ) : courses.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <BookOpen size={24} className="mx-auto mb-4 opacity-40" />
-              <p className="text-sm font-medium">No courses available.</p>
-            </div>
+            <EmptyState icon={BookOpen} title="No courses available." />
           ) : filteredCourses.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <BookOpen size={24} className="mx-auto mb-4 opacity-40" />
-              <p className="text-sm font-medium">No courses matching your filter.</p>
-            </div>
+            <EmptyState icon={BookOpen} title="No courses matching your filter." />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredCourses.map((course: any) => {
@@ -209,7 +204,7 @@ const LMSAdmin: React.FC = () => {
                 return (
                   <motion.div
                     key={course.id}
-                    className="rounded-xl border border-slate-200 bg-white group transition-all relative overflow-hidden flex flex-col"
+                    className="card group transition-all relative overflow-hidden flex flex-col"
                   >
                     <div className="h-32 bg-indigo-50 flex items-center justify-center border-b border-indigo-100 relative">
                       <PlayCircle size={24} className="text-indigo-300 group-hover:text-indigo-600 transition-colors" />
@@ -251,7 +246,7 @@ const LMSAdmin: React.FC = () => {
                         >
                           {humanize(course.status)}
                         </span>
-                        <span className="flex items-center gap-1 text-slate-500 text-xs font-medium">
+                        <span className="flex items-center gap-1 text-slate-500 text-xs">
                           <Clock size={16} />
                           {course.duration} mins
                         </span>
@@ -259,7 +254,7 @@ const LMSAdmin: React.FC = () => {
 
                       <h3 className="text-base font-semibold text-slate-900 mb-2">{course.title}</h3>
                       {course.description && (
-                        <p className="text-sm text-slate-500 mb-4 line-clamp-2 flex-1 font-medium">
+                        <p className="text-sm text-slate-500 mb-4 line-clamp-2 flex-1">
                           {course.description}
                         </p>
                       )}
@@ -306,11 +301,11 @@ const LMSAdmin: React.FC = () => {
 
       {/* Tab 2: Organization Learner Rosters */}
       {activeTab === "roster" && (
-        <div className="bg-white rounded-xl p-6 border border-slate-200 space-y-6">
+        <div className="card p-6 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900">Learner Rosters & Enrollment Tracking</h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 Everyone's progress on the courses they were given.
               </p>
             </div>
@@ -345,14 +340,11 @@ const LMSAdmin: React.FC = () => {
               <RefreshCw className="animate-spin" size={24} />
             </div>
           ) : filteredRoster.length === 0 ? (
-            <div className="py-12 text-center text-slate-500">
-              <Users size={24} className="mx-auto mb-4 opacity-40" />
-              <p className="text-sm font-medium">No learner enrollments found.</p>
-            </div>
+            <EmptyState icon={Users} title="No learner enrollments found." />
           ) : (
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 font-medium text-xs border-b border-slate-200">
+                <thead className="border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-6">Learner</th>
                     <th className="py-3 px-6">Department</th>
@@ -372,7 +364,7 @@ const LMSAdmin: React.FC = () => {
                     const isDone = progress >= 100 || enr?.status === "completed";
 
                     return (
-                      <tr key={enr.id} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={enr.id} className="hover:bg-slate-50/70">
                         <td className="py-3 px-6">
                           <div className="font-semibold text-slate-900">
                             {emp?.name} {emp?.lastName}

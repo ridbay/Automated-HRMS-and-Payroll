@@ -7,6 +7,8 @@ import { BrandingProvider } from "./context/BrandingContext";
 import { PopupProvider } from "./components/PopupProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 import PageLoader from "./components/PageLoader";
+import { useDialogKeys } from "./components/useDialogKeys";
+import { MotionConfig } from "framer-motion";
 
 // Lazy-loaded pages
 const RegisterPage = React.lazy(() => import("./features/core/RegisterPage"));
@@ -55,6 +57,7 @@ const CAREERS_PATH_MATCH = /^\/careers\/([^/]+)(?:\/([^/]+))?\/?$/;
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, login } = useAuth();
   const { activeTab, setActiveTab, visit } = useNavigation();
+  useDialogKeys();
 
   const careersMatch =
     typeof window !== "undefined" ? window.location.pathname.match(CAREERS_PATH_MATCH) : null;
@@ -229,13 +232,13 @@ const AppContent: React.FC = () => {
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Header />
-        <main className="scrollbar-hide flex-1 overflow-y-auto p-4 md:p-6">
-          <div className="mx-auto max-w-7xl">
+        <main className="scrollbar-hide flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 lg:p-8">
+          <div className="mx-auto max-w-page">
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               {/* Several addresses share a component (Payroll and Compliance, Profile and
                   Documents). Without a key React keeps the old one and its open tab. */}
-              <React.Fragment key={`${activeTab}-${visit}`}>{renderContent()}</React.Fragment>
+              <div key={`${activeTab}-${visit}`} className="page">{renderContent()}</div>
             </Suspense>
           </ErrorBoundary>
           </div>
@@ -248,6 +251,7 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
       <PopupProvider>
         <AuthProvider>
           <NavigationProvider>
@@ -257,6 +261,7 @@ const App: React.FC = () => {
           </NavigationProvider>
         </AuthProvider>
       </PopupProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 };

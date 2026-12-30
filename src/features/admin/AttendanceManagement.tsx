@@ -213,24 +213,24 @@ const AttendanceManagement: React.FC = () => {
             ].map((s) => ({ label: s.label, value: s.val }))}
           />
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="card overflow-hidden">
             <div className="p-4 border-b border-slate-200 bg-slate-50">
               <h3 className="font-semibold text-slate-900">Today's Activity</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 text-slate-500 text-xs">
-                    <th className="p-4 font-semibold border-b border-slate-200">Employee</th>
-                    <th className="p-4 font-semibold border-b border-slate-200">Clock In</th>
-                    <th className="p-4 font-semibold border-b border-slate-200">Clock Out</th>
-                    <th className="p-4 font-semibold border-b border-slate-200">Status</th>
-                    <th className="p-4 font-semibold border-b border-slate-200">Location</th>
+                  <tr className="text-slate-500 text-xs">
+                    <th className="p-4 border-b border-slate-200">Employee</th>
+                    <th className="p-4 border-b border-slate-200">Clock In</th>
+                    <th className="p-4 border-b border-slate-200">Clock Out</th>
+                    <th className="p-4 border-b border-slate-200">Status</th>
+                    <th className="p-4 border-b border-slate-200">Location</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {todayRecords.map((r: any) => (
-                    <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                    <tr key={r.id} >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <Avatar name={r.name + ' ' + (r.lastName || '')} src={r.avatar} size="sm" />
@@ -247,13 +247,13 @@ const AttendanceManagement: React.FC = () => {
                           {humanize(r.status)}
                         </span>
                       </td>
-                      <td className="p-4 text-xs text-slate-500 font-medium">
+                      <td className="p-4 text-xs text-slate-500">
                         <MapPin size={16} className="inline mr-1 text-slate-400" />{r.locationIn || '—'}
                       </td>
                     </tr>
                   ))}
                   {!isAdmin && notClockedIn.map((t: any) => (
-                    <tr key={t.employeeId} className="hover:bg-slate-50 transition-colors">
+                    <tr key={t.employeeId} >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
                           <Avatar name={t.name + ' ' + (t.lastName || '')} src={t.avatar} size="sm" />
@@ -266,7 +266,7 @@ const AttendanceManagement: React.FC = () => {
                       <td className="p-4 text-slate-500 text-sm">--:--</td>
                       <td className="p-4 text-slate-500 text-sm">--:--</td>
                       <td className="p-4"><span className="px-3 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-600">Absent</span></td>
-                      <td className="p-4 text-xs text-slate-400">—</td>
+                      <td className="p-4 text-xs text-slate-500">—</td>
                     </tr>
                   ))}
                   {!loadingToday && todayRecords.length === 0 && notClockedIn.length === 0 && (
@@ -280,7 +280,7 @@ const AttendanceManagement: React.FC = () => {
       )}
 
       {activeTab === 'records' && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="card overflow-hidden">
           <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center gap-3 justify-between">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative w-56">
@@ -294,7 +294,7 @@ const AttendanceManagement: React.FC = () => {
                 />
               </div>
               <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="field w-auto" />
-              <span className="text-slate-500 text-xs font-medium">to</span>
+              <span className="text-slate-500 text-xs">to</span>
               <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="field w-auto" />
             </div>
             {isAdmin && (
@@ -306,20 +306,20 @@ const AttendanceManagement: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-xs">
-                  <th className="p-4 font-semibold border-b border-slate-200">Employee</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Date</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Clock In</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Clock Out</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Hours</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Overtime</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Status</th>
-                  {isAdmin && <th className="p-4 font-semibold border-b border-slate-200 text-right">Action</th>}
+                <tr className="text-slate-500 text-xs">
+                  <th className="p-4 border-b border-slate-200">Employee</th>
+                  <th className="p-4 border-b border-slate-200">Date</th>
+                  <th className="p-4 border-b border-slate-200">Clock In</th>
+                  <th className="p-4 border-b border-slate-200">Clock Out</th>
+                  <th className="p-4 border-b border-slate-200">Hours</th>
+                  <th className="p-4 border-b border-slate-200">Overtime</th>
+                  <th className="p-4 border-b border-slate-200">Status</th>
+                  {isAdmin && <th className="p-4 border-b border-slate-200 text-right">Action</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {filteredRecords.map((r: any) => (
-                  <tr key={r.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={r.id} >
                     <td className="p-4 font-medium text-slate-900 text-sm">{r.name} {r.lastName}</td>
                     <td className="p-4 text-slate-600 text-sm">{r.date}</td>
                     <td className="p-4 text-slate-600 text-sm">{fmtTime(r.clockIn)}</td>
@@ -351,7 +351,7 @@ const AttendanceManagement: React.FC = () => {
       )}
 
       {activeTab === 'overtime' && (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="card overflow-hidden">
           <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
             <h3 className="font-semibold text-slate-900">{isAdmin ? 'Overtime Requests' : "Your Team's Pending Overtime"}</h3>
             {isAdmin && (
@@ -371,18 +371,18 @@ const AttendanceManagement: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-xs">
-                  <th className="p-4 font-semibold border-b border-slate-200">Employee</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Date & Time</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Hours</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Reason</th>
-                  <th className="p-4 font-semibold border-b border-slate-200">Status</th>
-                  <th className="p-4 font-semibold border-b border-slate-200 text-right">Action</th>
+                <tr className="text-slate-500 text-xs">
+                  <th className="p-4 border-b border-slate-200">Employee</th>
+                  <th className="p-4 border-b border-slate-200">Date & Time</th>
+                  <th className="p-4 border-b border-slate-200">Hours</th>
+                  <th className="p-4 border-b border-slate-200">Reason</th>
+                  <th className="p-4 border-b border-slate-200">Status</th>
+                  <th className="p-4 border-b border-slate-200 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {overtimeList.map((req: any) => (
-                  <tr key={req.id} className="hover:bg-slate-50 transition-colors">
+                  <tr key={req.id} >
                     <td className="p-4 font-medium text-slate-900 text-sm">{req.name} {req.lastName}</td>
                     <td className="p-4 text-xs text-slate-500">{req.date} • {req.startTime}–{req.endTime}</td>
                     <td className="p-4 font-medium text-slate-900 text-sm">{req.hours}h</td>
@@ -411,7 +411,7 @@ const AttendanceManagement: React.FC = () => {
       )}
 
       {activeTab === 'policy' && isAdmin && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 max-w-xl space-y-6">
+        <div className="card p-6 max-w-xl space-y-6">
           <div>
             <h3 className="font-semibold text-slate-900">Attendance Policy</h3>
             <p className="text-sm text-slate-500 mt-1">Drives the on-time/late tag at clock-in and the overtime calculated at clock-out.</p>
@@ -459,11 +459,11 @@ const AttendanceManagement: React.FC = () => {
 
       {/* Manual Record Modal */}
       {showRecordModal && (
-        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 scrim flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900">{editingId ? 'Edit Attendance Record' : 'New Manual Entry'}</h2>
-              <button onClick={() => setShowRecordModal(false)} className="text-slate-500 hover:text-slate-600"><X size={20} /></button>
+              <button aria-label="Close" onClick={() => setShowRecordModal(false)} className="text-slate-500 hover:text-slate-600"><X size={20} /></button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4">
               {!editingId && (
@@ -548,7 +548,7 @@ const AttendanceManagement: React.FC = () => {
 
       {/* Overtime Review Modal */}
       {reviewingOt && (
-        <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 scrim flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="p-6 border-b border-slate-200 bg-slate-50">
               <h2 className="text-xl font-semibold text-slate-900">Review Overtime Request</h2>

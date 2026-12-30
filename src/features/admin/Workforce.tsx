@@ -135,7 +135,7 @@ const Workforce: React.FC = () => {
                       if (errors.name) setErrors({ ...errors, name: "" });
                     }}
                     placeholder="John"
-                    className={`w-full px-6 py-4 bg-slate-50 rounded-lg font-semibold ${errors.name ? 'ring-2 ring-rose-500 bg-rose-50 text-rose-600' : ''}`}
+                    className={`field ${errors.name ? 'border-rose-500' : ''}`}
                   />
                   {errors.name && <p className="text-rose-600 text-xs font-medium mt-1">{errors.name}</p>}
                 </div>
@@ -184,7 +184,7 @@ const Workforce: React.FC = () => {
                       if (errors.email) setErrors({ ...errors, email: "" });
                     }}
                     placeholder="john.doe@gmail.com"
-                    className={`w-full px-6 py-4 bg-slate-50 rounded-lg font-semibold ${errors.email ? 'ring-2 ring-rose-500 bg-rose-50 text-rose-600' : ''}`}
+                    className={`field ${errors.email ? 'border-rose-500' : ''}`}
                   />
                   {errors.email && <p className="text-rose-600 text-xs font-medium mt-1">{errors.email}</p>}
                 </div>
@@ -340,7 +340,7 @@ const Workforce: React.FC = () => {
                     if (errors.role) setErrors({ ...errors, role: "" });
                   }}
                   placeholder="e.g. Senior Backend Dev"
-                  className={`w-full px-6 py-4 bg-slate-50 rounded-lg font-semibold ${errors.role ? 'ring-2 ring-rose-500 bg-rose-50 text-rose-600' : ''}`}
+                  className={`field ${errors.role ? 'border-rose-500' : ''}`}
                 />
                 {errors.role && <p className="text-rose-600 text-xs font-medium mt-1">{humanize(errors.role)}</p>}
               </div>
@@ -528,7 +528,7 @@ const Workforce: React.FC = () => {
                       { l: "Direct Manager", v: formData.managerName || 'Pending' },
                     ].map((item, i) => (
                       <div key={i}>
-                        <p className="text-xs font-medium text-slate-500 mb-1">
+                        <p className="text-xs text-slate-500 mb-1">
                           {item.l}
                         </p>
                         <p className="text-sm font-medium text-slate-900 break-all">
@@ -545,7 +545,7 @@ const Workforce: React.FC = () => {
                   </h4>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="font-medium text-slate-500 text-xs">
+                      <span className="text-slate-500 text-xs">
                         Annual Gross Pay
                       </span>
                       <span className="font-semibold text-indigo-600 font-mono text-base">
@@ -553,7 +553,7 @@ const Workforce: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-sm border-t border-slate-200 pt-4">
-                      <span className="font-medium text-slate-500 text-xs">
+                      <span className="text-slate-500 text-xs">
                         Payout Method
                       </span>
                       <span className="font-semibold text-slate-900">{formData.payoutMethod || 'Pending'}</span>
@@ -577,7 +577,7 @@ const Workforce: React.FC = () => {
                       { l: "Account Name", v: formData.accountName || 'Pending' },
                     ].map((item, i) => (
                       <div key={i}>
-                        <p className="text-xs font-medium text-slate-500 mb-1">
+                        <p className="text-xs text-slate-500 mb-1">
                           {item.l}
                         </p>
                         <p className="text-sm font-medium text-slate-900 break-all">
@@ -672,23 +672,23 @@ const Workforce: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4"
+            className="fixed inset-0 z-modal flex items-center justify-center scrim p-4"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.98, y: 8 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
+              exit={{ scale: 0.98, y: 8 }}
               className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl"
             >
               <div className="w-20 h-20 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mb-6 mx-auto">
                 <CheckCircle2 size={24} />
               </div>
               <h3 className="text-base font-semibold text-center mb-2 text-slate-900">Employee Created!</h3>
-              <p className="text-sm font-medium text-slate-500 text-center mb-6">
+              <p className="text-sm text-slate-500 text-center mb-6">
                 {createdEmployeePassword.name} has been successfully added to the workforce.
               </p>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6 text-center space-y-4">
-                <p className="text-xs font-medium text-slate-500">Temporary Password</p>
+                <p className="text-xs text-slate-500">Temporary Password</p>
                 <p className="text-2xl font-mono font-semibold text-slate-500 select-all">
                   {createdEmployeePassword.pass}
                 </p>
@@ -780,11 +780,11 @@ const Workforce: React.FC = () => {
                     onChange={(e) => setSelectedEmployees(e.target.checked ? filteredEmployees.map((x) => x.id) : [])}
                   />
                 </th>
-                <th className="px-3 py-3 font-medium">Name</th>
-                <th className="hidden px-3 py-3 font-medium md:table-cell">Department</th>
-                <th className="hidden px-3 py-3 font-medium lg:table-cell">Manager</th>
-                <th className="hidden px-3 py-3 font-medium lg:table-cell">Joined</th>
-                <th className="px-3 py-3 font-medium">Status</th>
+                <th className="px-3 py-3">Name</th>
+                <th className="hidden px-3 py-3 md:table-cell">Department</th>
+                <th className="hidden px-3 py-3 lg:table-cell">Manager</th>
+                <th className="hidden px-3 py-3 lg:table-cell">Joined</th>
+                <th className="px-3 py-3">Status</th>
                 <th className="hidden py-3 pr-6 sm:table-cell"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -795,7 +795,7 @@ const Workforce: React.FC = () => {
                   <tr
                     key={emp.id}
                     onClick={() => setSelectedEmployeeId(emp.id)}
-                    className="cursor-pointer hover:bg-slate-50"
+                    className="cursor-pointer"
                   >
                     <td className="py-3 pl-6" onClick={(e) => e.stopPropagation()}>
                       <input
@@ -884,7 +884,7 @@ const Workforce: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsFilterSidebarOpen(false)}
-              className="fixed inset-0 z-dialog bg-slate-900/40"
+              className="fixed inset-0 z-dialog scrim"
             />
             <motion.div
               initial={{ x: "100%" }}
@@ -896,7 +896,7 @@ const Workforce: React.FC = () => {
                 <h2 className="text-xl font-semibold text-slate-900">
                   Advanced Filters
                 </h2>
-                <button
+                <button aria-label="Close"
                   onClick={() => setIsFilterSidebarOpen(false)}
                   className="btn btn-ghost btn-icon btn-sm"
                 >
@@ -921,7 +921,7 @@ const Workforce: React.FC = () => {
                               : [...prev.dept, d],
                           }))
                         }
-                        className={`px-4 py-3 rounded-lg text-xs font-medium border-2 transition-all ${filters.dept.includes(d) ? "bg-indigo-50 border-indigo-600 text-indigo-600" : "bg-slate-50 border-transparent text-slate-500"}`}
+                        className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${filters.dept.includes(d) ? "bg-indigo-50 border-indigo-600 text-indigo-600" : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"}`}
                       >
                         {d}
                       </button>
@@ -948,7 +948,7 @@ const Workforce: React.FC = () => {
                                 : [...prev.status, s.toLowerCase()],
                             }))
                           }
-                          className={`w-full px-6 py-4 flex justify-between items-center rounded-lg border-2 transition-all ${filters.status.includes(s.toLowerCase()) ? "bg-indigo-50 border-indigo-600 text-indigo-600" : "bg-slate-50 border-transparent text-slate-500"}`}
+                          className={`w-full px-3 py-2 flex justify-between items-center rounded-lg border transition-colors ${filters.status.includes(s.toLowerCase()) ? "bg-indigo-50 border-indigo-600 text-indigo-600" : "bg-white border-slate-200 text-slate-700 hover:border-slate-300"}`}
                         >
                           <span className="text-xs font-medium">
                             {s}
@@ -996,35 +996,24 @@ const Workforce: React.FC = () => {
                 setIsWizardOpen(false);
                 setWizardStep(1);
               }}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              initial={{ scale: 0.98, opacity: 0, y: 8 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              exit={{ scale: 0.98, opacity: 0, y: 8 }}
               className="relative bg-white w-full max-w-6xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
-                  <div className="w-16 h-16 bg-indigo-600 rounded-xl flex items-center justify-center">
-                    <UserPlus size={24} />
-                  </div>
                   <div>
                     <h2 className="text-xl font-semibold">
-                      Onboard New Talent
+                      New employee
                     </h2>
-                    <p className="text-slate-500 text-sm font-medium mt-1">
-                      Step {wizardStep} of 4 • Employee Lifecycle Configuration
+                    <p className="text-slate-500 text-sm mt-1">
+                      Step {wizardStep} of 4
                     </p>
                   </div>
-                </div>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4].map((s) => (
-                    <div
-                      key={s}
-                      className={`h-1.5 transition-all duration-500 rounded-full ${wizardStep >= s ? "w-10 bg-indigo-500" : "w-2 bg-slate-50"}`}
-                    />
-                  ))}
                 </div>
               </div>
 
@@ -1058,16 +1047,16 @@ const Workforce: React.FC = () => {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
-                <AnimatePresence mode="wait">
+                <>
                   <motion.div
                     key={wizardStep}
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
+                    exit={{ opacity: 0, x: -8 }}
                   >
                     {renderWizardStep()}
                   </motion.div>
-                </AnimatePresence>
+                </>
               </div>
 
               <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
@@ -1091,7 +1080,7 @@ const Workforce: React.FC = () => {
                   </button>
                   <button
                     onClick={() => setWizardStep((prev) => Math.max(1, prev - 1))}
-                    className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${wizardStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-100"}`}
+                    className={`btn btn-secondary ${wizardStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-100"}`}
                   >
                     Go Back
                   </button>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   TrendingUp,
   Users,
@@ -25,7 +25,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useReportsOverview, downloadReportCsv } from '../../api/client';
 import { StatStrip } from "../../components/ui";
-import { CHART_SERIES, CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { CHART_SERIES, CHART, axisTick } from "../../utils/chart";
+import { chartLegend, chartTooltip } from "../../components/Chart";
 
 const formatCurrency = (val: number | undefined | null) =>
   new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(val || 0);
@@ -36,7 +37,7 @@ const formatCurrency = (val: number | undefined | null) =>
 // ---------------------------------------------------------------------
 
 const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.ReactNode; className?: string }> = ({ title, icon, children, className }) => (
-  <div className={`bg-white p-6 rounded-xl border border-slate-200 ${className || ''}`}>
+  <div className={`card p-6 ${className || ''}`}>
     <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">{icon}{title}</h3>
     {children}
   </div>
@@ -45,7 +46,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
   <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
-    <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
+    <p className="text-xs text-slate-500">{label || 'No data yet'}</p>
   </div>
 );
 
@@ -58,7 +59,7 @@ const DistributionBar: React.FC<{ data: { name: string; value: number; fill?: st
           <CartesianGrid horizontal={false} stroke={CHART.grid} />
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="name" width={110} axisLine={false} tickLine={false} tick={axisTick} />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f8fafc' }} />
+          <Tooltip {...chartTooltip} />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={18}>
             {data.map((d, i) => <Cell key={i} fill={CHART.primary} />)}
           </Bar>
@@ -74,11 +75,11 @@ const DistributionPie: React.FC<{ data: { name: string; value: number; fill?: st
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} innerRadius={60} outerRadius={90} paddingAngle={6} dataKey="value">
+          <Pie data={data} innerRadius={60} outerRadius={90} paddingAngle={2} cornerRadius={3} dataKey="value">
             {data.map((d, i) => <Cell key={i} fill={CHART_SERIES[i % CHART_SERIES.length]} />)}
           </Pie>
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip {...chartTooltip} />
+          <Legend {...chartLegend} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -165,10 +166,10 @@ const Reports: React.FC = () => {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200">
+        <div className="card lg:col-span-2 p-6">
           <div className="mb-6">
             <h3 className="text-base font-semibold text-slate-900">Headcount Trend</h3>
-            <p className="text-xs text-slate-500 font-medium">Hires vs. exits over the last 12 months</p>
+            <p className="text-xs text-slate-500">Hires vs. exits over the last 12 months</p>
           </div>
           <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -182,9 +183,9 @@ const Reports: React.FC = () => {
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                 <YAxis axisLine={false} tickLine={false} tick={axisTick} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                <Area type="monotone" dataKey="total" name="Headcount" stroke={CHART.primary} strokeWidth={3} fillOpacity={1} fill="url(#totalGrad)" />
+                <Tooltip {...chartTooltip} />
+                <Legend {...chartLegend} />
+                <Area type="monotone" dataKey="total" name="Headcount" stroke={CHART.primary} strokeWidth={2} fillOpacity={1} fill="url(#totalGrad)" />
                 <Bar dataKey="hires" name="Hires" fill={CHART.positive} barSize={10} radius={[4, 4, 0, 0]} />
                 <Bar dataKey="exits" name="Exits" fill={CHART.negative} barSize={10} radius={[4, 4, 0, 0]} />
               </AreaChart>
@@ -192,16 +193,16 @@ const Reports: React.FC = () => {
           </div>
         </div>
 
-        <Card title="Department Mix" icon={<Layers className="text-indigo-600" size={20} />}>
+        <Card title="Department Mix" icon={<Layers className="text-slate-400" size={20} />}>
           <DistributionPie data={workforce.departmentDistribution} />
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Requisition Pipeline" icon={<Briefcase className="text-amber-700" size={20} />}>
+        <Card title="Requisition Pipeline" icon={<Briefcase className="text-slate-400" size={20} />}>
           <DistributionBar data={recruitment.statusBreakdown} />
         </Card>
-        <Card title="Payroll Cost Trend" icon={<Wallet className="text-emerald-700" size={20} />}>
+        <Card title="Payroll Cost Trend" icon={<Wallet className="text-slate-400" size={20} />}>
           {payroll.costTrend.length === 0 ? <Empty label="No paid payroll runs yet" /> : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -215,8 +216,8 @@ const Reports: React.FC = () => {
                   <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                   <YAxis hide />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => formatCurrency(Number(v))} />
-                  <Area type="monotone" dataKey="net" name="Net Pay" stroke={CHART.positive} strokeWidth={3} fillOpacity={1} fill="url(#netGrad)" />
+                  <Tooltip {...chartTooltip} formatter={(v: any) => formatCurrency(Number(v))} />
+                  <Area type="monotone" dataKey="net" name="Net Pay" stroke={CHART.positive} strokeWidth={2} fillOpacity={1} fill="url(#netGrad)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -238,10 +239,10 @@ const Reports: React.FC = () => {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Gender Diversity" icon={<Users className="text-indigo-600" size={20} />}>
+        <Card title="Gender Diversity" icon={<Users className="text-slate-400" size={20} />}>
           <DistributionPie data={workforce.genderDistribution} />
         </Card>
-        <Card title="Tenure Distribution" icon={<Clock className="text-indigo-600" size={20} />}>
+        <Card title="Tenure Distribution" icon={<Clock className="text-slate-400" size={20} />}>
           {workforce.tenureDistribution.every((d: any) => d.value === 0) ? <Empty /> : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -249,7 +250,7 @@ const Reports: React.FC = () => {
                   <CartesianGrid vertical={false} stroke={CHART.grid} />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
                   <YAxis hide />
-                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f8fafc' }} />
+                  <Tooltip {...chartTooltip} />
                   <Bar dataKey="value" fill={CHART.primary} radius={[4, 4, 0, 0]} barSize={40} />
                 </BarChart>
               </ResponsiveContainer>
@@ -271,20 +272,20 @@ const Reports: React.FC = () => {
       </div>
 
       {workforce.exitReasonBreakdown.length > 0 && (
-        <Card title="Exit Reasons (all-time)" icon={<ArrowDownRight className="text-rose-600" size={20} />}>
+        <Card title="Exit Reasons (all-time)" icon={<ArrowDownRight className="text-slate-400" size={20} />}>
           <DistributionBar data={workforce.exitReasonBreakdown} height={200} />
         </Card>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Leave Utilization (YTD)" icon={<CalendarDays className="text-amber-700" size={20} />}>
+        <Card title="Leave Utilization (YTD)" icon={<CalendarDays className="text-slate-400" size={20} />}>
           <DistributionBar data={leaveAttendance.leaveByType} height={220} />
         </Card>
-        <Card title="Goals by Status" icon={<Target className="text-emerald-700" size={20} />}>
+        <Card title="Goals by Status" icon={<Target className="text-slate-400" size={20} />}>
           {performance.totalGoals === 0 ? <Empty label="No goals logged yet" /> : (
             <>
               <DistributionPie data={performance.goalsByStatus} height={200} />
-              <p className="text-center text-xs font-medium text-slate-500 mt-4">
+              <p className="text-center text-xs text-slate-500 mt-4">
                 Avg progress: <span className="text-slate-700">{performance.avgGoalProgress}%</span>
               </p>
             </>
@@ -306,7 +307,7 @@ const Reports: React.FC = () => {
         ]}
       />
 
-      <div className="bg-white p-6 rounded-xl border border-slate-200">
+      <div className="card p-6">
         <h3 className="text-base font-semibold text-slate-900 mb-6">Requisitions Opened vs. Filled</h3>
         {recruitment.monthlyTrend.every((m: any) => m.opened === 0 && m.filled === 0) ? <Empty /> : (
           <div className="h-72">
@@ -315,8 +316,8 @@ const Reports: React.FC = () => {
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                 <YAxis axisLine={false} tickLine={false} tick={axisTick} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip {...chartTooltip} />
+                <Legend {...chartLegend} />
                 <Bar dataKey="opened" name="Opened" fill={CHART.primary} radius={[4, 4, 0, 0]} barSize={18} />
                 <Bar dataKey="filled" name="Filled" fill={CHART.positive} radius={[4, 4, 0, 0]} barSize={18} />
               </BarChart>
@@ -326,13 +327,13 @@ const Reports: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card title="By Status" icon={<Briefcase className="text-indigo-600" size={20} />}>
+        <Card title="By Status" icon={<Briefcase className="text-slate-400" size={20} />}>
           <DistributionBar data={recruitment.statusBreakdown} height={220} />
         </Card>
-        <Card title="By Department" icon={<Layers className="text-indigo-600" size={20} />}>
+        <Card title="By Department" icon={<Layers className="text-slate-400" size={20} />}>
           <DistributionBar data={recruitment.byDepartment} height={220} />
         </Card>
-        <Card title="By Priority" icon={<AlertCircle className="text-amber-700" size={20} />}>
+        <Card title="By Priority" icon={<AlertCircle className="text-slate-400" size={20} />}>
           <DistributionPie data={recruitment.byPriority} height={220} />
         </Card>
       </div>
@@ -350,7 +351,7 @@ const Reports: React.FC = () => {
         ]}
       />
 
-      <div className="bg-white p-6 rounded-xl border border-slate-200">
+      <div className="card p-6">
         <h3 className="text-base font-semibold text-slate-900 mb-6">Cost Trend (Paid Runs)</h3>
         {payroll.costTrend.length === 0 ? <Empty label="No paid payroll runs yet" /> : (
           <div className="h-72">
@@ -359,8 +360,8 @@ const Reports: React.FC = () => {
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                 <YAxis axisLine={false} tickLine={false} tick={axisTick} tickFormatter={(v) => `${(v / 1_000_000).toFixed(1)}M`} />
-                <Tooltip contentStyle={tooltipStyle} formatter={(v: any) => formatCurrency(Number(v))} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Tooltip {...chartTooltip} formatter={(v: any) => formatCurrency(Number(v))} />
+                <Legend {...chartLegend} />
                 <Area type="monotone" dataKey="gross" name="Gross" stroke={CHART.primary} fill={CHART.primary} fillOpacity={0.08} strokeWidth={2} />
                 <Area type="monotone" dataKey="net" name="Net" stroke={CHART.positive} fill={CHART.positive} fillOpacity={0.12} strokeWidth={2} />
                 <Area type="monotone" dataKey="tax" name="Tax" stroke={CHART.warning} fill={CHART.warning} fillOpacity={0} strokeWidth={2} />
@@ -371,24 +372,24 @@ const Reports: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card title="Cost by Department (Run-Rate)" icon={<Layers className="text-indigo-600" size={20} />}>
+        <Card title="Cost by Department (Run-Rate)" icon={<Layers className="text-slate-400" size={20} />}>
           <DistributionBar data={payroll.costByDepartment.map((d: any) => ({ ...d, value: d.value }))} />
         </Card>
-        <Card title="Annual Salary Bands" icon={<Wallet className="text-emerald-700" size={20} />}>
+        <Card title="Annual Salary Bands" icon={<Wallet className="text-slate-400" size={20} />}>
           <DistributionBar data={payroll.salaryBands} />
         </Card>
       </div>
 
-      <Card title="Compliance (Statutory Remittances)" icon={<FileText className="text-rose-600" size={20} />}>
+      <Card title="Compliance (Statutory Remittances)" icon={<FileText className="text-slate-400" size={20} />}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
           <div className="flex gap-6">
             <div>
               <p className="text-2xl font-semibold text-slate-900">{payroll.complianceSummary.pending}</p>
-              <p className="text-xs font-medium text-slate-500">Pending</p>
+              <p className="text-xs text-slate-500">Pending</p>
             </div>
             <div>
               <p className="text-2xl font-semibold text-emerald-700">{payroll.complianceSummary.completed}</p>
-              <p className="text-xs font-medium text-slate-500">Completed</p>
+              <p className="text-xs text-slate-500">Completed</p>
             </div>
           </div>
           <DistributionBar data={payroll.complianceSummary.byType} height={160} />
@@ -408,12 +409,12 @@ const Reports: React.FC = () => {
     <div className="space-y-6 pb-12">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {exportCards.filter((c) => c.visible).map((c) => (
-          <div key={c.type} className="bg-white p-6 rounded-xl border border-slate-200">
+          <div key={c.type} className="card p-6">
             <div className="flex items-start justify-between mb-4">
               <div className="p-3 bg-slate-50 rounded-lg">{c.icon}</div>
             </div>
             <h4 className="text-base font-semibold text-slate-900 mb-2">{c.title}</h4>
-            <p className="text-xs text-slate-500 font-medium mb-6">{c.desc}</p>
+            <p className="text-xs text-slate-500 mb-6">{c.desc}</p>
 
             {c.type === 'payroll' && (
               <div className="flex gap-3 mb-6">
@@ -459,7 +460,7 @@ const Reports: React.FC = () => {
           <p className="mt-1 text-sm text-slate-500">Live, data-driven insights across your organization.</p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex max-w-full min-w-0 items-center gap-2">
           <button
             onClick={() => refetch()}
             className="btn btn-ghost btn-icon btn-sm"
@@ -482,12 +483,12 @@ const Reports: React.FC = () => {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
+      <>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
+          exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
           {activeTab === 'overview' && renderOverview()}
@@ -496,7 +497,7 @@ const Reports: React.FC = () => {
           {activeTab === 'payroll' && renderPayroll()}
           {activeTab === 'exports' && renderExports()}
         </motion.div>
-      </AnimatePresence>
+      </>
     </div>
   );
 };

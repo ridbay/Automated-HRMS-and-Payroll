@@ -23,6 +23,8 @@ export type Bindings = {
   // own account in Settings. RESEND_FROM must be on a domain verified in Resend.
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
+  // Where the web app is served; used for links in emails.
+  APP_URL?: string;
 };
 
 export type Variables = {

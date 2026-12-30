@@ -1,3 +1,4 @@
+
 /* Tailwind CSS — compiled at build time via PostCSS (replaces the Play CDN) */
 @tailwind base;
 @tailwind components;
@@ -21,19 +22,43 @@
 
   --brand-primary: #4f46e5;
   --brand-primary-rgb: 79, 70, 229;
+
+  /* Near-black that leans towards the tenant's hue. Follows applyThemeColor on its own. */
+  --ink: #0e1017;
+  --ink: color-mix(in srgb, rgb(var(--color-primary-950)) 38%, #0b0c12);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
   font-family: "Inter", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 @layer base {
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.025em;
+  }
+
   /* One focus treatment, everywhere, for keyboard users. */
   :focus-visible {
     outline: 2px solid rgb(var(--color-primary-600));
     outline-offset: 2px;
+  }
+  .on-ink :focus-visible {
+    outline-color: rgb(var(--color-primary-300));
+  }
+  ::selection {
+    background: rgb(var(--color-primary-200));
   }
   /* One icon weight, everywhere. */
   .lucide {
@@ -44,11 +69,29 @@ body {
   input[type="radio"] {
     accent-color: rgb(var(--color-primary-600));
   }
+
+  /* Tables: figures line up, headings are quiet, rows answer the pointer. */
+  table,
+  dl,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+  thead {
+    @apply bg-slate-50 text-xs text-slate-500;
+  }
+  thead th {
+    @apply whitespace-nowrap font-medium;
+  }
+  tbody tr {
+    @apply transition-colors duration-100 hover:bg-slate-50;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
     ::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -64,25 +107,31 @@ body {
 @layer components {
   /* Buttons: one primary per view, everything else secondary or ghost. */
   .btn {
-    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors;
+    @apply inline-flex h-10 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium;
+    transition: background-color 120ms, border-color 120ms, box-shadow 120ms, color 120ms, transform 120ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0.5px) scale(0.985);
   }
   .btn:disabled {
     @apply cursor-not-allowed opacity-50;
   }
   .btn-primary {
     @apply bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(var(--color-primary-900) / 0.32);
   }
   .btn-secondary {
-    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100;
+    @apply border border-slate-300 bg-white text-slate-800 shadow-xs hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100;
   }
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-100 active:bg-slate-200;
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200;
   }
   .btn-danger {
     @apply bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(136 19 55 / 0.32);
   }
   .btn-danger-quiet {
-    @apply border border-slate-300 bg-white text-rose-600 hover:bg-rose-50 active:bg-rose-100;
+    @apply border border-slate-300 bg-white text-rose-600 shadow-xs hover:border-rose-300 hover:bg-rose-50 active:bg-rose-100;
   }
   .btn-sm {
     @apply h-8 px-3;
@@ -94,18 +143,40 @@ body {
     @apply w-8;
   }
   .btn-link {
-    @apply inline-flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800;
+    @apply inline-flex items-center gap-1 rounded-sm text-sm font-medium text-indigo-600 underline-offset-4 transition-colors hover:text-indigo-800 hover:underline;
+  }
+  /* Fingers need more than 32px. */
+  @media (pointer: coarse) {
+    .btn-sm {
+      @apply h-10;
+    }
+    .btn-icon.btn-sm {
+      @apply w-10;
+    }
   }
 
   /* Forms */
   .field {
-    @apply h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors placeholder:text-slate-500 hover:border-slate-400;
+    @apply h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-xs placeholder:text-slate-500 hover:border-slate-400;
+    transition: border-color 120ms, box-shadow 120ms;
   }
   .field:focus {
-    @apply border-indigo-600 outline-none ring-1 ring-indigo-600;
+    @apply border-indigo-600 outline-none;
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-600) / 0.16);
   }
   .field:disabled {
-    @apply cursor-not-allowed bg-slate-50 text-slate-500;
+    @apply cursor-not-allowed bg-slate-50 text-slate-500 shadow-none;
+  }
+  /* iOS zooms the page when a focused field is under 16px. */
+  @media (pointer: coarse) {
+    .field {
+      font-size: 16px;
+    }
+  }
+  select.field {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23636675' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 10px center;
   }
   textarea.field {
     @apply h-auto min-h-24 py-2;
@@ -116,23 +187,120 @@ body {
 
   /* Surfaces */
   .card {
-    @apply rounded-xl border border-slate-200 bg-white;
+    @apply rounded-xl border border-slate-200 bg-white shadow-xs;
+  }
+  .card-link {
+    @apply text-left hover:border-slate-300 hover:shadow-md;
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  /* A quiet inset inside a card: secondary facts, nested groups. */
+  .well {
+    @apply rounded-lg border border-slate-200 bg-slate-50;
+  }
+  .ink {
+    @apply text-white;
+    background: var(--ink);
+  }
+  .menu {
+    @apply rounded-xl bg-white shadow-lg;
+  }
+  .kbd {
+    @apply inline-flex h-6 min-w-6 items-center justify-center rounded-sm border border-slate-200 bg-white px-1 font-sans text-xs text-slate-500;
+  }
+
+  /* Figures use the display face with fixed-width digits. */
+  .figure {
+    @apply font-display font-semibold tabular-nums text-slate-900;
+    letter-spacing: -0.02em;
+  }
+
+  /* Dialogs and drawers. The shade carries a little of the ink hue. */
+  .scrim {
+    background: color-mix(in srgb, var(--ink) 48%, transparent);
+    backdrop-filter: blur(2px);
+    animation: fade 160ms ease-out;
+  }
+  /* Panels that framer-motion already animates carry an inline style, so they are skipped. */
+  .scrim > .shadow-xl:not([style]),
+  .scrim + .shadow-xl:not([style]) {
+    animation: dialog 220ms var(--ease-out);
   }
 
   /* Segmented tabs */
   .tabs {
     @apply inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-lg bg-slate-100 p-1;
+    box-shadow: inset 0 0 0 1px rgb(18 20 28 / 0.04);
     scrollbar-width: none;
   }
   .tab {
-    @apply inline-flex h-8 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900;
+    @apply inline-flex h-8 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 text-sm font-medium text-slate-600 hover:text-slate-900;
+    transition: background-color 160ms, color 160ms, box-shadow 160ms;
+  }
+  .tab > .lucide {
+    @apply text-slate-400;
   }
   .tab-active {
     @apply bg-white text-slate-900 shadow-sm;
   }
+  .tab-active > .lucide {
+    @apply text-indigo-600;
+  }
 
   /* Status: colour carries meaning, never decoration. */
   .badge {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-2 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #e9e9ee 25%, #f3f3f6 50%, #e9e9ee 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Page entrance: panels settle in order, once. No fill after the end, so no
+     transform is left behind to trap position:fixed dialogs. */
+  .page > * > * {
+    animation: settle 320ms var(--ease-out) backwards;
+  }
+  .page > * > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .page > * > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .page > * > :nth-child(n + 4) {
+    animation-delay: 120ms;
+  }
+  /* Dialogs rendered inside a page have their own entrance. */
+  .page > * > .fixed {
+    animation: none;
+  }
+  .page > * > .fixed.scrim {
+    animation: fade 160ms ease-out;
+  }
+  .settle {
+    animation: settle 480ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes settle {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes dialog {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+/* Payslips print as paper. */
+@media print {
+  aside,
+  header.app-header {
+    display: none !important;
   }
 }

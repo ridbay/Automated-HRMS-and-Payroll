@@ -149,7 +149,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     className="field flex-1 resize-none"
                   />
                   {assessmentData.achievements.length > 1 && (
-                    <button
+                    <button aria-label="Close"
                       onClick={() => removeAchievement(index)}
                       className="btn btn-ghost btn-icon btn-sm"
                     >
@@ -185,7 +185,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
               <div className="space-y-4">
                 <div className="space-y-3">
                   {evidence.length === 0 ? (
-                    <p className="text-sm text-slate-500 font-medium">No evidence uploaded yet.</p>
+                    <p className="text-sm text-slate-500">No evidence uploaded yet.</p>
                   ) : (
                     evidence.map((doc) => (
                       <div key={doc.id} className="flex items-center justify-between bg-slate-50 px-4 py-4 rounded-lg">
@@ -193,7 +193,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                           <FileText size={16} className="text-indigo-600 shrink-0" />
                           <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
                         </div>
-                        <span className="text-xs text-slate-500 font-medium shrink-0">{humanize(doc.type)}</span>
+                        <span className="text-xs text-slate-500 shrink-0">{humanize(doc.type)}</span>
                       </div>
                     ))
                   )}
@@ -235,7 +235,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     className="field flex-1 resize-none"
                   />
                   {assessmentData.challenges.length > 1 && (
-                    <button
+                    <button aria-label="Close"
                       onClick={() => removeChallenge(index)}
                       className="btn btn-ghost btn-icon btn-sm"
                     >
@@ -263,7 +263,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
             </div>
             {assessmentData.goalsProgress.length === 0 ? (
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center">
-                <p className="text-sm text-slate-500 font-medium">
+                <p className="text-sm text-slate-500">
                   You don't have any goals set yet — add some from the Objectives tab first, or skip this step.
                 </p>
               </div>
@@ -390,7 +390,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                       className="field flex-1"
                     />
                     {assessmentData.developmentGoals.length > 1 && (
-                      <button
+                      <button aria-label="Close"
                         onClick={() => removeDevelopmentGoal(index)}
                         className="btn btn-ghost btn-icon btn-sm"
                       >
@@ -443,12 +443,12 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-slate-900/40"
+          className="absolute inset-0 scrim"
         />
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
+          initial={{ scale: 0.98, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
+          exit={{ scale: 0.98, opacity: 0 }}
           className="relative bg-white w-full max-w-3xl rounded-xl shadow-xl overflow-hidden max-h-dialog flex flex-col"
         >
           <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
@@ -456,11 +456,11 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
               <h2 className="text-xl font-semibold mb-1">
                 Self-Assessment: {cycleName}
               </h2>
-              <p className="text-slate-500 text-sm font-medium">
+              <p className="text-slate-500 text-sm">
                 Step {currentStep + 1} of {steps.length}
               </p>
             </div>
-            <button
+            <button aria-label="Close"
               onClick={onClose}
               className="btn btn-ghost btn-icon btn-sm"
             >
@@ -508,10 +508,10 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
             <motion.div
               key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 8 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.18 }}
             >
               {renderStep()}
             </motion.div>

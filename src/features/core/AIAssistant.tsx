@@ -64,28 +64,31 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-slate-900/40"
+            className="absolute inset-0 scrim"
           />
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 250 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="ZenHR Assistant"
             className="relative w-full max-w-md h-full bg-white shadow-xl flex flex-col"
           >
-            <div className="bg-white border-b border-slate-200 p-6 flex items-center justify-between shrink-0 text-slate-900">
+            <div className="border-b border-slate-200 px-4 h-16 flex items-center justify-between shrink-0 text-slate-900">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center">
-                  <Sparkles size={20} />
+                <div className="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                  <Sparkles size={16} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm">ZenHR Assistant</h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500">
                     Scoped to your access as {humanize(user?.role)}
                   </p>
                 </div>
               </div>
-              <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm">
+              <button aria-label="Close" onClick={onClose} className="btn btn-ghost btn-icon btn-sm">
                 <X size={20} />
               </button>
             </div>
@@ -108,14 +111,14 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
                 <div key={i} className={`flex gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      m.role === "user" ? "bg-slate-800 text-white" : "bg-indigo-50 text-indigo-600"
+                      m.role === "user" ? "bg-slate-100 text-slate-600" : "bg-indigo-50 text-indigo-600"
                     }`}
                   >
                     {m.role === "user" ? <UserIcon size={16} /> : <Bot size={16} />}
                   </div>
                   <div
-                    className={`px-4 py-3 rounded-lg text-sm font-medium max-w-bubble whitespace-pre-wrap ${
-                      m.role === "user" ? "bg-slate-800 text-white" : "bg-slate-50 text-slate-700"
+                    className={`px-4 py-3 rounded-xl text-sm max-w-bubble whitespace-pre-wrap ${
+                      m.role === "user" ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-900"
                     }`}
                   >
                     {m.content}
@@ -129,20 +132,20 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
                   </div>
                   <div className="px-4 py-3 rounded-lg bg-slate-50 flex items-center gap-2">
                     <Loader2 size={16} className="animate-spin text-indigo-600" />
-                    <span className="text-xs font-medium text-slate-500">Thinking…</span>
+                    <span className="text-xs text-slate-500">Thinking…</span>
                   </div>
                 </div>
               )}
             </div>
 
             <div className="p-4 border-t border-slate-200 shrink-0">
-              <div className="flex items-center gap-2 bg-slate-50 rounded-lg p-2">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-300 p-1 transition-colors focus-within:border-indigo-600">
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSend()}
                   placeholder="Ask a question…"
-                  className="flex-1 bg-transparent px-3 py-2 text-sm font-medium"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-slate-900 outline-none placeholder:text-slate-500"
                 />
                 <button aria-label="Send" title="Send"
                   onClick={handleSend}

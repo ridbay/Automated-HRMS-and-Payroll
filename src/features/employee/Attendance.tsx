@@ -1,4 +1,4 @@
-import { EmptyNote, PageHeader, Section } from '../../components/ui';
+import { EmptyNote, PageHeader, Section, EmptyState } from '../../components/ui';
 import { humanize } from '../../utils/humanize';
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -319,28 +319,28 @@ const Attendance: React.FC = () => {
 
   const renderClock = () => (
     <div className="grid grid-cols-1 items-start gap-6 pb-12 lg:grid-cols-3">
-      <section className="card flex flex-col items-center p-6 text-center lg:col-span-2">
-        <p className="mt-6 text-sm text-slate-500">
+      <section className="ink on-ink flex flex-col rounded-xl shadow-md items-center p-6 text-center lg:col-span-2">
+        <p className="mt-6 text-sm text-white/70">
           {currentTime.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
         </p>
-        <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">
+        <p className="mt-1 font-display text-3xl font-semibold tabular-nums text-white">
           {currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
         </p>
-        <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
-          <span className={`h-2 w-2 rounded-full ${isClockedIn ? "bg-emerald-600" : "bg-slate-300"}`} />
+        <p className="mt-2 flex items-center gap-2 text-sm text-white/70">
+          <span className={`h-2 w-2 rounded-full ${isClockedIn ? "bg-emerald-400 ring-4 ring-emerald-400/20" : "bg-white/40"}`} />
           {isClockedIn && activeSession?.clockIn
             ? `Clocked in since ${clockTime(activeSession.clockIn)}, ${formatTimer(timer)}`
             : "Not clocked in"}
         </p>
         <button
           onClick={() => setShowClockModal(true)}
-          className={`btn mt-6 h-12 w-full max-w-xs ${isClockedIn ? "btn-danger" : "btn-primary"}`}
+          className={`btn mt-6 h-12 w-full max-w-xs ${isClockedIn ? "bg-white/10 text-white hover:bg-white/20" : "bg-white text-slate-900 hover:bg-slate-100"}`}
         >
           <Clock size={16} />
           {isClockedIn ? "Clock out" : "Clock in"}
         </button>
-        <p className="mb-6 mt-3 flex items-center gap-1 text-xs text-slate-500">
-          {isOnline ? <MapPin size={16} /> : <WifiOff size={16} className="text-rose-600" />}
+        <p className="mb-6 mt-3 flex items-center gap-1 text-xs text-white/70">
+          {isOnline ? <MapPin size={16} /> : <WifiOff size={16} className="text-rose-300" />}
           {isOnline ? (location ? location.address : "Finding your location…") : "You’re offline"}
         </p>
       </section>
@@ -419,13 +419,13 @@ const Attendance: React.FC = () => {
     <div className="space-y-6 pb-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Calendar Grid */}
-        <section className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6">
+        <section className="card lg:col-span-2 p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">
                 Attendance Calendar
               </h2>
-              <p className="text-sm text-slate-500 font-medium">
+              <p className="text-sm text-slate-500">
                 {monthName} {currentYear}
               </p>
             </div>
@@ -435,7 +435,7 @@ const Attendance: React.FC = () => {
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-medium text-slate-400"
+                className="text-center text-xs font-medium text-slate-500"
               >
                 {day}
               </div>
@@ -489,7 +489,7 @@ const Attendance: React.FC = () => {
             ].map((l) => (
               <div key={l.label} className="flex items-center gap-2">
                 <div className={`w-2 h-2 rounded-full ${l.color}`} />
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs text-slate-500">
                   {l.label}
                 </span>
               </div>
@@ -499,7 +499,7 @@ const Attendance: React.FC = () => {
 
         {/* Detail Panel */}
         <div className="space-y-6">
-          <section className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden transition-all">
+          <section className="card p-6 relative overflow-hidden transition-all">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-sm font-semibold text-slate-900">
                 Date Insight
@@ -513,7 +513,7 @@ const Attendance: React.FC = () => {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-6">
                   <div className="p-4 bg-slate-50 rounded-lg">
-                    <p className="text-xs font-medium text-slate-500 mb-2">
+                    <p className="text-xs text-slate-500 mb-2">
                       Clock In
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
@@ -526,7 +526,7 @@ const Attendance: React.FC = () => {
                     </p>
                   </div>
                   <div className="p-4 bg-slate-50 rounded-lg">
-                    <p className="text-xs font-medium text-slate-500 mb-2">
+                    <p className="text-xs text-slate-500 mb-2">
                       Clock Out
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
@@ -571,7 +571,7 @@ const Attendance: React.FC = () => {
                   <div className="p-6 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-start gap-4">
                     <FileText size={16} className="text-indigo-600 mt-1" />
                     <div>
-                      <p className="text-xs font-medium text-slate-500 mb-1">
+                      <p className="text-xs text-slate-500 mb-1">
                         Entry Notes
                       </p>
                       <p className="text-xs font-medium text-indigo-800">
@@ -582,14 +582,7 @@ const Attendance: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="py-6 text-center">
-                <div className="w-16 h-16 bg-slate-50 rounded-lg flex items-center justify-center mx-auto mb-4 text-slate-400">
-                  <CalendarIcon size={20} />
-                </div>
-                <p className="text-slate-500 text-xs font-medium">
-                  No attendance record found for this date.
-                </p>
-              </div>
+              <EmptyState icon={CalendarIcon} title="No attendance record found for this date." />
             )}
           </section>
 
@@ -620,7 +613,7 @@ const Attendance: React.FC = () => {
                   key={s.label}
                   className="flex justify-between items-center border-b border-slate-200 pb-4 last:border-0"
                 >
-                  <span className="text-xs font-medium text-slate-500">
+                  <span className="text-xs text-slate-500">
                     {s.label}
                   </span>
                   <span className={`text-base font-semibold ${s.color}`}>
@@ -642,7 +635,7 @@ const Attendance: React.FC = () => {
           <h2 className="text-xl font-semibold text-slate-900">
             Overtime & Extensions
           </h2>
-          <p className="text-sm text-slate-500 font-medium">
+          <p className="text-sm text-slate-500">
             Log additional work hours for approval and compensation.
           </p>
         </div>
@@ -650,7 +643,7 @@ const Attendance: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Overtime Form */}
-        <section className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+        <section className="card p-6 space-y-6">
           <h3 className="text-sm font-semibold text-slate-500 mb-4">
             Request Overtime
           </h3>
@@ -732,11 +725,11 @@ const Attendance: React.FC = () => {
             {overtimeRequests.map((ot) => (
               <div
                 key={ot.id}
-                className="bg-white p-6 rounded-xl border border-slate-200 relative group"
+                className="card p-6 relative group"
               >
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <p className="text-xs font-medium text-slate-500 mb-1">
+                    <p className="text-xs text-slate-500 mb-1">
                       {ot.date}
                     </p>
                     <h4 className="text-base font-semibold text-slate-900">
@@ -755,7 +748,7 @@ const Attendance: React.FC = () => {
                     {humanize(ot.status)}
                   </span>
                 </div>
-                <p className="text-xs font-medium text-slate-500 mb-6">
+                <p className="text-xs text-slate-500 mb-6">
                   "{ot.reason}"
                 </p>
                 <div className="flex items-center justify-between pt-6 border-t border-slate-200">
@@ -765,7 +758,7 @@ const Attendance: React.FC = () => {
                         <Clock size={16} /> Awaiting manager review
                       </p>
                     ) : (
-                      <p className="text-xs font-medium text-slate-500 truncate">
+                      <p className="text-xs text-slate-500 truncate">
                         {ot.managerComment
                           ? `"${ot.managerComment}"`
                           : ot.status === "approved"
@@ -778,11 +771,7 @@ const Attendance: React.FC = () => {
               </div>
             ))}
             {overtimeRequests.length === 0 && (
-              <div className="p-6 text-center bg-white rounded-xl border border-dashed border-slate-200">
-                <p className="text-xs font-medium text-slate-500">
-                  No overtime requests yet.
-                </p>
-              </div>
+              <EmptyState icon={Clock} title="No overtime requests yet." className="card" />
             )}
           </div>
         </section>
@@ -821,19 +810,19 @@ const Attendance: React.FC = () => {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
+      <>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
+          exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.4 }}
         >
           {activeTab === "clock" && renderClock()}
           {activeTab === "calendar" && renderCalendar()}
           {activeTab === "overtime" && renderOvertime()}
           {activeTab === "reports" && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+            <div className="card p-6 flex flex-col items-center justify-center text-center">
               <div className="w-32 h-32 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-300 mb-6">
                 <FileText size={24}  />
               </div>
@@ -854,7 +843,7 @@ const Attendance: React.FC = () => {
                 ].map((s) => (
                   <div key={s.label} className="bg-slate-50 p-6 rounded-xl text-center">
                     <p className="text-2xl font-semibold text-slate-900">{s.val}</p>
-                    <p className="text-xs font-medium text-slate-500 mt-1">{s.label}</p>
+                    <p className="text-xs text-slate-500 mt-1">{s.label}</p>
                   </div>
                 ))}
               </div>
@@ -871,7 +860,7 @@ const Attendance: React.FC = () => {
             </div>
           )}
         </motion.div>
-      </AnimatePresence>
+      </>
 
       {/* Action Modal */}
       <AnimatePresence>
@@ -882,12 +871,12 @@ const Attendance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowClockModal(false)}
-              className="absolute inset-0 bg-slate-900/40"
+              className="absolute inset-0 scrim"
             />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.98, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.98, opacity: 0 }}
               className="relative bg-white w-full max-w-md rounded-xl shadow-xl overflow-hidden text-center"
             >
               <div
@@ -907,7 +896,7 @@ const Attendance: React.FC = () => {
                 <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-4">
                   <MapPin className="text-indigo-600" />
                   <div className="text-left">
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Detected Location
                     </p>
                     <p className="text-xs font-medium text-slate-700">

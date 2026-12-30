@@ -55,14 +55,14 @@ const OrgNode: React.FC<{
       {/* Node Card */}
       <motion.div
         layout
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(node);
         }}
-        className={`
-          relative w-64 bg-white rounded-xl border border-slate-200 p-4 pt-6 cursor-pointer
+        className={`card card-link 
+          relative w-64 p-4 pt-6 cursor-pointer
           flex flex-col items-center text-center z-10 hover:border-indigo-300 transition-colors
           
         `}
@@ -71,7 +71,7 @@ const OrgNode: React.FC<{
         <h3 className="font-semibold text-slate-900 text-sm">
           {node.name} {node.lastName}
         </h3>
-        <p className="text-xs font-medium text-slate-500 mt-1 mb-2">
+        <p className="text-xs text-slate-500 mt-1 mb-2">
           {humanize(node.role)}
         </p>
         {node.location && (
@@ -244,32 +244,32 @@ const Directory: React.FC = () => {
           </motion.div>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/50">
-                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Employee</th>
-                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Role & Dept</th>
-                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Contact</th>
-                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Manager</th>
+                <tr>
+                  <th className="py-3 px-6 border-b border-slate-200">Employee</th>
+                  <th className="py-3 px-6 border-b border-slate-200">Role & Dept</th>
+                  <th className="py-3 px-6 border-b border-slate-200">Contact</th>
+                  <th className="py-3 px-6 border-b border-slate-200">Manager</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEmployees.map((emp: any) => (
-                  <tr key={emp.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-200 last:border-0 cursor-pointer" onClick={() => setSelectedNode(emp)}>
+                  <tr key={emp.id} className="border-b border-slate-200 last:border-0 cursor-pointer" onClick={() => setSelectedNode(emp)}>
                     <td className="py-3 px-6">
                       <div className="flex items-center gap-4">
                         <Avatar name={[emp.name, emp.lastName].filter(Boolean).join(" ")} src={emp.avatar} />
                         <div>
                           <p className="font-medium text-slate-900 text-sm">{emp.name} {emp.lastName}</p>
-                          <p className="text-xs text-slate-500 font-medium">{emp.id}</p>
+                          <p className="text-xs text-slate-500">{emp.id}</p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-6">
                       <p className="font-medium text-slate-700 text-sm">{humanize(emp.role)}</p>
-                      <p className="text-xs text-slate-500 font-medium">{emp.department}</p>
+                      <p className="text-xs text-slate-500">{emp.department}</p>
                     </td>
                     <td className="py-3 px-6">
                       <div className="flex flex-col gap-1 text-xs font-medium text-slate-600">
@@ -283,7 +283,7 @@ const Directory: React.FC = () => {
                           <User size={16} className="text-slate-500"/> {emp.managerName}
                         </div>
                       ) : (
-                        <span className="text-xs font-medium text-slate-500">None</span>
+                        <span className="text-xs text-slate-500">None</span>
                       )}
                     </td>
                   </tr>
@@ -303,7 +303,7 @@ const Directory: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedNode(null)}
-              className="fixed inset-0 bg-slate-900/40 z-40"
+              className="fixed inset-0 scrim z-40"
             />
             <motion.div
               layoutId={selectedNode.id}
@@ -314,10 +314,10 @@ const Directory: React.FC = () => {
                 <h2 className="text-xl font-semibold text-slate-900">
                   {selectedNode.name} {selectedNode.lastName}
                 </h2>
-                <p className="text-sm font-medium text-slate-500 mt-2">
+                <p className="text-sm text-slate-500 mt-2">
                   {humanize(selectedNode.role)}
                 </p>
-                <p className="text-xs font-medium text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {selectedNode.department}
                 </p>
               </div>
@@ -328,7 +328,7 @@ const Directory: React.FC = () => {
                     <Mail size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Email
                     </p>
                     <p className="text-xs font-medium text-slate-700">
@@ -341,7 +341,7 @@ const Directory: React.FC = () => {
                     <Phone size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Phone
                     </p>
                     <p className="text-xs font-medium text-slate-700">
@@ -354,7 +354,7 @@ const Directory: React.FC = () => {
                     <User size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Manager
                     </p>
                     <p className="text-xs font-medium text-slate-700">

@@ -1,8 +1,8 @@
-import { Avatar, EmptyNote, PageHeader, Section, StatusBadge } from "../../components/ui";
+import { Avatar, EmptyNote, PageHeader, Section, StatusBadge, EmptyState } from "../../components/ui";
 import { formatDateRange, formatDays } from '../../utils/formatDate';
 import { humanize } from '../../utils/humanize';
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -197,11 +197,11 @@ const Leave: React.FC = () => {
         <ArrowLeft size={16} /> Back to Dashboard
       </button>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="card overflow-hidden">
         <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-center relative text-slate-900">
           <div className="relative z-10">
             <h2 className="text-xl font-semibold mb-1">New Leave Request</h2>
-            <p className="text-slate-500 text-sm font-medium">
+            <p className="text-slate-500 text-sm">
               Step {requestStep} of 5
             </p>
           </div>
@@ -210,20 +210,20 @@ const Leave: React.FC = () => {
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className={`w-2 h-2 rounded-full ${i <= requestStep ? "bg-white" : "bg-slate-50"}`}
+                className={`w-2 h-2 rounded-full ${i <= requestStep ? "bg-indigo-600" : "bg-slate-200"}`}
               />
             ))}
           </div>
         </div>
 
         <div className="p-6">
-          <AnimatePresence mode="wait">
+          <>
             {requestStep === 1 && (
               <motion.div
                 key="step1"
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                exit={{ opacity: 0, x: -8 }}
                 className="space-y-6"
               >
                 <h3 className="text-base font-semibold text-slate-900">
@@ -252,7 +252,7 @@ const Leave: React.FC = () => {
                       >
                         {humanize(type.type)}
                       </p>
-                      <p className="text-xs text-slate-500 font-medium">
+                      <p className="text-xs text-slate-500">
                         {type.total - type.used} Days Available
                       </p>
                     </button>
@@ -264,9 +264,9 @@ const Leave: React.FC = () => {
             {requestStep === 2 && (
               <motion.div
                 key="step2"
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                exit={{ opacity: 0, x: -8 }}
                 className="space-y-6"
               >
                 <h3 className="text-base font-semibold text-slate-900">Duration</h3>
@@ -341,9 +341,9 @@ const Leave: React.FC = () => {
             {requestStep === 3 && (
               <motion.div
                 key="step3"
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                exit={{ opacity: 0, x: -8 }}
                 className="space-y-6"
               >
                 <h3 className="text-base font-semibold text-slate-900">Reason</h3>
@@ -393,9 +393,9 @@ const Leave: React.FC = () => {
             {requestStep === 4 && (
               <motion.div
                 key="step4"
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                exit={{ opacity: 0, x: -8 }}
                 className="space-y-6"
               >
                 <h3 className="text-base font-semibold text-slate-900">
@@ -424,7 +424,7 @@ const Leave: React.FC = () => {
                         <p className="text-sm font-medium text-slate-900">
                           {emp.name}
                         </p>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-xs text-slate-500">
                           {humanize(emp.role)}
                         </p>
                       </div>
@@ -452,9 +452,9 @@ const Leave: React.FC = () => {
             {requestStep === 5 && (
               <motion.div
                 key="step5"
-                initial={{ opacity: 0, x: 20 }}
+                initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
+                exit={{ opacity: 0, x: -8 }}
                 className="space-y-6"
               >
                 <h3 className="text-base font-semibold text-slate-900">
@@ -463,7 +463,7 @@ const Leave: React.FC = () => {
 
                 <div className="bg-slate-50 p-6 rounded-xl space-y-4">
                   <div className="flex justify-between items-center py-2 border-b border-slate-200">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Leave Type
                     </span>
                     <span className="text-sm font-semibold text-slate-900">
@@ -471,7 +471,7 @@ const Leave: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-slate-200">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Duration
                     </span>
                     <span className="text-sm font-semibold text-slate-900">
@@ -480,7 +480,7 @@ const Leave: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b border-slate-200">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Reason
                     </span>
                     <span className="text-sm font-medium text-slate-900 max-w-48 text-right truncate">
@@ -488,7 +488,7 @@ const Leave: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs text-slate-500">
                       Net Balance
                     </span>
                     <span className="text-sm font-semibold text-emerald-700">
@@ -516,7 +516,7 @@ const Leave: React.FC = () => {
                 </div>
               </motion.div>
             )}
-          </AnimatePresence>
+          </>
         </div>
       </div>
     </div>
@@ -540,19 +540,19 @@ const Leave: React.FC = () => {
         />
       </div>
 
-      <AnimatePresence mode="wait">
+      <>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -15 }}
-          transition={{ duration: 0.3 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18 }}
         >
           {activeTab === "dashboard" && renderDashboard()}
           {activeTab === "apply" && renderApplicationForm()}
           {activeTab === "history" && (
-            <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
-              <h2 className="text-xl font-semibold text-slate-400 mb-4">
+            <div className="card text-center py-12">
+              <h2 className="text-xl font-semibold text-slate-500 mb-4">
                 Leave History
               </h2>
               <button
@@ -564,7 +564,7 @@ const Leave: React.FC = () => {
             </div>
           )}
           {activeTab === "calendar" && (
-            <div className="bg-white rounded-xl p-6 border border-slate-200">
+            <div className="card p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-xl font-semibold text-slate-900">
@@ -583,11 +583,7 @@ const Leave: React.FC = () => {
               {teamLeavesLoading ? (
                 <div className="text-center py-12 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>
               ) : !teamLeavesData || teamLeavesData.length === 0 ? (
-                <div className="text-center py-12 bg-slate-50 rounded-lg border border-slate-200">
-                  <CalendarIcon size={24} className="mx-auto text-slate-400 mb-4" />
-                  <h3 className="text-base font-semibold text-slate-700">No leaves scheduled</h3>
-                  <p className="text-slate-500 text-sm mt-1">Your team has no upcoming approved leaves.</p>
-                </div>
+                <EmptyState icon={CalendarIcon} title="No leaves scheduled">Your team has no upcoming approved leaves.</EmptyState>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {teamLeavesData.map((req: any) => (
@@ -614,7 +610,7 @@ const Leave: React.FC = () => {
             </div>
           )}
         </motion.div>
-      </AnimatePresence>
+      </>
     </div>
   );
 };

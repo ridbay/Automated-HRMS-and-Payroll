@@ -13,12 +13,13 @@ import {
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
 } from 'recharts';
 import { useTeamReport } from '../../api/client';
-import { StatStrip, Avatar } from "../../components/ui";
-import { CHART_SERIES, CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { StatStrip, Avatar, EmptyState } from "../../components/ui";
+import { CHART_SERIES, CHART, axisTick } from "../../utils/chart";
+import { chartLegend, chartTooltip } from "../../components/Chart";
 
 
 const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.ReactNode }> = ({ title, icon, children }) => (
-  <div className="bg-white p-6 rounded-xl border border-slate-200">
+  <div className="card p-6">
     <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">{icon}{title}</h3>
     {children}
   </div>
@@ -27,7 +28,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
   <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
-    <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
+    <p className="text-xs text-slate-500">{label || 'No data yet'}</p>
   </div>
 );
 
@@ -40,7 +41,7 @@ const DistributionBar: React.FC<{ data: { name: string; value: number; fill?: st
           <CartesianGrid horizontal={false} stroke={CHART.grid} />
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="name" width={100} axisLine={false} tickLine={false} tick={axisTick} />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f8fafc' }} />
+          <Tooltip {...chartTooltip} />
           <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={16}>
             {data.map((d, i) => <Cell key={i} fill={CHART.primary} />)}
           </Bar>
@@ -56,11 +57,11 @@ const DistributionPie: React.FC<{ data: { name: string; value: number; fill?: st
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
-          <Pie data={data} innerRadius={55} outerRadius={85} paddingAngle={6} dataKey="value">
+          <Pie data={data} innerRadius={55} outerRadius={85} paddingAngle={2} cornerRadius={3} dataKey="value">
             {data.map((d, i) => <Cell key={i} fill={CHART_SERIES[i % CHART_SERIES.length]} />)}
           </Pie>
-          <Tooltip contentStyle={tooltipStyle} />
-          <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+          <Tooltip {...chartTooltip} />
+          <Legend {...chartLegend} />
         </PieChart>
       </ResponsiveContainer>
     </div>
@@ -108,11 +109,7 @@ const TeamReports: React.FC = () => {
       </div>
 
       {teamSize === 0 ? (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center gap-4">
-          <UserX className="text-slate-400" size={24} />
-          <h3 className="text-base font-semibold text-slate-900">No direct reports yet</h3>
-          <p className="text-slate-500 font-medium max-w-sm">Once employees are assigned to you as their manager, their workforce, leave and performance insights will show up here.</p>
-        </div>
+        <EmptyState icon={UserX} title="No direct reports yet" className="card">Once employees are assigned to you as their manager, their workforce, leave and performance insights will show up here.</EmptyState>
       ) : (
         <div className="space-y-6 pb-12">
           <StatStrip
@@ -124,14 +121,14 @@ const TeamReports: React.FC = () => {
             ]}
           />
 
-          <Card title="Team Roster" icon={<Users className="text-indigo-600" size={20} />}>
+          <Card title="Team Roster" icon={<Users className="text-slate-400" size={20} />}>
             <div className="flex flex-wrap gap-4">
               {team.map((m: any) => (
                 <div key={m.id} className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-4 py-3">
                   <Avatar name={m.name} src={m.avatar} />
                   <div>
                     <p className="text-xs font-semibold text-slate-700">{m.name}</p>
-                    <p className="text-xs font-medium text-slate-500">{m.department || m.role || '—'}</p>
+                    <p className="text-xs text-slate-500">{m.department || m.role || '—'}</p>
                   </div>
                 </div>
               ))}
@@ -139,7 +136,7 @@ const TeamReports: React.FC = () => {
           </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card title="Tenure" icon={<Clock className="text-indigo-600" size={20} />}>
+            <Card title="Tenure" icon={<Clock className="text-slate-400" size={20} />}>
               {workforce.tenureDistribution.every((d: any) => d.value === 0) ? <Empty /> : (
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
@@ -147,26 +144,26 @@ const TeamReports: React.FC = () => {
                       <CartesianGrid vertical={false} stroke={CHART.grid} />
                       <XAxis dataKey="name" axisLine={false} tickLine={false} tick={axisTick} />
                       <YAxis hide />
-                      <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f8fafc' }} />
+                      <Tooltip {...chartTooltip} />
                       <Bar dataKey="value" fill={CHART.primary} radius={[4, 4, 0, 0]} barSize={30} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               )}
             </Card>
-            <Card title="Gender Mix" icon={<Users className="text-indigo-600" size={20} />}>
+            <Card title="Gender Mix" icon={<Users className="text-slate-400" size={20} />}>
               <DistributionPie data={workforce.genderDistribution} />
             </Card>
-            <Card title="Status" icon={<Users className="text-indigo-600" size={20} />}>
+            <Card title="Status" icon={<Users className="text-slate-400" size={20} />}>
               <DistributionBar data={workforce.statusBreakdown} />
             </Card>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card title="Leave Utilization (YTD)" icon={<CalendarDays className="text-amber-700" size={20} />}>
+            <Card title="Leave Utilization (YTD)" icon={<CalendarDays className="text-slate-400" size={20} />}>
               <DistributionBar data={leaveAttendance.leaveByType} />
             </Card>
-            <Card title="Goals by Status" icon={<Target className="text-emerald-700" size={20} />}>
+            <Card title="Goals by Status" icon={<Target className="text-slate-400" size={20} />}>
               {performance.totalGoals === 0 ? <Empty label="No goals logged yet" /> : <DistributionPie data={performance.goalsByStatus} />}
             </Card>
           </div>

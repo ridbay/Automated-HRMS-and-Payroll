@@ -211,11 +211,11 @@ const EmployeePortal: React.FC = () => {
 
       <PageHeader title={`Welcome, ${displayName}`} description={formatDate(currentTime)} />
 
-      <section className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="ink on-ink flex flex-col gap-4 rounded-xl p-6 shadow-md sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-3xl font-semibold tabular-nums text-slate-900">{formatTime(currentTime)}</p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
-            <span className={`h-2 w-2 rounded-full ${isClockedIn ? "bg-emerald-600" : "bg-slate-300"}`} />
+          <p className="font-display text-3xl font-semibold tabular-nums text-white">{formatTime(currentTime)}</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-white/70">
+            <span className={`h-2 w-2 rounded-full ${isClockedIn ? "bg-emerald-400 ring-4 ring-emerald-400/20" : "bg-white/40"}`} />
             {isClockedIn && clockedInAt
               ? `Clocked in at ${formatTime(new Date(clockedInAt))}`
               : "You’re not clocked in"}
@@ -224,7 +224,7 @@ const EmployeePortal: React.FC = () => {
         <button
           onClick={toggleClock}
           disabled={clockActionPending || attendanceLoading}
-          className={`btn w-full sm:w-auto ${isClockedIn ? "btn-secondary" : "btn-primary"}`}
+          className={`btn w-full sm:w-auto ${isClockedIn ? "bg-white/10 text-white hover:bg-white/20" : "bg-white text-slate-900 hover:bg-slate-100"}`}
         >
           {clockActionPending ? <Loader2 size={16} className="animate-spin" /> : <Clock size={16} />}
           {clockActionPending ? "Please wait…" : isClockedIn ? "Clock out" : "Clock in"}
@@ -333,7 +333,9 @@ const EmployeePortal: React.FC = () => {
             <ul className="space-y-4">
               {activityFeed.map((item, i) => (
                 <li key={i} className="flex gap-3">
-                  <item.icon size={16} className="mt-px text-slate-500" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                    <item.icon size={16} />
+                  </span>
                   <div>
                     <p className="text-sm font-medium text-slate-900">{item.title}</p>
                     <p className="text-sm text-slate-600">{item.desc}</p>

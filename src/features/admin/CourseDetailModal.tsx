@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import * as learningClient from "../../api/learning.client";
 import { formatDate } from "../../utils/formatDate";
+import { EmptyState } from "../../components/ui";
 
 interface CourseDetailModalProps {
   isOpen: boolean;
@@ -89,11 +90,11 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-dialog flex flex-col overflow-hidden border border-slate-200">
+    <div className="fixed inset-0 scrim z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-dialog flex flex-col overflow-hidden">
         {/* Header Hero */}
         <div className="bg-white border-b border-slate-200 p-6 relative text-slate-900">
-          <button
+          <button aria-label="Close"
             onClick={onClose}
             className="btn btn-ghost btn-icon btn-sm absolute right-6 top-6"
           >
@@ -114,7 +115,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 {course.title}
               </h2>
               {course.description && (
-                <p className="text-sm text-slate-500 max-w-2xl font-medium">
+                <p className="text-sm text-slate-500 max-w-2xl">
                   {course.description}
                 </p>
               )}
@@ -179,7 +180,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
               <h3 className="text-base font-semibold text-slate-900">
                 Learner Roster
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-500">
                 Track individual employee progress and completion status.
               </p>
             </div>
@@ -219,15 +220,10 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 Loading roster...
               </div>
             ) : filteredEnrollments.length === 0 ? (
-              <div className="py-12 text-center text-slate-500">
-                <Users size={24} className="mx-auto mb-2 opacity-30" />
-                <p className="text-sm font-medium">
-                  No learners found matching criteria.
-                </p>
-              </div>
+              <EmptyState icon={Users} title="No learners found matching criteria." />
             ) : (
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-500 font-medium text-xs sticky top-0 border-b border-slate-200">
+                <thead className="sticky top-0 border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-6">Learner</th>
                     <th className="py-3 px-6">Status</th>
@@ -247,7 +243,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                     return (
                       <tr
                         key={enr.id}
-                        className="hover:bg-slate-50/70 transition-colors"
+                        className="hover:bg-slate-50/70"
                       >
                         <td className="py-3 px-6">
                           <div className="font-semibold text-slate-900">

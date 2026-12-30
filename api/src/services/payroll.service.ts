@@ -52,6 +52,12 @@ function calculateAnnualPaye(taxableAnnualIncome: number, brackets: { minIncome:
   return Math.round(tax);
 }
 
+// Clamped to the month's last day, so "the 30th" is 28 or 29 February.
+const dateInMonth = (year: number, month: number, day: number) => {
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+};
+
 const nextPeriod = (month: number, year: number) =>
   month === 12 ? { month: 1, year: year + 1 } : { month: month + 1, year };
 
@@ -119,16 +125,16 @@ export class PayrollService {
     const isOldPita = existing.length > 0 && existing[0].maxIncome === 300000 && existing[0].ratePercent === 7;
     if (existing.length > 0 && !isOldPita) return existing;
 
+    if (isOldPita) return this.replaceTaxBrackets(companyId, DEFAULT_TAX_BRACKETS);
+
+    // Simultaneous first loads all get here. The unique index on (company_id,
+    // sort_order) keeps one set: a duplicated band would be taxed twice.
     const rows = DEFAULT_TAX_BRACKETS.map((b, i) => ({ id: genId('TB'), companyId, ...b, sortOrder: i }));
-    if (isOldPita) {
-      await this.db.delete(schema.taxBrackets).where(eq(schema.taxBrackets.companyId, companyId));
-    }
-    await this.db.insert(schema.taxBrackets).values(rows);
+    await this.db.insert(schema.taxBrackets).values(rows).onConflictDoNothing();
     return rows;
   }
 
   async replaceTaxBrackets(companyId: string, brackets: any[]) {
-    await this.db.delete(schema.taxBrackets).where(eq(schema.taxBrackets.companyId, companyId));
     const rows = (brackets || []).map((b, i) => ({
       id: genId('TB'),
       companyId,
@@ -137,7 +143,10 @@ export class PayrollService {
       ratePercent: Number(b.ratePercent) || 0,
       sortOrder: i,
     }));
-    if (rows.length > 0) await this.db.insert(schema.taxBrackets).values(rows);
+    const clear = this.db.delete(schema.taxBrackets).where(eq(schema.taxBrackets.companyId, companyId));
+    // One transaction: a failed insert must not leave the company without bands.
+    if (rows.length > 0) await this.db.batch([clear, this.db.insert(schema.taxBrackets).values(rows)]);
+    else await clear;
     return rows;
   }
 
@@ -157,8 +166,9 @@ export class PayrollService {
       { name: 'Housing Allowance', type: 'earning', calculationType: 'percentage_of_basic', value: 50, taxable: true, statutory: false },
       { name: 'Transport Allowance', type: 'earning', calculationType: 'percentage_of_gross', value: 10, taxable: true, statutory: false },
       { name: 'Pension Contribution', type: 'deduction', calculationType: 'percentage_of_basic', value: 8, taxable: false, statutory: true },
-    ].map((c) => ({ id: genId('SC'), companyId, active: true, ...c }));
-    await this.db.insert(schema.salaryComponents).values(defaults);
+    ].map((c, i) => ({ id: `SC-${companyId}-${i}`, companyId, active: true, ...c }));
+    // Fixed ids, so simultaneous first loads create one set.
+    await this.db.insert(schema.salaryComponents).values(defaults).onConflictDoNothing();
     return defaults;
   }
 
@@ -678,7 +688,7 @@ export class PayrollService {
       totalItf: preview.totalItf,
       totalLoanDeductions: preview.totalLoanDeductions,
       employeeCount: preview.employeeCount,
-      dueDate: `${periodYear}-${String(periodMonth).padStart(2, '0')}-${String(settings.paymentDay).padStart(2, '0')}`,
+      dueDate: dateInMonth(periodYear, periodMonth, settings.paymentDay),
       submittedBy: submittedBy || null,
       submittedAt: new Date().toISOString(),
       notes: notes || null,
@@ -843,7 +853,6 @@ export class PayrollService {
 
     // Generate statutory remittance tasks due the following month.
     const np = nextPeriod(run.periodMonth, run.periodYear);
-    const pad = (n: number) => String(n).padStart(2, '0');
     const periodLabel = new Date(run.periodYear, run.periodMonth - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
     // PAYE/Pension/NHF are genuinely monthly obligations, so a task is
@@ -860,7 +869,7 @@ export class PayrollService {
         payrollRunId: runId,
         title: `${periodLabel} PAYE Filing`,
         type: 'tax',
-        dueDate: `${np.year}-${pad(np.month)}-10`,
+        dueDate: dateInMonth(np.year, np.month, 10),
         amount: run.totalTaxes,
         status: 'pending',
       },
@@ -870,7 +879,7 @@ export class PayrollService {
         payrollRunId: runId,
         title: `${periodLabel} Pension Remittance`,
         type: 'pension',
-        dueDate: `${np.year}-${pad(np.month)}-07`,
+        dueDate: dateInMonth(np.year, np.month, 7),
         amount: run.totalPension,
         status: 'pending',
       },
@@ -880,7 +889,7 @@ export class PayrollService {
         payrollRunId: runId,
         title: `${periodLabel} NHF Remittance`,
         type: 'nhf',
-        dueDate: `${np.year}-${pad(np.month)}-30`,
+        dueDate: dateInMonth(np.year, np.month, 30),
         amount: run.totalNhf || 0,
         status: 'pending',
       },
@@ -906,7 +915,7 @@ export class PayrollService {
         payrollRunId: runId,
         title: `${quarterLabel} NSITF Contribution`,
         type: 'nsitf',
-        dueDate: `${np.year}-${pad(np.month)}-30`,
+        dueDate: dateInMonth(np.year, np.month, 30),
         amount: quarterNsitf,
         status: 'pending',
       });
@@ -928,7 +937,7 @@ export class PayrollService {
         payrollRunId: runId,
         title: `${run.periodYear} ITF Levy`,
         type: 'itf',
-        dueDate: `${np.year}-${pad(np.month)}-30`,
+        dueDate: dateInMonth(np.year, np.month, 30),
         amount: yearItf,
         status: 'pending',
       });

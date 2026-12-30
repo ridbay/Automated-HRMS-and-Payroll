@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Header from '../layouts/Header';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -91,7 +91,7 @@ describe('Header Component', () => {
     expect(screen.getByPlaceholderText(/Type a command or search/i)).toBeInTheDocument();
   });
 
-  it('toggles Notification Center when clicking the bell icon', () => {
+  it('toggles Notification Center when clicking the bell icon', async () => {
     renderHeader();
 
     const bellButton = screen.getByTitle('Notifications');
@@ -107,7 +107,7 @@ describe('Header Component', () => {
 
     fireEvent.click(screen.getByText('Leave request to review'));
     expect(mockMarkRead).toHaveBeenLastCalledWith('NTF-1');
-    expect(screen.queryByText('Payslip ready')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Payslip ready')).not.toBeInTheDocument());
   });
 
   it('returns null when user is not authenticated', () => {

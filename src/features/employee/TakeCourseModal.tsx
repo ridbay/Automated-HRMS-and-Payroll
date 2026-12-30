@@ -113,13 +113,13 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 scrim z-50 flex items-center justify-center p-4">
       {showCelebration && <Celebration active={true} />}
       
       <div className="bg-white rounded-xl p-6 md:p-6 w-full max-w-3xl shadow-xl relative overflow-hidden flex flex-col max-h-dialog">
         
         
-        <button
+        <button aria-label="Close"
           onClick={onClose}
           className="btn btn-ghost btn-icon btn-sm absolute right-6 top-6 z-10"
         >
@@ -135,7 +135,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
             <div className="flex-1 min-w-0 pr-12">
               <h2 className="text-xl md:text-xl font-semibold text-slate-900 truncate">{course.title}</h2>
               <div className="flex items-center gap-2 mt-1">
-                <p className="text-xs font-medium text-slate-500">{course.duration} minutes</p>
+                <p className="text-xs text-slate-500">{course.duration} minutes</p>
                 <span className="text-slate-400">•</span>
                 <span className="text-xs font-medium text-indigo-600">Accredited Module</span>
               </div>
@@ -207,7 +207,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
 
             {activeTab === 'modules' && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-500 mb-2">
+                <p className="text-xs text-slate-500 mb-2">
                   Curriculum Modules — Click to advance progress
                 </p>
                 {defaultModules.map((m) => {
@@ -228,7 +228,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
                         </div>
                         <div>
                           <p className="text-sm font-medium">{m.title}</p>
-                          <span className="text-xs text-slate-500 font-medium">{m.duration}</span>
+                          <span className="text-xs text-slate-500">{m.duration}</span>
                         </div>
                       </div>
                       <span className={`text-xs font-medium px-2 py-1 rounded-lg ${

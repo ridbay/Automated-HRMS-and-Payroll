@@ -1,13 +1,8 @@
 
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  Zap, Mail, Lock, Eye, EyeOff, 
-  ChevronRight, ArrowRight, ArrowLeft, ShieldCheck, 
-  Users, Briefcase, Wallet, Building2, User,
-  Rocket, X, CheckCircle2, KeyRound
-} from 'lucide-react';
-import { UserRole, User as UserType } from '../../types/index';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Eye, EyeOff, X } from 'lucide-react';
+import { User as UserType } from '../../types/index';
+import AuthLayout from './AuthLayout';
 
 interface LoginPageProps {
   onLogin: (user: UserType, token: string) => void;
@@ -23,7 +18,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
 
   // Forgot password modal state
   const [showForgotPassword, setShowForgotPassword] = useState(false);
-  const [resetStep, setResetStep] = useState<'request' | 'reset' | 'success'>('request');
+  const [resetStep, setResetStep] = useState<'request' | 'sent' | 'reset' | 'success'>('request');
   const [resetEmail, setResetEmail] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
@@ -38,6 +33,22 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [tempUser, setTempUser] = useState<any>(null);
+
+  // Opened from the emailed link. The token leaves the address bar at once.
+  useEffect(() => {
+    const openResetLink = () => {
+      const token = window.location.hash.match(/^#reset=(.+)$/)?.[1];
+      if (!token) return;
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      setResetToken(token);
+      setResetError('');
+      setResetStep('reset');
+      setShowForgotPassword(true);
+    };
+    openResetLink();
+    window.addEventListener('hashchange', openResetLink);
+    return () => window.removeEventListener('hashchange', openResetLink);
+  }, []);
 
   const openForgotPassword = () => {
     setResetEmail(email || '');
@@ -55,13 +66,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
     setResetError('');
     try {
       const { requestPasswordReset } = await import('../../api/client');
-      const res = await requestPasswordReset(resetEmail);
-      if (!res.resetToken) {
-        setResetError('No account found with this email address. Please check your spelling or contact your HR administrator.');
-        return;
-      }
-      setResetToken(res.resetToken);
-      setResetStep('reset');
+      await requestPasswordReset(resetEmail);
+      setResetStep('sent');
     } catch (err: any) {
       setResetError(err.message || 'Failed to request password reset');
     } finally {
@@ -86,7 +92,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
         newPassword: resetNewPassword,
       });
       setResetSuccessMsg(res.message || 'Password has been successfully updated!');
-      setEmail(resetEmail);
+      setEmail(res.email || resetEmail);
       setPassword(resetNewPassword);
       setResetStep('success');
     } catch (err: any) {
@@ -142,24 +148,20 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4">
-      <div className="mb-6 flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-          <Zap size={16} fill="currentColor" />
-        </span>
-        <span className="text-xl font-semibold text-slate-900">ZenHR</span>
-      </div>
-
-      <div className="card w-full max-w-sm p-6">
-          <h1 className="mb-6 text-xl font-semibold text-slate-900">
-            {isPasswordChangeRequired ? 'Choose a new password' : 'Sign in'}
-          </h1>
-
+    <>
+      <AuthLayout
+        title={isPasswordChangeRequired ? 'Choose a new password' : 'Sign in'}
+        description={isPasswordChangeRequired ? undefined : 'Use the work email your company registered.'}
+        footer={
+          <>
+            New organization?{' '}
+            <button type="button" onClick={onNavigateRegister} className="btn-link">Start your free trial</button>
+          </>
+        }
+      >
           <form onSubmit={handleLogin} className="space-y-6">
-
-
             {errorMsg && (
-              <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
                 {errorMsg}
               </div>
             )}
@@ -167,14 +169,13 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
             {!isPasswordChangeRequired ? (
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <label className="label">Email Address</label>
+                  <label htmlFor="login-email" className="label">Email Address</label>
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                    <input 
-                      type="email" 
+                    <input id="login-email" type="email"
+                      autoComplete="username"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="field pl-12"
+                      className="field"
                       placeholder="name@company.com"
                       required
                     />
@@ -183,7 +184,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
 
                 <div className="space-y-1">
                   <div className="flex justify-between items-center">
-                     <label className="label">Password</label>
+                     <label htmlFor="login-password" className="label">Password</label>
                      <button 
                        type="button" 
                        onClick={openForgotPassword}
@@ -193,12 +194,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                      </button>
                   </div>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                    <input 
-                      type={showPassword ? "text" : "password"} 
+                    <input id="login-password" type={showPassword ? "text" : "password"} 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="field pl-12 pr-12"
+                      className="field pr-12"
                       placeholder="••••••••"
                       required
                     />
@@ -219,14 +218,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                   <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">For security reasons, please change your temporary password before continuing.</p>
                 </div>
                 <div className="space-y-1">
-                  <label className="label">New Password</label>
+                  <label htmlFor="new-password" className="label">New Password</label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                    <input 
-                      type={showPassword ? "text" : "password"} 
+                    <input id="new-password" type={showPassword ? "text" : "password"} 
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="field pl-12 pr-12"
+                      className="field pr-12"
                       placeholder="New password"
                       required
                       minLength={6}
@@ -234,14 +231,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="label">Confirm New Password</label>
+                  <label htmlFor="confirm-password" className="label">Confirm New Password</label>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                    <input 
-                      type={showPassword ? "text" : "password"} 
+                    <input id="confirm-password" type={showPassword ? "text" : "password"} 
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="field pl-12 pr-12"
+                      className="field pr-12"
                       placeholder="Confirm new password"
                       required
                     />
@@ -267,18 +262,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
               )}
             </button>
           </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-500">
-              New organization? <button type="button" onClick={onNavigateRegister} className="btn-link">Start your free trial</button>
-            </p>
-          </div>
-      </div>
+      </AuthLayout>
 
       {/* Forgot Password Modal (End-to-End) */}
       {showForgotPassword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center scrim p-4">
+          <div role="dialog" aria-modal="true" aria-label="Reset your password" className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <button
               type="button"
               onClick={() => setShowForgotPassword(false)}
@@ -288,32 +277,30 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
               <X size={16} />
             </button>
 
-            {/* STEP 1: Request Reset Token */}
+            {/* STEP 1: Request a link */}
             {resetStep === 'request' && (
               <div>
                 <h3 className="mb-2 text-xl font-semibold text-slate-900">Reset your password</h3>
                 <p className="text-sm text-slate-500 mb-6">
-                  Enter your work email address. We will verify your account and generate a secure password reset token.
+                  Enter your work email and we'll send you a link to choose a new password.
                 </p>
 
                 {resetError && (
-                  <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+                  <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
                     {resetError}
                   </div>
                 )}
 
                 <form onSubmit={handleRequestReset} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="label">Work Email</label>
+                    <label htmlFor="reset-email" className="label">Work Email</label>
                     <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                      <input
-                        type="email"
+                      <input id="reset-email" type="email"
                         required
                         value={resetEmail}
                         onChange={(e) => setResetEmail(e.target.value)}
                         placeholder="employee@company.com"
-                        className="field pl-12"
+                        className="field"
                       />
                     </div>
                   </div>
@@ -326,10 +313,22 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                     {resetLoading ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
-                      <>Generate Reset Token</>
+                      <>Send reset link</>
                     )}
                   </button>
                 </form>
+              </div>
+            )}
+
+            {resetStep === 'sent' && (
+              <div role="status">
+                <h3 className="mb-2 text-xl font-semibold text-slate-900">Check your email</h3>
+                <p className="mb-6 text-sm text-slate-500">
+                  If an account uses <span className="font-medium text-slate-900">{resetEmail}</span>, a reset link is on its way. It expires in 15 minutes. If nothing arrives, check your spam folder or ask your HR administrator.
+                </p>
+                <button type="button" onClick={() => setResetStep('request')} className="btn btn-secondary w-full">
+                  Use a different email
+                </button>
               </div>
             )}
 
@@ -337,44 +336,25 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
             {resetStep === 'reset' && (
               <div>
                 <h3 className="mb-2 text-xl font-semibold text-slate-900">Create New Password</h3>
-                <p className="mb-6 text-sm text-slate-500">
-                  Resetting credentials for <span className="font-medium text-slate-900">{resetEmail}</span>
-                </p>
+                <p className="mb-6 text-sm text-slate-500">Use at least 6 characters.</p>
 
                 {resetError && (
-                  <div role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+                  <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
                     {resetError}
                   </div>
                 )}
 
                 <form onSubmit={handlePerformReset} className="space-y-4">
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <label className="label">Reset Token</label>
-                      <span className="text-xs text-emerald-700">Token attached</span>
-                    </div>
-                    <input
-                      type="text"
-                      required
-                      value={resetToken}
-                      onChange={(e) => setResetToken(e.target.value)}
-                      placeholder="Paste reset token"
-                      className="field font-mono"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="label">New Password</label>
+                    <label htmlFor="reset-new-password" className="label">New Password</label>
                     <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                      <input
-                        type={resetShowPassword ? "text" : "password"}
+                      <input id="reset-new-password" type={resetShowPassword ? "text" : "password"}
                         required
                         minLength={6}
                         value={resetNewPassword}
                         onChange={(e) => setResetNewPassword(e.target.value)}
                         placeholder="•••••••• (min 6 characters)"
-                        className="field pl-12 pr-12"
+                        className="field pr-12"
                       />
                       <button
                         type="button"
@@ -388,17 +368,15 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="label">Confirm New Password</label>
+                    <label htmlFor="reset-confirm-password" className="label">Confirm New Password</label>
                     <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
-                      <input
-                        type={resetShowPassword ? "text" : "password"}
+                      <input id="reset-confirm-password" type={resetShowPassword ? "text" : "password"}
                         required
                         minLength={6}
                         value={resetConfirmPassword}
                         onChange={(e) => setResetConfirmPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="field pl-12 pr-12"
+                        className="field pr-12"
                       />
                     </div>
                   </div>
@@ -421,7 +399,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
                       onClick={() => { setResetStep('request'); setResetError(''); }}
                       className="btn-link"
                     >
-                      <ArrowLeft size={16} /> Back to email input
+                      <ArrowLeft size={16} /> Send a new link
                     </button>
                   </div>
                 </form>
@@ -447,8 +425,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onNavigateRegister }) =>
           </div>
         </div>
       )}
-
-    </div>
+    </>
   );
 };
 

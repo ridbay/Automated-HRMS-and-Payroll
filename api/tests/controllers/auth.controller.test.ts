@@ -134,26 +134,23 @@ describe('Auth Controller', () => {
       expect(res.status).toBe(400);
     });
 
-    it('should call AuthService.requestPasswordReset with email and secret', async () => {
+    it('answers without the token or any sign that the account exists', async () => {
       mockContext.req.json.mockResolvedValueOnce({ email: 'user@company.com' });
-      AuthService.prototype.requestPasswordReset = vi.fn().mockResolvedValue({
-        success: true,
-        resetToken: 'test-token',
-      });
+      AuthService.prototype.sendPasswordReset = vi.fn().mockResolvedValue(undefined);
 
-      const res = await forgotPassword(mockContext);
-      expect(AuthService.prototype.requestPasswordReset).toHaveBeenCalledWith('user@company.com', 'secret');
-      expect(mockContext.json).toHaveBeenCalledWith({ success: true, resetToken: 'test-token' });
+      const res: any = await forgotPassword(mockContext);
+      expect(AuthService.prototype.sendPasswordReset).toHaveBeenCalledWith('user@company.com', 'secret', mockContext.env);
+      expect(Object.keys(res.data)).toEqual(['success', 'message']);
     });
 
     it('should return 503 when JWT_SECRET is unset', async () => {
       mockContext.env.JWT_SECRET = undefined;
       mockContext.req.json.mockResolvedValueOnce({ email: 'user@company.com' });
-      AuthService.prototype.requestPasswordReset = vi.fn();
+      AuthService.prototype.sendPasswordReset = vi.fn();
 
       const res = await forgotPassword(mockContext);
 
-      expect(AuthService.prototype.requestPasswordReset).not.toHaveBeenCalled();
+      expect(AuthService.prototype.sendPasswordReset).not.toHaveBeenCalled();
       expect(res.status).toBe(503);
     });
   });

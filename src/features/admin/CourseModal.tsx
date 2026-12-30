@@ -56,9 +56,9 @@ export const CourseModal: React.FC<CourseModalProps> = ({ isOpen, onClose, cours
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 scrim z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl relative">
-        <button
+        <button aria-label="Close"
           onClick={onClose}
           className="absolute right-6 top-6 text-slate-500 hover:text-slate-600"
         >
