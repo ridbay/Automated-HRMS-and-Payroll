@@ -61,26 +61,26 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl relative max-h-[85vh] flex flex-col">
-        <button onClick={onClose} className="absolute right-6 top-6 text-slate-400 hover:text-slate-600">
-          <X size={24} />
+    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl relative max-h-[85vh] flex flex-col">
+        <button onClick={onClose} className="absolute right-6 top-6 text-slate-500 hover:text-slate-600">
+          <X size={20} />
         </button>
-        <h2 className="text-2xl font-black text-slate-800 mb-1 tracking-tight">Manage Assignments</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-1">Manage Assignments</h2>
         <p className="text-sm text-slate-500 font-medium mb-6">{course.title}</p>
 
         {enrollments && enrollments.length > 0 && (
           <div className="mb-4">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+            <p className="text-xs font-medium text-slate-500 mb-2">
               Already assigned ({enrollments.length})
             </p>
             <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto pr-1">
               {enrollments.map((e: any) => (
                 <span
                   key={e.enrollment.id}
-                  className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold flex items-center gap-1.5"
+                  className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium flex items-center gap-2"
                 >
-                  <CheckCircle2 size={12} /> {e.employee?.name} {e.employee?.lastName}
+                  <CheckCircle2 size={16} /> {e.employee?.name} {e.employee?.lastName}
                 </span>
               ))}
             </div>
@@ -89,9 +89,9 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
 
         <div className="flex items-center gap-2 mb-3">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500"
+              className="field pl-12"
               placeholder="Search employees to assign..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -101,33 +101,33 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
             <button
               type="button"
               onClick={handleSelectAll}
-              className="px-3 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors whitespace-nowrap"
+              className="btn btn-secondary"
             >
               {selected.length === filtered.length ? 'Deselect All' : 'Select All'}
             </button>
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-1 border border-slate-100 rounded-2xl p-2 min-h-[140px]">
+        <div className="flex-1 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-2 min-h-[140px]">
           {isDirectoryLoading || isEnrollmentsLoading ? (
-            <p className="text-center text-slate-400 text-sm py-8">Loading...</p>
+            <p className="text-center text-slate-500 text-sm py-6">Loading...</p>
           ) : filtered.length === 0 ? (
-            <p className="text-center text-slate-400 text-sm py-8">No employees to assign.</p>
+            <p className="text-center text-slate-500 text-sm py-6">No employees to assign.</p>
           ) : (
             filtered.map((emp: any) => (
               <label
                 key={emp.id}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors"
               >
                 <input
                   type="checkbox"
                   checked={selected.includes(emp.id)}
                   onChange={() => toggle(emp.id)}
-                  className="w-4 h-4 accent-indigo-600 rounded"
+                  className="w-4 h-4 accent-indigo-600 rounded-sm"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-slate-800 truncate">{emp.name} {emp.lastName}</p>
-                  <p className="text-xs text-slate-400 truncate">{emp.department || emp.email}</p>
+                  <p className="text-sm font-medium text-slate-900 truncate">{emp.name} {emp.lastName}</p>
+                  <p className="text-xs text-slate-500 truncate">{emp.department || emp.email}</p>
                 </div>
               </label>
             ))
@@ -137,7 +137,7 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
         <button
           onClick={handleAssign}
           disabled={selected.length === 0 || assignCourse.isPending}
-          className="w-full bg-indigo-600 text-white rounded-xl py-4 font-black uppercase tracking-widest text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50 mt-4 shadow-lg shadow-indigo-100"
+          className="btn btn-primary w-full mt-4"
         >
           {assignCourse.isPending ? 'Assigning...' : selected.length === 0 ? 'Assign to Employees' : `Assign to ${selected.length} Employee${selected.length === 1 ? '' : 's'}`}
         </button>

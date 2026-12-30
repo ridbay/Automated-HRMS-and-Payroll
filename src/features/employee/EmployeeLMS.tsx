@@ -11,10 +11,7 @@ import {
   Award,
   Search,
   Users,
-  ShieldCheck,
-  Sparkles,
   Send,
-  Eye,
 } from "lucide-react";
 import { useMyCourses } from "../../api/learning.client";
 import { TakeCourseModal } from "./TakeCourseModal";
@@ -74,7 +71,7 @@ const EmployeeLMS: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-indigo-500" size={36} />
+        <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
   }
@@ -90,27 +87,27 @@ const EmployeeLMS: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: i * 0.05 }}
-        className={`bg-white rounded-[2rem] border shadow-sm hover:shadow-lg transition-all overflow-hidden group ${
+        className={`bg-white rounded-xl border transition-all overflow-hidden group ${
           isDone
-            ? "border-slate-100 opacity-80"
+            ? "border-slate-200 opacity-80"
             : "border-slate-200 hover:border-indigo-200"
         }`}
       >
-        <div className="p-8 space-y-5">
+        <div className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform ${
+              className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
                 isDone
-                  ? "bg-emerald-50 text-emerald-500"
+                  ? "bg-emerald-50 text-emerald-700"
                   : "bg-indigo-50 text-indigo-600"
               }`}
             >
-              {isDone ? <CheckCircle2 size={22} /> : <BookOpen size={22} />}
+              {isDone ? <CheckCircle2 size={20} /> : <BookOpen size={20} />}
             </div>
             <span
-              className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-lg shrink-0 ${
+              className={`px-3 py-1 text-xs font-medium rounded-lg shrink-0 ${
                 isDone
-                  ? "bg-emerald-50 text-emerald-600"
+                  ? "bg-emerald-50 text-emerald-700"
                   : progress > 0
                     ? "bg-indigo-50 text-indigo-600"
                     : "bg-slate-50 text-slate-500"
@@ -125,22 +122,22 @@ const EmployeeLMS: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-black text-slate-800 text-lg leading-snug">
+            <h3 className="font-semibold text-slate-900 text-base">
               {course.title ?? course.name}
             </h3>
             {course.description && (
-              <p className="text-xs text-slate-500 font-medium mt-2 leading-relaxed line-clamp-2">
+              <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
                 {course.description}
               </p>
             )}
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <BarChart2 size={11} /> Progress
+              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                <BarChart2 size={16} /> Progress
               </span>
-              <span className="text-[10px] font-black text-slate-600">
+              <span className="text-xs font-semibold text-slate-600">
                 {Math.round(progress)}%
               </span>
             </div>
@@ -154,10 +151,10 @@ const EmployeeLMS: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-slate-50">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-200">
             {course.duration ? (
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                <Clock size={11} /> {course.duration}
+              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                <Clock size={16} /> {course.duration}
               </span>
             ) : (
               <span />
@@ -165,9 +162,9 @@ const EmployeeLMS: React.FC = () => {
             {!isDone ? (
               <button
                 onClick={() => setActiveEnrollment(enrollment)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100"
+                className="btn btn-primary btn-sm"
               >
-                <PlayCircle size={13} />
+                <PlayCircle size={16} />
                 {progress > 0 ? "Continue" : "Start"}
               </button>
             ) : (
@@ -180,9 +177,9 @@ const EmployeeLMS: React.FC = () => {
                     duration: course.duration,
                   })
                 }
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors"
+                className="btn btn-secondary btn-sm"
               >
-                <Award size={13} className="text-emerald-600" /> Certificate
+                <Award size={16} className="text-emerald-700" /> Certificate
               </button>
             )}
           </div>
@@ -192,30 +189,25 @@ const EmployeeLMS: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 pb-20">
+    <div className="space-y-6 pb-12">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-              <GraduationCap size={14} /> ZenHR Academy
-            </span>
-          </div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
-            My Learning
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Learning
           </h1>
-          <p className="text-sm text-slate-500 font-medium mt-1">
+          <p className="mt-1 text-sm text-slate-500">
             Courses assigned to you by your HR team.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold">
-            <PlayCircle size={15} />
+          <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium">
+            <PlayCircle size={16} />
             <span>{inProgress.length} in progress</span>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold">
-            <CheckCircle2 size={15} />
+          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-medium">
+            <CheckCircle2 size={16} />
             <span>{completed.length} completed</span>
           </div>
         </div>
@@ -223,26 +215,18 @@ const EmployeeLMS: React.FC = () => {
 
       {/* Manager Tab Toggle */}
       {isManager && (
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <div className="tabs">
           <button
             onClick={() => setManagerViewTab("my")}
-            className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
-              managerViewTab === "my"
-                ? "bg-slate-900 text-white shadow-md"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-            }`}
+            className={`tab ${managerViewTab === "my" ? "tab-active" : ""}`}
           >
-            <BookOpen size={15} /> My Learning ({enrollments.length})
+            <BookOpen size={16} /> My Learning ({enrollments.length})
           </button>
           <button
             onClick={() => setManagerViewTab("team")}
-            className={`px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
-              managerViewTab === "team"
-                ? "bg-slate-900 text-white shadow-md"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-            }`}
+            className={`tab ${managerViewTab === "team" ? "tab-active" : ""}`}
           >
-            <Users size={15} /> Team Learning Progress ({teamEnrollments.length}
+            <Users size={16} /> Team Learning Progress ({teamEnrollments.length}
             )
           </button>
         </div>
@@ -250,10 +234,10 @@ const EmployeeLMS: React.FC = () => {
 
       {/* Manager Team Learning View */}
       {isManager && managerViewTab === "team" ? (
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+        <div className="bg-white rounded-xl p-6 border border-slate-200 space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h2 className="text-lg font-black text-slate-800">
+              <h2 className="text-base font-semibold text-slate-900">
                 Team Learning & Compliance
               </h2>
               <p className="text-xs text-slate-500 font-medium">
@@ -264,43 +248,43 @@ const EmployeeLMS: React.FC = () => {
 
             <div className="relative w-full sm:w-64">
               <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
               />
               <input
                 type="text"
                 placeholder="Search direct reports..."
                 value={teamSearch}
                 onChange={(e) => setTeamSearch(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs font-medium focus:outline-none focus:border-indigo-500"
+                className="field pl-12"
               />
             </div>
           </div>
 
           {isTeamLoading ? (
-            <div className="py-12 flex justify-center text-indigo-500">
-              <Loader2 className="animate-spin" size={32} />
+            <div className="py-12 flex justify-center text-indigo-600">
+              <Loader2 className="animate-spin" size={24} />
             </div>
           ) : teamEnrollments.length === 0 ? (
-            <div className="py-12 text-center text-slate-400">
-              <Users size={40} className="mx-auto mb-3 opacity-30" />
-              <p className="text-sm font-bold">
+            <div className="py-12 text-center text-slate-500">
+              <Users size={24} className="mx-auto mb-3 opacity-30" />
+              <p className="text-sm font-medium">
                 No direct reports currently enrolled in courses.
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto border border-slate-100 rounded-2xl">
+            <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 text-slate-400 font-bold uppercase tracking-wider text-[10px] border-b border-slate-100">
+                <thead className="bg-slate-50 text-slate-500 font-medium text-xs border-b border-slate-200">
                   <tr>
-                    <th className="py-3.5 px-4">Employee</th>
-                    <th className="py-3.5 px-4">Course</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Progress</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-3 px-6">Employee</th>
+                    <th className="py-3 px-6">Course</th>
+                    <th className="py-3 px-6">Status</th>
+                    <th className="py-3 px-6">Progress</th>
+                    <th className="py-3 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {teamEnrollments
                     .filter((item: any) => {
                       const name =
@@ -323,17 +307,17 @@ const EmployeeLMS: React.FC = () => {
                           key={enr.id}
                           className="hover:bg-slate-50/70 transition-colors"
                         >
-                          <td className="py-3.5 px-4 font-bold text-slate-800">
+                          <td className="py-3 px-6 font-semibold text-slate-900">
                             {emp?.name} {emp?.lastName}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-700 font-medium">
+                          <td className="py-3 px-6 text-slate-700 font-medium">
                             {course?.title}
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-6">
                             <span
-                              className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider ${
+                              className={`px-2 py-1 rounded-lg text-xs font-medium ${
                                 isDone
-                                  ? "bg-emerald-50 text-emerald-600"
+                                  ? "bg-emerald-50 text-emerald-700"
                                   : progress > 0
                                     ? "bg-indigo-50 text-indigo-600"
                                     : "bg-slate-100 text-slate-500"
@@ -346,9 +330,9 @@ const EmployeeLMS: React.FC = () => {
                                   : "Not Started"}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-6">
                             <div className="w-28">
-                              <span className="text-[10px] font-bold text-slate-600 block mb-1">
+                              <span className="text-xs font-medium text-slate-600 block mb-1">
                                 {progress}%
                               </span>
                               <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
@@ -365,7 +349,7 @@ const EmployeeLMS: React.FC = () => {
                               </div>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 text-right">
+                          <td className="py-3 px-6 text-right">
                             {!isDone && (
                               <button
                                 onClick={() =>
@@ -373,9 +357,9 @@ const EmployeeLMS: React.FC = () => {
                                     `Encouragement sent to ${emp?.name}.`,
                                   )
                                 }
-                                className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold transition-colors inline-flex items-center gap-1"
+                                className="btn btn-secondary btn-sm inline-flex"
                               >
-                                <Send size={11} /> Nudge
+                                <Send size={16} /> Nudge
                               </button>
                             )}
                           </td>
@@ -393,21 +377,21 @@ const EmployeeLMS: React.FC = () => {
           {enrollments.length === 0 ? (
             <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
               <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
-                <GraduationCap size={40} className="text-indigo-300" />
+                <GraduationCap size={24} className="text-indigo-300" />
               </div>
-              <h2 className="text-xl font-black text-slate-700 mb-2">
+              <h2 className="text-xl font-semibold text-slate-700 mb-2">
                 No courses assigned
               </h2>
-              <p className="text-sm text-slate-400 font-medium max-w-xs">
+              <p className="text-sm text-slate-500 font-medium max-w-xs">
                 Your HR team hasn't enrolled you in any courses yet. Check back
                 soon.
               </p>
             </div>
           ) : (
-            <div className="space-y-10">
+            <div className="space-y-6">
               {inProgress.length > 0 && (
                 <div>
-                  <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-5">
+                  <h2 className="text-sm font-semibold text-slate-500 mb-4">
                     In Progress
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -422,7 +406,7 @@ const EmployeeLMS: React.FC = () => {
 
               {notStarted.length > 0 && (
                 <div>
-                  <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-5">
+                  <h2 className="text-sm font-semibold text-slate-500 mb-4">
                     Not Started
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -437,7 +421,7 @@ const EmployeeLMS: React.FC = () => {
 
               {completed.length > 0 && (
                 <div>
-                  <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-5">
+                  <h2 className="text-sm font-semibold text-slate-500 mb-4">
                     Completed
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

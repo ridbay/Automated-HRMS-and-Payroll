@@ -1,7 +1,7 @@
+import { humanize } from '../../utils/humanize';
 import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Users,
   Search,
   ZoomIn,
   ZoomOut,
@@ -13,10 +13,11 @@ import {
   User,
   Phone,
   List,
-  Network
+  Network,
 } from "lucide-react";
 import { Employee } from "../../types/index";
 import { useDirectory } from "../../api/client";
+import { Avatar } from "../../components/ui";
 
 // --- Types ---
 interface TreeNode extends Employee {
@@ -56,37 +57,28 @@ const OrgNode: React.FC<{
         layout
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ y: -5, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1)" }}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(node);
         }}
         className={`
-          relative w-64 bg-white rounded-[1.5rem] border border-slate-200 shadow-sm p-4 cursor-pointer
+          relative w-64 bg-white rounded-xl border border-slate-200 p-4 pt-6 cursor-pointer
           flex flex-col items-center text-center z-10 hover:border-indigo-300 transition-colors
-          ${depth === 0 ? "border-indigo-500 shadow-indigo-100 ring-4 ring-indigo-50" : ""}
+          
         `}
       >
-        {node.avatar ? (
-          <img
-            src={node.avatar}
-            className="w-16 h-16 rounded-2xl border-4 border-white shadow-md -mt-10 mb-3 object-cover bg-slate-100"
-            alt={node.name}
-          />
-        ) : (
-          <div className="w-16 h-16 rounded-2xl border-4 border-white shadow-md -mt-10 mb-3 flex items-center justify-center bg-indigo-100 text-indigo-600 font-black text-xl">
-            {node.name?.[0]}
-          </div>
-        )}
-        <h3 className="font-black text-slate-800 text-sm leading-tight">
+        <Avatar name={node.name} src={node.avatar} size="lg" />
+        <h3 className="font-semibold text-slate-900 text-sm">
           {node.name} {node.lastName}
         </h3>
-        <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mt-1 mb-2">
-          {node.role}
+        <p className="text-xs font-medium text-indigo-600 mt-1 mb-2">
+          {humanize(node.role)}
         </p>
-        <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold">
-          <MapPin size={10} /> {(node.location || "Location").split(",")[0]}
+        {node.location && (
+          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+          <MapPin size={16} /> {node.location.split(",")[0]}
         </div>
+        )}
 
         {/* Expand/Collapse Toggle */}
         {hasChildren && (
@@ -95,9 +87,9 @@ const OrgNode: React.FC<{
               e.stopPropagation();
               setIsExpanded(!isExpanded);
             }}
-            className="absolute -bottom-3 w-6 h-6 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-400 hover:text-indigo-600 shadow-sm z-20"
+            className="absolute -bottom-3 w-6 h-6 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 z-20"
           >
-            {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
         )}
       </motion.div>
@@ -106,7 +98,7 @@ const OrgNode: React.FC<{
       {hasChildren && isExpanded && (
         <div className="flex flex-col items-center w-full">
           <div className="w-px h-8 bg-slate-300"></div>
-          <div className="relative flex justify-center gap-8 pt-4 border-t border-slate-300 w-full px-4">
+          <div className="relative flex justify-center gap-6 pt-4 border-t border-slate-300 w-full px-4">
             {node.children?.map((child) => (
               <div
                 key={child.id}
@@ -144,43 +136,39 @@ const Directory: React.FC = () => {
   const orgData = buildTree(filteredEmployees);
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6 pb-12">
       {/* Header and Controls */}
-      <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-            <Users size={24} className="text-indigo-600" />
-            Company Directory
-          </h1>
-          <p className="text-sm font-medium text-slate-500 mt-1">
-            Browse {employees.length} team members
+          <h1 className="text-2xl font-semibold text-slate-900">Company directory</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {employees.length} people
           </p>
         </div>
-        
         <div className="flex items-center gap-4 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
             <input 
               type="text"
               placeholder="Search people..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-50 transition-all"
+              className="field pl-12"
             />
           </div>
-          <div className="flex bg-slate-100 p-1 rounded-2xl">
+          <div className="flex bg-slate-100 p-1 rounded-lg">
             <button
               onClick={() => setViewMode("tree")}
-              className={`p-2 rounded-xl transition-all ${
-                viewMode === "tree" ? "bg-white shadow-sm text-indigo-600" : "text-slate-500 hover:text-slate-700"
+              className={`p-2 rounded-lg transition-all ${
+                viewMode === "tree" ? "bg-white text-indigo-600" : "text-slate-500 hover:text-slate-700"
               }`}
             >
               <Network size={20} />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`p-2 rounded-xl transition-all ${
-                viewMode === "list" ? "bg-white shadow-sm text-indigo-600" : "text-slate-500 hover:text-slate-700"
+              className={`p-2 rounded-lg transition-all ${
+                viewMode === "list" ? "bg-white text-indigo-600" : "text-slate-500 hover:text-slate-700"
               }`}
             >
               <List size={20} />
@@ -190,29 +178,29 @@ const Directory: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-20">
+        <div className="flex justify-center py-12">
           <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
         </div>
       ) : viewMode === "tree" ? (
-        <div className="h-[calc(100vh-250px)] relative overflow-hidden bg-slate-50/50 rounded-[3rem] border border-slate-200">
+        <div className="h-[calc(100vh-250px)] relative overflow-hidden bg-slate-50/50 rounded-xl border border-slate-200">
           {/* Controls */}
           <div className="absolute top-6 left-6 z-30 flex flex-col gap-2">
-            <div className="bg-white p-2 rounded-2xl shadow-xl flex flex-col gap-2">
+            <div className="bg-white p-2 rounded-lg flex flex-col gap-2">
               <button
                 onClick={() => setScale((s) => Math.min(s + 0.1, 2))}
-                className="p-2 hover:bg-slate-50 rounded-xl text-slate-600"
+                className="btn btn-ghost btn-icon btn-sm"
               >
                 <ZoomIn size={20} />
               </button>
               <button
                 onClick={() => setScale((s) => Math.max(s - 0.1, 0.5))}
-                className="p-2 hover:bg-slate-50 rounded-xl text-slate-600"
+                className="btn btn-ghost btn-icon btn-sm"
               >
                 <ZoomOut size={20} />
               </button>
               <button
                 onClick={() => setScale(1)}
-                className="p-2 hover:bg-slate-50 rounded-xl text-slate-600"
+                className="btn btn-ghost btn-icon btn-sm"
               >
                 <Maximize size={20} />
               </button>
@@ -227,10 +215,10 @@ const Directory: React.FC = () => {
             <motion.div
               drag
               dragConstraints={constraintsRef}
-              className="w-full min-h-full flex justify-center pt-20 pb-20"
+              className="w-full min-h-full flex justify-center pt-12 pb-12"
               style={{ scale }}
             >
-              <div className="flex gap-20">
+              <div className="flex gap-6">
                 {orgData.map((node) => (
                   <OrgNode
                     key={node.id}
@@ -244,52 +232,46 @@ const Directory: React.FC = () => {
           </motion.div>
         </div>
       ) : (
-        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-slate-50/50">
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Employee</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Role & Dept</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Contact</th>
-                  <th className="py-4 px-6 text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-100">Manager</th>
+                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Employee</th>
+                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Role & Dept</th>
+                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Contact</th>
+                  <th className="py-3 px-6 text-xs font-medium text-slate-500 border-b border-slate-200">Manager</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEmployees.map((emp: any) => (
-                  <tr key={emp.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-0 cursor-pointer" onClick={() => setSelectedNode(emp)}>
-                    <td className="py-4 px-6">
+                  <tr key={emp.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-200 last:border-0 cursor-pointer" onClick={() => setSelectedNode(emp)}>
+                    <td className="py-3 px-6">
                       <div className="flex items-center gap-4">
-                        {emp.avatar ? (
-                          <img src={emp.avatar} alt={emp.name} className="w-10 h-10 rounded-xl object-cover shadow-sm" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm shadow-sm">
-                            {emp.name?.[0]}
-                          </div>
-                        )}
+                        <Avatar name={emp.name} src={emp.avatar} />
                         <div>
-                          <p className="font-bold text-slate-800 text-sm">{emp.name} {emp.lastName}</p>
+                          <p className="font-medium text-slate-900 text-sm">{emp.name} {emp.lastName}</p>
                           <p className="text-xs text-slate-500 font-medium">{emp.id}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-6">
-                      <p className="font-bold text-slate-700 text-sm">{emp.role}</p>
+                    <td className="py-3 px-6">
+                      <p className="font-medium text-slate-700 text-sm">{humanize(emp.role)}</p>
                       <p className="text-xs text-slate-500 font-medium">{emp.department}</p>
                     </td>
-                    <td className="py-4 px-6">
+                    <td className="py-3 px-6">
                       <div className="flex flex-col gap-1 text-xs font-medium text-slate-600">
-                        <span className="flex items-center gap-2"><Mail size={12} className="text-slate-400"/> {emp.email}</span>
-                        {emp.phone && <span className="flex items-center gap-2"><Phone size={12} className="text-slate-400"/> {emp.phone}</span>}
+                        <span className="flex items-center gap-2"><Mail size={16} className="text-slate-500"/> {emp.email}</span>
+                        {emp.phone && <span className="flex items-center gap-2"><Phone size={16} className="text-slate-500"/> {emp.phone}</span>}
                       </div>
                     </td>
-                    <td className="py-4 px-6">
+                    <td className="py-3 px-6">
                       {emp.managerName ? (
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold">
-                          <User size={14} className="text-slate-400"/> {emp.managerName}
+                        <div className="inline-flex items-center gap-2 px-3 py-2 bg-slate-100 text-slate-700 rounded-lg text-xs font-medium">
+                          <User size={16} className="text-slate-500"/> {emp.managerName}
                         </div>
                       ) : (
-                        <span className="text-xs font-bold text-slate-400 uppercase">None</span>
+                        <span className="text-xs font-medium text-slate-500">None</span>
                       )}
                     </td>
                   </tr>
@@ -309,71 +291,61 @@ const Directory: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedNode(null)}
-              className="fixed inset-0 bg-slate-900/10 backdrop-blur-[2px] z-40"
+              className="fixed inset-0 bg-slate-900/40 z-40"
             />
             <motion.div
               layoutId={selectedNode.id}
-              className="fixed top-4 right-4 bottom-4 w-96 bg-white rounded-[2.5rem] shadow-2xl z-50 p-8 overflow-y-auto border border-slate-100"
+              className="fixed top-4 right-4 bottom-4 w-96 bg-white rounded-xl shadow-lg z-50 p-6 overflow-y-auto border border-slate-200"
             >
               <div className="flex flex-col items-center text-center mt-6">
-                {selectedNode.avatar ? (
-                  <img
-                    src={selectedNode.avatar}
-                    className="w-32 h-32 rounded-[2.5rem] object-cover shadow-xl border-4 border-white mb-6"
-                    alt={selectedNode.name}
-                  />
-                ) : (
-                  <div className="w-32 h-32 rounded-[2.5rem] bg-indigo-100 text-indigo-600 shadow-xl border-4 border-white mb-6 flex items-center justify-center font-black text-5xl">
-                    {selectedNode.name?.[0]}
-                  </div>
-                )}
-                <h2 className="text-2xl font-black text-slate-800 tracking-tight">
+                <Avatar name={selectedNode.name} src={selectedNode.avatar} size="lg" />
+                <h2 className="text-xl font-semibold text-slate-900">
                   {selectedNode.name} {selectedNode.lastName}
                 </h2>
-                <p className="text-sm font-bold text-indigo-600 uppercase tracking-widest mt-2">
-                  {selectedNode.role}
+                <p className="text-sm font-medium text-indigo-600 mt-2">
+                  {humanize(selectedNode.role)}
                 </p>
-                <p className="text-xs font-medium text-slate-400 mt-1">
+                <p className="text-xs font-medium text-slate-500 mt-1">
                   {selectedNode.department}
                 </p>
               </div>
 
-              <div className="mt-10 space-y-6">
-                <div className="p-4 bg-slate-50 rounded-2xl flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-indigo-600 shadow-sm">
-                    <Mail size={18} />
+              <div className="mt-6 space-y-6">
+                <div className="p-4 bg-slate-50 rounded-lg flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-indigo-600">
+                    <Mail size={16} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase text-slate-400">
+                    <p className="text-xs font-medium text-slate-500">
                       Email
                     </p>
-                    <p className="text-xs font-bold text-slate-700">
+                    <p className="text-xs font-medium text-slate-700">
                       {selectedNode.email}
                     </p>
                   </div>
                 </div>
-                <div className="p-4 bg-slate-50 rounded-2xl flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-emerald-600 shadow-sm">
-                    <Phone size={18} />
+                <div className="p-4 bg-slate-50 rounded-lg flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-emerald-700">
+                    <Phone size={16} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase text-slate-400">
+                    <p className="text-xs font-medium text-slate-500">
                       Phone
                     </p>
-                    <p className="text-xs font-bold text-slate-700">
+                    <p className="text-xs font-medium text-slate-700">
                       {selectedNode.phone || "N/A"}
                     </p>
                   </div>
                 </div>
-                <div className="p-4 bg-slate-50 rounded-2xl flex items-center gap-4">
-                  <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-amber-600 shadow-sm">
-                    <User size={18} />
+                <div className="p-4 bg-slate-50 rounded-lg flex items-center gap-4">
+                  <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-amber-700">
+                    <User size={16} />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase text-slate-400">
+                    <p className="text-xs font-medium text-slate-500">
                       Manager
                     </p>
-                    <p className="text-xs font-bold text-slate-700">
+                    <p className="text-xs font-medium text-slate-700">
                       {selectedNode.managerName || "None"}
                     </p>
                   </div>
@@ -382,7 +354,7 @@ const Directory: React.FC = () => {
 
               <button
                 onClick={() => setSelectedNode(null)}
-                className="mt-8 w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition-colors"
+                className="btn btn-primary mt-6 w-full"
               >
                 Close Details
               </button>

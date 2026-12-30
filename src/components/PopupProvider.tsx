@@ -75,20 +75,20 @@ export const PopupProvider = ({ children }: { children: ReactNode }) => {
       {popup && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-slate-900/40 transition-opacity"
             onClick={handleCancel}
           />
-          <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-md relative z-10 overflow-hidden border border-slate-100 transform transition-all scale-100">
-            <div className="p-8">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md relative z-10 overflow-hidden border border-slate-200 transform transition-all scale-100">
+            <div className="p-6">
               <div className="flex items-center gap-4 mb-6">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${popup.type === 'alert' ? 'bg-amber-50 text-amber-500' : popup.type === 'confirm' ? 'bg-rose-50 text-rose-500' : 'bg-indigo-50 text-indigo-500'}`}>
-                  {popup.type === 'alert' ? <AlertCircle size={24} /> : popup.type === 'confirm' ? <HelpCircle size={24} /> : <Info size={24} />}
+                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${popup.type === 'alert' ? 'bg-amber-50 text-amber-700' : popup.type === 'confirm' ? 'bg-rose-50 text-rose-600' : 'bg-indigo-50 text-indigo-600'}`}>
+                  {popup.type === 'alert' ? <AlertCircle size={20} /> : popup.type === 'confirm' ? <HelpCircle size={20} /> : <Info size={20} />}
                 </div>
-                <h3 className="text-xl font-black text-slate-800 tracking-tight">
+                <h3 className="text-base font-semibold text-slate-900">
                   {popup.title}
                 </h3>
               </div>
-              <p className="text-sm font-medium text-slate-500 mb-6 leading-relaxed">
+              <p className="text-sm font-medium text-slate-500 mb-6">
                 {popup.message}
               </p>
               
@@ -97,7 +97,7 @@ export const PopupProvider = ({ children }: { children: ReactNode }) => {
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  className="w-full px-5 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold text-slate-800 outline-none focus:border-indigo-500 focus:bg-white transition-all mb-2"
+                  className="field mb-2"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleConfirm();
@@ -107,18 +107,18 @@ export const PopupProvider = ({ children }: { children: ReactNode }) => {
               )}
             </div>
 
-            <div className="px-8 py-5 bg-slate-50 flex justify-end gap-3 border-t border-slate-100">
+            <div className="px-6 py-4 bg-slate-50 flex justify-end gap-3 border-t border-slate-200">
               {popup.type !== "alert" && (
                 <button
                   onClick={handleCancel}
-                  className="px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-200 transition-colors"
+                  className="btn btn-ghost"
                 >
                   Cancel
                 </button>
               )}
               <button
                 onClick={handleConfirm}
-                className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest text-white shadow-lg transition-transform hover:scale-105 active:scale-95 ${popup.type === 'alert' ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : popup.type === 'confirm' ? 'bg-rose-500 hover:bg-rose-600 shadow-rose-500/20' : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20'}`}
+                className={`px-6 py-2 rounded-lg text-xs font-medium text-white transition-transform ${popup.type === 'alert' ? 'bg-amber-500 hover:bg-amber-600' : popup.type === 'confirm' ? 'bg-rose-500 hover:bg-rose-600' : 'bg-indigo-600 hover:bg-indigo-700'}`}
               >
                 {popup.type === "alert" ? "OK" : "Confirm"}
               </button>

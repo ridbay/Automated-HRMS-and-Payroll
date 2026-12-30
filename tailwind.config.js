@@ -1,10 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+
+// Design tokens. The scales below REPLACE Tailwind's defaults on purpose: a class
+// outside them (p-5, text-[10px], rounded-[3rem], shadow-2xl) generates no CSS.
+// src/test/designTokens.test.ts fails the build if one is reintroduced.
+const space = {
+  0: '0px',
+  px: '1px',
+  1: '4px',
+  2: '8px',
+  3: '12px',
+  4: '16px',
+  6: '24px',
+  8: '32px',
+  12: '48px',
+};
+
 export default {
   content: [
     './index.html',
     './src/**/*.{ts,tsx}',
   ],
   theme: {
+    padding: space,
+    gap: space,
+    space,
+    margin: { ...space, auto: 'auto' },
+    fontSize: {
+      xs: ['12px', { lineHeight: '16px' }],
+      sm: ['14px', { lineHeight: '20px' }],
+      base: ['16px', { lineHeight: '24px' }],
+      xl: ['20px', { lineHeight: '28px', letterSpacing: '-0.01em' }],
+      '2xl': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em' }],
+      '3xl': ['32px', { lineHeight: '40px', letterSpacing: '-0.02em' }],
+    },
+    fontWeight: { normal: '400', medium: '500', semibold: '600' },
+    borderRadius: { none: '0', sm: '4px', lg: '8px', xl: '12px', full: '9999px' },
+    boxShadow: {
+      none: 'none',
+      sm: '0 1px 2px 0 rgb(15 23 42 / 0.06)', // raised: active segment, thumb
+      lg: '0 8px 24px -4px rgb(15 23 42 / 0.12)', // floating: menus, popovers
+      xl: '0 24px 48px -12px rgb(15 23 42 / 0.24)', // modal: dialogs, drawers
+    },
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

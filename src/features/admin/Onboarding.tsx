@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -25,6 +26,7 @@ import {
   useCancelTransition,
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
+import { StatStrip, Avatar } from "../../components/ui";
 
 const DEVICE_CHECKLIST_ITEMS = ["MacBook Pro", "Office Keys", "ID Card", "Corporate Credit Card"];
 
@@ -200,104 +202,68 @@ const Onboarding: React.FC = () => {
         (acc: number, w: Transition) => acc + w.tasks.filter((t) => t.status === "pending").length,
         0,
       ),
-      icon: <CheckCircle2 size={20} className="text-amber-600" />,
+      icon: <CheckCircle2 size={20} className="text-amber-700" />,
       bg: "bg-amber-50",
     },
     {
       label: "Completed",
       value: workflows.filter((w: Transition) => w.status === "Completed").length,
-      icon: <Users size={20} className="text-emerald-600" />,
+      icon: <Users size={20} className="text-emerald-700" />,
       bg: "bg-emerald-50",
     },
   ];
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tighter">
-            Transitions
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Onboarding and offboarding
           </h1>
-          <p className="text-slate-500 font-medium">
+          <p className="mt-1 text-sm text-slate-500">
             Manage employee onboarding and offboarding journeys.
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+        <div className="tabs">
           <button
             onClick={() => setActiveTab("Onboarding")}
-            className={`px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all border ${
-              activeTab === "Onboarding"
-                ? "bg-slate-800 text-white border-slate-800"
-                : "bg-white text-slate-400 border-slate-200 hover:border-slate-300"
-            }`}
+            className={`tab ${activeTab === "Onboarding" ? "tab-active" : ""}`}
           >
             Onboarding
           </button>
           <button
             onClick={() => setActiveTab("Offboarding")}
-            className={`px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all border ${
-              activeTab === "Offboarding"
-                ? "bg-slate-800 text-white border-slate-800"
-                : "bg-white text-slate-400 border-slate-200 hover:border-slate-300"
-            }`}
+            className={`tab ${activeTab === "Offboarding" ? "tab-active" : ""}`}
           >
             Offboarding
           </button>
         </div>
+        <button onClick={handleStartNew} className="btn btn-primary">
+          <Plus size={16} /> Start {activeTab.toLowerCase()}
+        </button>
+        </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((s, i) => (
-          <div
-            key={i}
-            className="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm flex items-center gap-6"
-          >
-            <div
-              className={`w-14 h-14 ${s.bg} rounded-2xl flex items-center justify-center shrink-0`}
-            >
-              {s.icon}
-            </div>
-            <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                {s.label}
-              </p>
-              <h4 className="text-3xl font-black text-slate-800 tracking-tighter tabular-nums">
-                {s.value}
-              </h4>
-            </div>
-          </div>
-        ))}
-        <button
-          onClick={handleStartNew}
-          className="bg-indigo-600 p-6 rounded-[2.5rem] shadow-xl shadow-indigo-200 flex flex-col justify-center items-center text-white hover:scale-[1.02] transition-transform group"
-        >
-          <Plus
-            size={32}
-            className="mb-2 group-hover:rotate-90 transition-transform"
-          />
-          <span className="text-xs font-black uppercase tracking-widest">
-            Start New {activeTab}
-          </span>
-        </button>
-      </div>
+      <StatStrip items={stats.map((s) => ({ label: s.label, value: s.value }))} />
 
       {/* Workflow List */}
       {isWorkflowsLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="animate-spin text-indigo-500" size={32} />
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="animate-spin text-indigo-600" size={24} />
         </div>
       ) : visibleWorkflows.length === 0 ? (
-        <div className="bg-white p-16 rounded-[2.5rem] border border-dashed border-slate-200 flex flex-col items-center justify-center text-center">
-          <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center mb-4">
-            {activeTab === "Onboarding" ? <UserPlus size={28} /> : <UserMinus size={28} />}
+        <div className="bg-white p-6 rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center text-center">
+          <div className="w-16 h-16 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center mb-4">
+            {activeTab === "Onboarding" ? <UserPlus size={24} /> : <UserMinus size={24} />}
           </div>
-          <h3 className="text-lg font-black text-slate-800 mb-1">
+          <h3 className="text-base font-semibold text-slate-900 mb-1">
             No {activeTab.toLowerCase()} journeys yet
           </h3>
           <p className="text-slate-500 font-medium text-sm max-w-sm">
-            Kick one off with "Start New {activeTab}" above to begin tracking tasks and progress.
+            Start one to track its tasks and progress here.
           </p>
         </div>
       ) : (
@@ -307,41 +273,30 @@ const Onboarding: React.FC = () => {
               key={workflow.id}
               layoutId={workflow.id}
               onClick={() => setSelectedWorkflowId(workflow.id)}
-              className="group bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer relative overflow-hidden"
+              className="group bg-white p-6 rounded-xl border border-slate-200 transition-all cursor-pointer relative overflow-hidden"
             >
-              <div
-                className={`absolute top-0 left-0 w-2 h-full transition-colors ${
-                  workflow.status === "Completed" ? "bg-emerald-400" : "bg-slate-100 group-hover:bg-indigo-500"
-                }`}
-              />
-              <div className="flex flex-col md:flex-row items-center gap-8 pl-4">
+              <div className="flex flex-col md:flex-row items-center gap-6">
                 {/* Profile */}
                 <div className="flex items-center gap-4 w-full md:w-1/4">
-                  <img
-                    src={
-                      workflow.employee?.avatar ||
-                      `https://ui-avatars.com/api/?name=${workflow.employeeName}`
-                    }
-                    className="w-14 h-14 rounded-2xl object-cover border-2 border-white shadow-sm"
-                  />
+                  <Avatar name={workflow.employeeName} src={workflow.employee?.avatar} />
                   <div>
-                    <h3 className="text-lg font-black text-slate-800 truncate">
+                    <h3 className="text-base font-semibold text-slate-900 truncate">
                       {workflow.employeeName}
                     </h3>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                      {workflow.employee?.role || "Unknown"}
+                    <p className="text-xs font-medium text-slate-500">
+                      {humanize(workflow.employee?.role) || "Unknown"}
                     </p>
                   </div>
                 </div>
 
                 {/* Progress */}
                 <div className="flex-1 w-full space-y-2">
-                  <div className="flex justify-between text-[10px] font-black uppercase text-slate-400">
+                  <div className="flex justify-between text-xs font-medium text-slate-500">
                     <span className="flex items-center gap-2">
                       Stage:{" "}
-                      <span className="text-indigo-600">{workflow.stage}</span>
+                      <span className="text-indigo-600">{humanize(workflow.stage)}</span>
                       {workflow.status === "Completed" && (
-                        <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-md">Completed</span>
+                        <span className="px-2 py-1 bg-emerald-50 text-emerald-700 rounded-sm">Completed</span>
                       )}
                     </span>
                     <span>{workflow.progress}% Complete</span>
@@ -351,7 +306,7 @@ const Onboarding: React.FC = () => {
                       className={`h-full rounded-full transition-all duration-1000 ${
                         workflow.status === "Completed"
                           ? "bg-emerald-500"
-                          : "bg-gradient-to-r from-indigo-500 to-violet-500"
+                          : "bg-indigo-600"
                       }`}
                       style={{ width: `${workflow.progress}%` }}
                     />
@@ -359,30 +314,30 @@ const Onboarding: React.FC = () => {
                 </div>
 
                 {/* Stats */}
-                <div className="flex items-center gap-8 w-full md:w-auto">
+                <div className="flex items-center gap-6 w-full md:w-auto">
                   <div className="text-center">
-                    <p className="text-xl font-black text-slate-800">
+                    <p className="text-xl font-semibold text-slate-900">
                       {workflow.tasks.filter((t) => t.status === "completed").length}
-                      <span className="text-slate-300 text-sm">
+                      <span className="text-slate-400 text-sm">
                         / {workflow.tasks.length}
                       </span>
                     </p>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                    <p className="text-xs font-medium text-slate-500">
                       Tasks
                     </p>
                   </div>
                   <div className="text-center hidden md:block">
-                    <p className="text-lg font-bold text-slate-800">
+                    <p className="text-base font-semibold text-slate-900">
                       {new Date(workflow.startDate).toLocaleDateString(
                         undefined,
                         { month: "short", day: "numeric" },
                       )}
                     </p>
-                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                    <p className="text-xs font-medium text-slate-500">
                       Start Date
                     </p>
                   </div>
-                  <div className="p-3 bg-slate-50 text-slate-400 rounded-2xl group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
+                  <div className="p-3 bg-slate-50 text-slate-500 rounded-lg group-hover:bg-indigo-50 group-hover:text-indigo-600 transition-colors">
                     <ChevronRight size={20} />
                   </div>
                 </div>
@@ -401,32 +356,32 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedWorkflowId(null)}
-              className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-40"
+              className="fixed inset-0 bg-slate-900/40 z-40"
             />
             <motion.div
               layoutId={selectedWorkflow.id}
-              className="fixed inset-y-0 right-0 w-full max-w-2xl bg-white shadow-2xl z-50 overflow-y-auto"
+              className="fixed inset-y-0 right-0 w-full max-w-2xl bg-white shadow-xl z-50 overflow-y-auto"
             >
-              <div className="p-10 space-y-8">
+              <div className="p-6 space-y-6">
                 <button
                   onClick={() => setSelectedWorkflowId(null)}
-                  className="absolute top-8 right-8 p-2 bg-slate-50 text-slate-400 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                  className="btn btn-ghost btn-icon btn-sm absolute top-8 right-8"
                 >
                   <X size={20} />
                 </button>
 
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-[10px] font-black uppercase tracking-widest mb-4">
-                    {selectedWorkflow.type} Journey
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-medium mb-4">
+                    {humanize(selectedWorkflow.type)} Journey
                   </div>
-                  <h2 className="text-4xl font-black text-slate-800 tracking-tighter mb-2">
+                  <h2 className="text-xl font-semibold text-slate-900 mb-2">
                     {selectedWorkflow.employeeName}
                   </h2>
                   <p className="text-slate-500 font-medium">
-                    Current Stage: {selectedWorkflow.stage}
+                    Current Stage: {humanize(selectedWorkflow.stage)}
                   </p>
                   {selectedWorkflow.type === "Offboarding" && selectedWorkflow.reason && (
-                    <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-2">
+                    <p className="text-slate-500 text-xs font-medium mt-2">
                       Reason: {selectedWorkflow.reason}
                       {selectedWorkflow.targetDate && ` · Last Day: ${new Date(selectedWorkflow.targetDate).toLocaleDateString()}`}
                     </p>
@@ -434,17 +389,14 @@ const Onboarding: React.FC = () => {
                 </div>
 
                 {/* Progress Card */}
-                <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white overflow-hidden relative">
-                  <div className="absolute top-0 right-0 p-8 opacity-10">
-                    <Users size={120} />
-                  </div>
-                  <h3 className="text-3xl font-black mb-1">
+                <div className="card p-6 relative text-slate-900">
+                  <h3 className="text-base font-semibold mb-1">
                     {selectedWorkflow.progress}%
                   </h3>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">
+                  <p className="text-xs font-medium text-slate-500 mb-6">
                     Workflow Completion
                   </p>
-                  <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                  <div className="w-full h-3 bg-slate-50 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-indigo-500"
                       style={{ width: `${selectedWorkflow.progress}%` }}
@@ -454,7 +406,7 @@ const Onboarding: React.FC = () => {
 
                 {/* Tasks */}
                 <div className="space-y-6">
-                  <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-indigo-600" />{" "}
                     Action Items
                   </h3>
@@ -463,35 +415,35 @@ const Onboarding: React.FC = () => {
                       <div
                         key={task.id}
                         onClick={() => handleToggleTask(task)}
-                        className="group p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-start gap-4 hover:border-indigo-200 transition-colors cursor-pointer"
+                        className="group p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-4 hover:border-indigo-200 transition-colors cursor-pointer"
                       >
                         <button
                           disabled={updateTaskMutation.isPending}
                           className={`mt-1 w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${task.status === "completed" ? "bg-indigo-600 border-indigo-600 text-white" : "border-slate-300 bg-white group-hover:border-indigo-400"}`}
                         >
                           {task.status === "completed" && (
-                            <CheckCircle2 size={14} />
+                            <CheckCircle2 size={16} />
                           )}
                         </button>
                         <div className="flex-1">
                           <h4
-                            className={`text-sm font-bold ${task.status === "completed" ? "text-slate-400 line-through" : "text-slate-800"}`}
+                            className={`text-sm font-semibold ${task.status === "completed" ? "text-slate-500 line-through" : "text-slate-900"}`}
                           >
                             {task.title}
                           </h4>
                           <div className="flex items-center gap-4 mt-2">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase bg-white px-2 py-1 rounded border border-slate-200">
-                              {task.category}
+                            <span className="text-xs font-medium text-slate-500 bg-white px-2 py-1 rounded-sm border border-slate-200">
+                              {humanize(task.category)}
                             </span>
                             {task.dueDate && (
-                              <span className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
-                                <Calendar size={10} /> Due{" "}
+                              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                                <Calendar size={16} /> Due{" "}
                                 {new Date(task.dueDate).toLocaleDateString()}
                               </span>
                             )}
                             {task.assignedTo && (
-                              <span className="text-[10px] font-bold text-slate-400 uppercase flex items-center gap-1">
-                                <Users size={10} /> {task.assignedTo}
+                              <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                                <Users size={16} /> {task.assignedTo}
                               </span>
                             )}
                           </div>
@@ -505,9 +457,9 @@ const Onboarding: React.FC = () => {
                   <button
                     onClick={handleCancelWorkflow}
                     disabled={cancelTransitionMutation.isPending}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-white border-2 border-rose-100 text-rose-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-rose-50 transition-colors disabled:opacity-50"
+                    className="btn btn-danger-quiet w-full"
                   >
-                    {cancelTransitionMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Ban size={14} />}
+                    {cancelTransitionMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Ban size={16} />}
                     Cancel This Journey
                   </button>
                 )}
@@ -526,24 +478,24 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={resetOnboardingWizard}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-[3rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-slate-900 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 bg-indigo-500 rounded-2xl flex items-center justify-center shadow-lg">
-                    <UserPlus size={28} />
+                  <div className="w-14 h-14 bg-indigo-500 rounded-lg flex items-center justify-center">
+                    <UserPlus size={24} />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-black tracking-tighter">
+                    <h2 className="text-xl font-semibold">
                       Start Onboarding
                     </h2>
-                    <p className="text-slate-400 text-xs font-bold mt-1 uppercase tracking-widest">
+                    <p className="text-slate-500 text-xs font-medium mt-1">
                       Step {onboardingStep} of 4 • New Hire Journey
                     </p>
                   </div>
@@ -552,13 +504,13 @@ const Onboarding: React.FC = () => {
                   {[1, 2, 3, 4].map((s) => (
                     <div
                       key={s}
-                      className={`h-1.5 transition-all duration-500 rounded-full ${onboardingStep >= s ? "w-10 bg-indigo-500" : "w-2 bg-slate-700"}`}
+                      className={`h-1.5 transition-all duration-500 rounded-full ${onboardingStep >= s ? "w-10 bg-indigo-500" : "w-2 bg-slate-50"}`}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={onboardingStep}
@@ -567,16 +519,16 @@ const Onboarding: React.FC = () => {
                     exit={{ opacity: 0, x: -20 }}
                   >
                     {onboardingStep === 1 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Select Employee</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Select Employee</h3>
                         <p className="text-slate-500 font-medium">Choose who this onboarding journey is for.</p>
                         <div className="space-y-4 max-h-[380px] overflow-y-auto scrollbar-hide pr-1">
                           {isEmployeesLoading ? (
-                            <div className="flex items-center justify-center py-10">
-                              <Loader2 className="animate-spin text-indigo-500" size={32} />
+                            <div className="flex items-center justify-center py-6">
+                              <Loader2 className="animate-spin text-indigo-600" size={24} />
                             </div>
                           ) : onboardingCandidates.length === 0 ? (
-                            <p className="text-sm font-medium text-slate-400 text-center py-8">
+                            <p className="text-sm font-medium text-slate-500 text-center py-6">
                               Everyone already has an active onboarding journey.
                             </p>
                           ) : (
@@ -584,12 +536,12 @@ const Onboarding: React.FC = () => {
                               <div
                                 key={emp.id}
                                 onClick={() => setOnboardingData({ ...onboardingData, employeeId: emp.id })}
-                                className={`p-6 rounded-2xl border-2 flex items-center gap-6 cursor-pointer transition-all ${onboardingData.employeeId === emp.id ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:border-slate-300 bg-white"}`}
+                                className={`p-6 rounded-lg border-2 flex items-center gap-6 cursor-pointer transition-all ${onboardingData.employeeId === emp.id ? "border-indigo-500 bg-indigo-50" : "border-slate-200 hover:border-slate-300 bg-white"}`}
                               >
-                                <img src={emp.avatar || `https://ui-avatars.com/api/?name=${emp.name}`} className="w-12 h-12 rounded-full" />
+                                <Avatar name={emp.name} src={emp.avatar} />
                                 <div>
-                                  <h4 className="font-bold text-slate-800">{emp.name} {emp.lastName}</h4>
-                                  <p className="text-xs font-medium text-slate-500">{emp.role || "Employee"} · {emp.department}</p>
+                                  <h4 className="font-semibold text-slate-900">{emp.name} {emp.lastName}</h4>
+                                  <p className="text-xs font-medium text-slate-500">{humanize(emp.role) || "Employee"} · {emp.department}</p>
                                 </div>
                               </div>
                             ))
@@ -600,52 +552,52 @@ const Onboarding: React.FC = () => {
                             sessionStorage.setItem("triggerOnboardingWizard", "true");
                             setMainTab("workforce");
                           }}
-                          className="text-xs font-black uppercase tracking-widest text-indigo-600 hover:text-indigo-700"
+                          className="btn-link"
                         >
                           Don't see them? Add a new employee →
                         </button>
                       </div>
                     )}
                     {onboardingStep === 2 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Journey Details</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Journey Details</h3>
                         <div className="space-y-6">
                           <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Start Date</label>
+                            <label className="label block mb-1">Start Date</label>
                             <input
                               type="date"
                               value={onboardingData.startDate}
                               onChange={(e) => setOnboardingData({ ...onboardingData, startDate: e.target.value })}
-                              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-indigo-500"
+                              className="field"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Target Completion Date</label>
+                            <label className="label block mb-1">Target Completion Date</label>
                             <input
                               type="date"
                               value={onboardingData.targetDate}
                               onChange={(e) => setOnboardingData({ ...onboardingData, targetDate: e.target.value })}
-                              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-indigo-500"
+                              className="field"
                             />
                           </div>
                         </div>
                       </div>
                     )}
                     {onboardingStep === 3 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Checklist</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Checklist</h3>
                         <p className="text-slate-500 font-medium">A standard checklist is generated automatically. Add anything extra below.</p>
-                        <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                        <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                           {ONBOARDING_PREVIEW_TASKS.map((t) => (
                             <div key={t.title} className="flex items-center gap-3">
-                              <CheckCircle2 size={16} className="text-slate-300 shrink-0" />
+                              <CheckCircle2 size={16} className="text-slate-400 shrink-0" />
                               <span className="font-medium text-slate-700 text-sm flex-1">{t.title}</span>
-                              <span className="text-[10px] font-bold text-slate-400 uppercase bg-white px-2 py-1 rounded border border-slate-200">{t.category}</span>
+                              <span className="text-xs font-medium text-slate-500 bg-white px-2 py-1 rounded-sm border border-slate-200">{humanize(t.category)}</span>
                             </div>
                           ))}
                           {onboardingData.extraTasks.map((t: any, idx: number) => (
                             <div key={`extra-${idx}`} className="flex items-center gap-3">
-                              <Sparkles size={16} className="text-indigo-400 shrink-0" />
+                              <Sparkles size={16} className="text-indigo-600 shrink-0" />
                               <span className="font-medium text-slate-700 text-sm flex-1">{t.title}</span>
                               <button
                                 onClick={() =>
@@ -654,9 +606,9 @@ const Onboarding: React.FC = () => {
                                     extraTasks: onboardingData.extraTasks.filter((_: any, i: number) => i !== idx),
                                   })
                                 }
-                                className="text-slate-300 hover:text-rose-500 transition-colors"
+                                className="text-slate-400 hover:text-rose-600 transition-colors"
                               >
-                                <Trash2 size={14} />
+                                <Trash2 size={16} />
                               </button>
                             </div>
                           ))}
@@ -667,7 +619,7 @@ const Onboarding: React.FC = () => {
                             value={extraTaskTitle}
                             onChange={(e) => setExtraTaskTitle(e.target.value)}
                             placeholder="Add an extra task..."
-                            className="flex-1 p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-indigo-500"
+                            className="field flex-1"
                           />
                           <button
                             onClick={() => {
@@ -678,7 +630,7 @@ const Onboarding: React.FC = () => {
                               });
                               setExtraTaskTitle("");
                             }}
-                            className="px-6 bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-slate-700 transition-colors"
+                            className="btn btn-primary"
                           >
                             Add
                           </button>
@@ -686,29 +638,29 @@ const Onboarding: React.FC = () => {
                       </div>
                     )}
                     {onboardingStep === 4 && (
-                      <div className="space-y-8 max-w-2xl mx-auto text-center">
-                        <div className="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-indigo-100">
-                          <UserPlus size={48} />
+                      <div className="space-y-6 max-w-2xl mx-auto text-center">
+                        <div className="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                          <UserPlus size={24} />
                         </div>
-                        <h3 className="text-3xl font-black text-slate-800">Confirm Onboarding</h3>
-                        <p className="text-slate-500 font-medium leading-relaxed">
+                        <h3 className="text-base font-semibold text-slate-900">Confirm Onboarding</h3>
+                        <p className="text-slate-500 font-medium">
                           This will create the onboarding journey and notify HR &amp; IT to start on their checklist items.
                         </p>
-                        <div className="bg-slate-50 p-8 rounded-3xl text-left border border-slate-200 mt-8 space-y-3">
+                        <div className="bg-slate-50 p-6 rounded-xl text-left border border-slate-200 mt-6 space-y-3">
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Employee</span>
-                            <span className="font-bold text-slate-800">
+                            <span className="text-slate-500 font-medium text-xs">Employee</span>
+                            <span className="font-semibold text-slate-900">
                               {employees?.find((e) => e.id === onboardingData.employeeId)?.name}{" "}
                               {employees?.find((e) => e.id === onboardingData.employeeId)?.lastName}
                             </span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Start Date</span>
-                            <span className="font-bold text-slate-800">{onboardingData.startDate}</span>
+                            <span className="text-slate-500 font-medium text-xs">Start Date</span>
+                            <span className="font-semibold text-slate-900">{onboardingData.startDate}</span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-slate-400 font-bold uppercase text-[10px] tracking-widest">Checklist Items</span>
-                            <span className="font-bold text-slate-800">{ONBOARDING_PREVIEW_TASKS.length + onboardingData.extraTasks.length}</span>
+                            <span className="text-slate-500 font-medium text-xs">Checklist Items</span>
+                            <span className="font-semibold text-slate-900">{ONBOARDING_PREVIEW_TASKS.length + onboardingData.extraTasks.length}</span>
                           </div>
                         </div>
                       </div>
@@ -717,10 +669,10 @@ const Onboarding: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
                 <button
                   onClick={() => setOnboardingStep((prev) => Math.max(1, prev - 1))}
-                  className={`px-8 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${onboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
+                  className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${onboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
                 >
                   Go Back
                 </button>
@@ -734,9 +686,9 @@ const Onboarding: React.FC = () => {
                       (onboardingStep === 1 && !onboardingData.employeeId) ||
                       (onboardingStep === 4 && createTransitionMutation.isPending)
                     }
-                    className="px-10 py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all flex items-center gap-3 bg-indigo-600 shadow-indigo-200 hover:scale-105 disabled:opacity-40 disabled:pointer-events-none"
+                    className="btn btn-primary"
                   >
-                    {createTransitionMutation.isPending && <Loader2 size={14} className="animate-spin" />}
+                    {createTransitionMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                     {onboardingStep === 4 ? "Confirm Onboarding" : "Continue"}
                   </button>
                 </div>
@@ -755,24 +707,24 @@ const Onboarding: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={resetOffboardingWizard}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-[3rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-slate-900 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
-                  <div className="w-14 h-14 bg-rose-500 rounded-2xl flex items-center justify-center shadow-lg">
-                    <UserMinus size={28} />
+                  <div className="w-14 h-14 bg-rose-500 rounded-lg flex items-center justify-center">
+                    <UserMinus size={24} />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-black tracking-tighter">
+                    <h2 className="text-xl font-semibold">
                       Initiate Offboarding
                     </h2>
-                    <p className="text-slate-400 text-xs font-bold mt-1 uppercase tracking-widest">
+                    <p className="text-slate-500 text-xs font-medium mt-1">
                       Step {offboardingStep} of 4 • Employee Departure
                     </p>
                   </div>
@@ -781,13 +733,13 @@ const Onboarding: React.FC = () => {
                   {[1, 2, 3, 4].map((s) => (
                     <div
                       key={s}
-                      className={`h-1.5 transition-all duration-500 rounded-full ${offboardingStep >= s ? "w-10 bg-rose-500" : "w-2 bg-slate-700"}`}
+                      className={`h-1.5 transition-all duration-500 rounded-full ${offboardingStep >= s ? "w-10 bg-rose-500" : "w-2 bg-slate-50"}`}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={offboardingStep}
@@ -796,27 +748,27 @@ const Onboarding: React.FC = () => {
                     exit={{ opacity: 0, x: -20 }}
                   >
                     {offboardingStep === 1 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Select Employee</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Select Employee</h3>
                         <p className="text-slate-500 font-medium">Choose an active employee to initiate the offboarding journey.</p>
                         <div className="space-y-4 max-h-[380px] overflow-y-auto scrollbar-hide pr-1">
                           {isEmployeesLoading ? (
-                            <div className="flex items-center justify-center py-10">
-                              <Loader2 className="animate-spin text-rose-500" size={32} />
+                            <div className="flex items-center justify-center py-6">
+                              <Loader2 className="animate-spin text-rose-600" size={24} />
                             </div>
                           ) : offboardingCandidates.length === 0 ? (
-                            <p className="text-sm font-medium text-slate-400 text-center py-8">
+                            <p className="text-sm font-medium text-slate-500 text-center py-6">
                               No active employees available to offboard.
                             </p>
                           ) : (
                             offboardingCandidates.map((emp) => (
                               <div key={emp.id}
                                 onClick={() => setOffboardingData({ ...offboardingData, employeeId: emp.id })}
-                                className={`p-6 rounded-2xl border-2 flex items-center gap-6 cursor-pointer transition-all ${offboardingData.employeeId === emp.id ? 'border-rose-500 bg-rose-50' : 'border-slate-200 hover:border-slate-300 bg-white'}`}>
-                                <img src={emp.avatar || `https://ui-avatars.com/api/?name=${emp.name}`} className="w-12 h-12 rounded-full" />
+                                className={`p-6 rounded-lg border-2 flex items-center gap-6 cursor-pointer transition-all ${offboardingData.employeeId === emp.id ? 'border-rose-500 bg-rose-50' : 'border-slate-200 hover:border-slate-300 bg-white'}`}>
+                                <Avatar name={emp.name} src={emp.avatar} />
                                 <div>
-                                  <h4 className="font-bold text-slate-800">{emp.name} {emp.lastName}</h4>
-                                  <p className="text-xs font-medium text-slate-500">{emp.role || 'Employee'}</p>
+                                  <h4 className="font-semibold text-slate-900">{emp.name} {emp.lastName}</h4>
+                                  <p className="text-xs font-medium text-slate-500">{humanize(emp.role) || 'Employee'}</p>
                                 </div>
                               </div>
                             ))
@@ -825,15 +777,15 @@ const Onboarding: React.FC = () => {
                       </div>
                     )}
                     {offboardingStep === 2 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Exit Details</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Exit Details</h3>
                         <div className="space-y-6">
                           <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Reason for Leaving</label>
+                            <label className="label block mb-1">Reason for Leaving</label>
                             <select
                               value={offboardingData.reason}
                               onChange={(e) => setOffboardingData({ ...offboardingData, reason: e.target.value })}
-                              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-rose-500"
+                              className="field"
                             >
                               <option>Resignation</option>
                               <option>Termination</option>
@@ -842,32 +794,32 @@ const Onboarding: React.FC = () => {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Last Working Day</label>
+                            <label className="label block mb-1">Last Working Day</label>
                             <input
                               type="date"
                               value={offboardingData.lastWorkingDay}
                               onChange={(e) => setOffboardingData({ ...offboardingData, lastWorkingDay: e.target.value })}
-                              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-rose-500"
+                              className="field"
                             />
                           </div>
-                          <label className="flex items-center gap-3 p-4 border border-slate-200 rounded-xl bg-white cursor-pointer hover:bg-slate-50">
+                          <label className="flex items-center gap-3 p-4 border border-slate-200 rounded-lg bg-white cursor-pointer hover:bg-slate-50">
                             <input
                               type="checkbox"
                               checked={offboardingData.exitInterviewScheduled}
                               onChange={(e) => setOffboardingData({ ...offboardingData, exitInterviewScheduled: e.target.checked })}
-                              className="w-5 h-5 rounded border-slate-300 text-rose-500 focus:ring-rose-500"
+                              className="w-5 h-5 rounded-sm border-slate-300 text-rose-600"
                             />
-                            <span className="font-bold text-sm text-slate-700">Schedule Exit Interview</span>
+                            <span className="font-medium text-sm text-slate-700">Schedule Exit Interview</span>
                           </label>
                         </div>
                       </div>
                     )}
                     {offboardingStep === 3 && (
-                      <div className="space-y-8 max-w-2xl mx-auto">
-                        <h3 className="text-2xl font-black text-slate-800">Handover & Assets</h3>
+                      <div className="space-y-6 max-w-2xl mx-auto">
+                        <h3 className="text-base font-semibold text-slate-900">Handover & Assets</h3>
                         <div className="space-y-6">
                           <div>
-                            <label className="block text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">Handover Responsibilities To</label>
+                            <label className="label block mb-1">Handover Responsibilities To</label>
                             <select
                               value={offboardingData.handoverToId || ""}
                               onChange={(e) => {
@@ -878,7 +830,7 @@ const Onboarding: React.FC = () => {
                                   handoverToName: emp ? `${emp.name} ${emp.lastName}` : undefined,
                                 });
                               }}
-                              className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-700 outline-none focus:border-rose-500"
+                              className="field"
                             >
                               <option value="">Select Employee...</option>
                               {employees?.filter((e) => e.id !== offboardingData.employeeId).map((e) => (
@@ -886,8 +838,8 @@ const Onboarding: React.FC = () => {
                               ))}
                             </select>
                           </div>
-                          <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
-                            <h4 className="text-sm font-black text-slate-800">Device Return Checklist</h4>
+                          <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                            <h4 className="text-sm font-semibold text-slate-900">Device Return Checklist</h4>
                             {DEVICE_CHECKLIST_ITEMS.map((item) => (
                               <label key={item} className="flex items-center gap-3 cursor-pointer">
                                 <input
@@ -899,7 +851,7 @@ const Onboarding: React.FC = () => {
                                       : offboardingData.deviceChecklist.filter((i: string) => i !== item);
                                     setOffboardingData({ ...offboardingData, deviceChecklist: next });
                                   }}
-                                  className="w-5 h-5 rounded border-slate-300 text-rose-500 focus:ring-rose-500"
+                                  className="w-5 h-5 rounded-sm border-slate-300 text-rose-600"
                                 />
                                 <span className="font-medium text-slate-700 text-sm">{item}</span>
                               </label>
@@ -909,19 +861,19 @@ const Onboarding: React.FC = () => {
                       </div>
                     )}
                     {offboardingStep === 4 && (
-                      <div className="space-y-8 max-w-2xl mx-auto text-center">
-                        <div className="w-24 h-24 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-rose-100">
-                          <UserMinus size={48} />
+                      <div className="space-y-6 max-w-2xl mx-auto text-center">
+                        <div className="w-24 h-24 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                          <UserMinus size={24} />
                         </div>
-                        <h3 className="text-3xl font-black text-slate-800">Confirm Offboarding</h3>
-                        <p className="text-slate-500 font-medium leading-relaxed">You are about to initiate the offboarding process. This will generate the necessary tasks and notify relevant departments.</p>
-                        <div className="bg-slate-50 p-8 rounded-3xl text-left border border-slate-200 mt-8">
-                          <p className="text-sm font-black text-slate-800 mb-4 uppercase tracking-widest">Next Steps Automated:</p>
+                        <h3 className="text-base font-semibold text-slate-900">Confirm Offboarding</h3>
+                        <p className="text-slate-500 font-medium">You are about to initiate the offboarding process. This will generate the necessary tasks and notify relevant departments.</p>
+                        <div className="bg-slate-50 p-6 rounded-xl text-left border border-slate-200 mt-6">
+                          <p className="text-sm font-medium text-slate-900 mb-4">Next Steps Automated:</p>
                           <ul className="text-sm text-slate-600 space-y-4">
-                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-500"/> Revoke IT access on Last Working Day</li>
-                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-500"/> Notify payroll for final settlement calculation</li>
-                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-500"/> {offboardingData.exitInterviewScheduled ? "Conduct" : "Schedule"} exit interview</li>
-                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-500"/> Send asset recovery instructions{offboardingData.deviceChecklist.length > 0 && ` (${offboardingData.deviceChecklist.length} items)`}</li>
+                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-700"/> Revoke IT access on Last Working Day</li>
+                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-700"/> Notify payroll for final settlement calculation</li>
+                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-700"/> {offboardingData.exitInterviewScheduled ? "Conduct" : "Schedule"} exit interview</li>
+                            <li className="flex items-center gap-3"><CheckCircle2 size={16} className="text-emerald-700"/> Send asset recovery instructions{offboardingData.deviceChecklist.length > 0 && ` (${offboardingData.deviceChecklist.length} items)`}</li>
                           </ul>
                         </div>
                       </div>
@@ -930,10 +882,10 @@ const Onboarding: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
                 <button
                   onClick={() => setOffboardingStep((prev) => Math.max(1, prev - 1))}
-                  className={`px-8 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest transition-all ${offboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
+                  className={`px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-lg font-medium text-xs transition-all ${offboardingStep === 1 ? "opacity-30 pointer-events-none" : "hover:bg-slate-50"}`}
                 >
                   Go Back
                 </button>
@@ -947,9 +899,9 @@ const Onboarding: React.FC = () => {
                       (offboardingStep === 1 && !offboardingData.employeeId) ||
                       (offboardingStep === 4 && createTransitionMutation.isPending)
                     }
-                    className="px-10 py-4 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all flex items-center gap-3 bg-rose-600 shadow-rose-200 hover:scale-105 disabled:opacity-40 disabled:pointer-events-none"
+                    className="btn btn-danger"
                   >
-                    {createTransitionMutation.isPending && <Loader2 size={14} className="animate-spin" />}
+                    {createTransitionMutation.isPending && <Loader2 size={16} className="animate-spin" />}
                     {offboardingStep === 4 ? "Confirm Offboarding" : "Continue"}
                   </button>
                 </div>

@@ -111,73 +111,61 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
       {showCelebration && <Celebration active={true} />}
       
-      <div className="bg-white rounded-[2rem] p-6 md:p-8 w-full max-w-3xl shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50/50 rounded-full -mr-16 -mt-16 blur-2xl pointer-events-none" />
+      <div className="bg-white rounded-xl p-6 md:p-6 w-full max-w-3xl shadow-xl relative overflow-hidden flex flex-col max-h-[90vh]">
+        
         
         <button
           onClick={onClose}
-          className="absolute right-6 top-6 text-slate-400 hover:text-slate-600 z-10 p-2 rounded-xl hover:bg-slate-100 transition-colors"
+          className="btn btn-ghost btn-icon btn-sm absolute right-6 top-6 z-10"
         >
-          <X size={24} />
+          <X size={20} />
         </button>
 
         <div className="relative z-10 flex-1 flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center gap-4 mb-4">
-            <div className="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shrink-0">
-              <PlayCircle size={30} />
+            <div className="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center shrink-0">
+              <PlayCircle size={24} />
             </div>
-            <div className="flex-1 min-w-0 pr-10">
-              <h2 className="text-xl md:text-2xl font-black text-slate-800 tracking-tight truncate">{course.title}</h2>
-              <div className="flex items-center gap-2 mt-0.5">
-                <p className="text-xs font-bold text-slate-400 uppercase">{course.duration} minutes</p>
-                <span className="text-slate-300">•</span>
-                <span className="text-xs font-bold text-indigo-600 uppercase">Accredited Module</span>
+            <div className="flex-1 min-w-0 pr-12">
+              <h2 className="text-xl md:text-xl font-semibold text-slate-900 truncate">{course.title}</h2>
+              <div className="flex items-center gap-2 mt-1">
+                <p className="text-xs font-medium text-slate-500">{course.duration} minutes</p>
+                <span className="text-slate-400">•</span>
+                <span className="text-xs font-medium text-indigo-600">Accredited Module</span>
               </div>
             </div>
           </div>
 
           {/* Sub Navigation */}
-          <div className="flex items-center gap-2 border-b border-slate-100 mb-4 pb-2">
+          <div className="tabs mb-4">
             <button
               onClick={() => setActiveTab('content')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                activeTab === 'content'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-              }`}
+              className={`tab ${activeTab === 'content' ? "tab-active" : ""}`}
             >
-              <BookOpen size={13} /> Overview
+              <BookOpen size={16} /> Overview
             </button>
             <button
               onClick={() => setActiveTab('modules')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                activeTab === 'modules'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-              }`}
+              className={`tab ${activeTab === 'modules' ? "tab-active" : ""}`}
             >
-              <FileText size={13} /> Lessons ({defaultModules.length})
+              <FileText size={16} /> Lessons ({defaultModules.length})
             </button>
             <button
               onClick={() => setActiveTab('quiz')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                activeTab === 'quiz'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100'
-              }`}
+              className={`tab ${activeTab === 'quiz' ? "tab-active" : ""}`}
             >
-              <HelpCircle size={13} /> Knowledge Check
+              <HelpCircle size={16} /> Knowledge Check
             </button>
             {isCompleted && (
               <button
                 onClick={() => setShowCertificate(true)}
-                className="ml-auto px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5"
+                className="btn btn-secondary btn-sm ml-auto"
               >
-                <Award size={14} className="text-amber-600" /> View Certificate
+                <Award size={16} className="text-amber-700" /> View Certificate
               </button>
             )}
           </div>
@@ -186,27 +174,27 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
           <div className="flex-1 overflow-y-auto pr-1 space-y-4">
             {activeTab === 'content' && (
               <>
-                <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                  <h3 className="text-sm font-bold text-slate-800 mb-2">Course Description</h3>
-                  <p className="text-slate-600 leading-relaxed text-sm">
+                <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                  <h3 className="text-sm font-semibold text-slate-900 mb-2">Course Description</h3>
+                  <p className="text-slate-600 text-sm">
                     {course.description || "No description provided."}
                   </p>
                 </div>
 
                 {course.url && (
-                  <div className="p-4 bg-indigo-50/70 border border-indigo-100 rounded-2xl flex items-center justify-between">
+                  <div className="p-4 bg-indigo-50/70 border border-indigo-100 rounded-xl flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-indigo-600 text-white rounded-xl">
-                        <ExternalLink size={18} />
+                      <div className="p-2 bg-indigo-600 text-white rounded-lg">
+                        <ExternalLink size={16} />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-indigo-950">External Interactive Content</h4>
+                        <h4 className="text-sm font-semibold text-indigo-950">External Interactive Content</h4>
                         <p className="text-xs text-indigo-700 font-medium">Launch accredited video or SCORM course player in browser</p>
                       </div>
                     </div>
                     <button
                       onClick={handleStart}
-                      className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-wider hover:bg-indigo-700 transition-colors"
+                      className="btn btn-primary btn-sm"
                     >
                       Open Link
                     </button>
@@ -216,8 +204,8 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
             )}
 
             {activeTab === 'modules' && (
-              <div className="space-y-2.5">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-slate-500 mb-2">
                   Curriculum Modules — Click to advance progress
                 </p>
                 {defaultModules.map((m) => {
@@ -226,22 +214,22 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
                     <div
                       key={m.id}
                       onClick={() => handleModuleClick(m.threshold)}
-                      className={`p-4 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
+                      className={`p-4 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
                         done
                           ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
                           : 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-xl ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>
+                        <div className={`p-2 rounded-lg ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'}`}>
                           {done ? <CheckCircle2 size={16} /> : <PlayCircle size={16} />}
                         </div>
                         <div>
-                          <p className="text-sm font-bold">{m.title}</p>
-                          <span className="text-xs text-slate-400 font-medium">{m.duration}</span>
+                          <p className="text-sm font-medium">{m.title}</p>
+                          <span className="text-xs text-slate-500 font-medium">{m.duration}</span>
                         </div>
                       </div>
-                      <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                      <span className={`text-xs font-medium px-2 py-1 rounded-lg ${
                         done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
                       }`}>
                         {done ? 'Completed' : `${m.threshold}% Milestone`}
@@ -254,20 +242,20 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
 
             {activeTab === 'quiz' && (
               <div className="space-y-4">
-                <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-xs text-indigo-900 font-medium leading-relaxed">
+                <div className="p-4 bg-indigo-50 border border-indigo-100 rounded-xl text-xs text-indigo-900 font-medium">
                   Answer the verification questions below to demonstrate comprehension and earn your official completion badge.
                 </div>
 
                 {quizQuestions.map((q, idx) => (
-                  <div key={idx} className="bg-slate-50 p-5 rounded-2xl border border-slate-100 space-y-3">
-                    <p className="text-sm font-bold text-slate-800">
+                  <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <p className="text-sm font-medium text-slate-900">
                       {idx + 1}. {q.question}
                     </p>
                     <div className="space-y-2">
                       {q.options.map((opt, optIdx) => (
                         <label
                           key={optIdx}
-                          className={`flex items-center gap-3 p-3 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                          className={`flex items-center gap-3 p-3 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
                             quizAnswers[idx] === optIdx
                               ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
                               : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-700'
@@ -290,7 +278,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
                 <button
                   onClick={handleQuizSubmit}
                   disabled={Object.keys(quizAnswers).length < quizQuestions.length || isCompleted}
-                  className="w-full py-3 bg-indigo-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                  className="btn btn-primary w-full"
                 >
                   {isCompleted ? 'Quiz Completed & Verified' : 'Submit Answers & Verify Course'}
                 </button>
@@ -299,8 +287,8 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
           </div>
 
           {/* Progress Bar */}
-          <div className="mt-6 mb-4 pt-4 border-t border-slate-100">
-            <div className="flex justify-between text-xs font-bold uppercase text-slate-400 mb-2">
+          <div className="mt-6 mb-4 pt-4 border-t border-slate-200">
+            <div className="flex justify-between text-xs font-medium text-slate-500 mb-2">
               <span>Progress</span>
               <span>{currentProgress}%</span>
             </div>
@@ -318,14 +306,14 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
               <>
                 <button
                   onClick={handleStart}
-                  className="px-6 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-indigo-100 transition-colors"
+                  className="btn btn-secondary"
                 >
                   {course.url ? 'Open Course Link' : 'Start Module'}
                 </button>
                 <button
                   onClick={handleComplete}
                   disabled={updateProgress.isPending}
-                  className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black uppercase tracking-widest text-xs hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="btn btn-primary"
                 >
                   <CheckCircle2 size={16} /> Mark as Completed
                 </button>
@@ -333,7 +321,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
             ) : (
               <button
                 disabled
-                className="px-6 py-3 bg-emerald-100 text-emerald-700 rounded-xl font-black uppercase tracking-widest text-xs flex items-center gap-2"
+                className="btn btn-secondary"
               >
                 <CheckCircle2 size={16} /> Completed
               </button>

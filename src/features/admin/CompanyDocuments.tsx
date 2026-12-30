@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  BookOpen,
   Plus,
   Trash2,
   FileText,
@@ -66,60 +65,55 @@ const CompanyDocuments: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg">
-              <BookOpen size={20} />
-            </div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter">Knowledge Base</h1>
-          </div>
-          <p className="text-slate-500 font-medium">
+          <h1 className="text-2xl font-semibold text-slate-900">Knowledge base</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Documents here are searchable by the AI Assistant — employees can ask about company policy and get answers sourced from what you upload.
           </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all flex items-center gap-2"
+          className="btn btn-primary"
         >
-          <Plus size={18} /> New Document
+          <Plus size={16} /> New Document
         </button>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+      <div className="bg-white rounded-xl p-6 border border-slate-200">
         <div className="flex items-center gap-2 mb-6">
           <Sparkles className="text-indigo-600" />
-          <h2 className="text-lg font-black text-slate-800">Documents the AI Assistant Can Read</h2>
+          <h2 className="text-base font-semibold text-slate-900">Documents the AI Assistant Can Read</h2>
         </div>
 
         {isLoading ? (
-          <div className="py-12 flex justify-center text-indigo-400">
-            <RefreshCw className="animate-spin" size={32} />
+          <div className="py-12 flex justify-center text-indigo-600">
+            <RefreshCw className="animate-spin" size={24} />
           </div>
         ) : documents.length === 0 ? (
-          <div className="py-12 text-center text-slate-400">
-            <FileText size={48} className="mx-auto mb-4 opacity-40" />
-            <p className="text-sm font-bold">No documents uploaded yet.</p>
+          <div className="py-12 text-center text-slate-500">
+            <FileText size={24} className="mx-auto mb-4 opacity-40" />
+            <p className="text-sm font-medium">No documents uploaded yet.</p>
             <p className="text-xs mt-1">Add your employee handbook, policies, or FAQs so the AI assistant can answer questions about them.</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-200">
             {documents.map((doc: any) => (
-              <div key={doc.id} className="py-5 flex items-start justify-between gap-4 group">
+              <div key={doc.id} className="py-4 flex items-start justify-between gap-4 group">
                 <div className="flex items-start gap-4 min-w-0">
-                  <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shrink-0">
-                    <FileText size={18} />
+                  <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center shrink-0">
+                    <FileText size={16} />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black text-slate-800 truncate">{doc.title}</h3>
+                    <h3 className="text-sm font-semibold text-slate-900 truncate">{doc.title}</h3>
                     <p className="text-xs text-slate-500 mt-1 line-clamp-2">{doc.content}</p>
-                    <div className="flex items-center gap-3 mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                    <div className="flex items-center gap-3 mt-2 text-xs font-medium text-slate-500">
                       <span>By {doc.uploadedByName || "Unknown"}</span>
                       <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
                       {doc.fileName && (
                         <span className="flex items-center gap-1">
-                          <Paperclip size={10} /> {doc.fileName}
+                          <Paperclip size={16} /> {doc.fileName}
                         </span>
                       )}
                     </div>
@@ -127,7 +121,7 @@ const CompanyDocuments: React.FC = () => {
                 </div>
                 <button
                   onClick={() => handleDelete(doc.id, doc.title)}
-                  className="p-2 text-slate-300 hover:bg-rose-50 hover:text-rose-600 rounded-xl transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                  className="btn btn-ghost btn-icon btn-sm opacity-0 group-hover:opacity-100 shrink-0"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -138,72 +132,72 @@ const CompanyDocuments: React.FC = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-[2.5rem] p-10 max-w-lg w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-2xl font-black text-slate-800 tracking-tight">New Document</h3>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-base font-semibold text-slate-900">New Document</h3>
               <button
                 onClick={() => { setIsModalOpen(false); resetForm(); }}
-                className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                className="btn btn-ghost btn-icon btn-sm"
               >
                 <X size={20} />
               </button>
             </div>
 
             {formError && (
-              <div className="mb-6 p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-xs font-bold">
+              <div className="mb-6 p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-medium">
                 {formError}
               </div>
             )}
 
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div>
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Title</label>
+                <label className="label mb-1 block">Title</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Remote Work Policy"
-                  className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all"
+                  className="field"
                 />
               </div>
               <div>
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">
-                  Attach document <span className="normal-case font-medium text-slate-400">— PDF, DOCX, TXT, etc.</span>
+                <label className="label mb-1 block">
+                  Attach document <span className="normal-case font-medium text-slate-500">— PDF, DOCX, TXT, etc.</span>
                 </label>
                 <input
                   type="file"
                   onChange={handleFileChange}
-                  className="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:uppercase file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100"
+                  className="w-full text-xs font-medium text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100"
                 />
-                <p className="text-[10px] text-slate-400 font-medium mt-2">
+                <p className="text-xs text-slate-500 font-medium mt-2">
                   The AI assistant automatically extracts and indexes the file's contents — no need to retype anything. New uploads can take a few minutes to become searchable.
                 </p>
               </div>
               <div>
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">
-                  Content <span className="normal-case font-medium text-slate-400">— optional if you attached a file above</span>
+                <label className="label mb-1 block">
+                  Content <span className="normal-case font-medium text-slate-500">— optional if you attached a file above</span>
                 </label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={8}
                   placeholder="Paste or type the policy text here, or skip this if you attached a file..."
-                  className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-medium outline-none focus:border-indigo-500 focus:bg-white transition-all resize-none"
+                  className="field resize-none"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 mt-8">
+            <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => { setIsModalOpen(false); resetForm(); }}
-                className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-colors"
+                className="btn btn-ghost"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={createDocument.isPending}
-                className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-all disabled:opacity-50 flex items-center gap-2"
+                className="btn btn-primary"
               >
                 <Plus size={16} /> {createDocument.isPending ? "Uploading..." : "Add Document"}
               </button>

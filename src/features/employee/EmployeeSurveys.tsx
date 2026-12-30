@@ -21,28 +21,28 @@ const EmployeeSurveys: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="animate-spin text-indigo-500" size={36} />
+        <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">Surveys</h1>
-          <p className="text-sm text-slate-500 font-medium mt-1">
+          <h1 className="text-2xl font-semibold text-slate-900">Surveys</h1>
+          <p className="mt-1 text-sm text-slate-500">
             Share your feedback and help improve the workplace.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl text-sm font-bold">
-            <Clock size={15} />
+          <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium">
+            <Clock size={16} />
             <span>{pending.length} pending</span>
           </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-sm font-bold">
-            <CheckCircle2 size={15} />
+          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-medium">
+            <CheckCircle2 size={16} />
             <span>{completed.length} completed</span>
           </div>
         </div>
@@ -51,18 +51,18 @@ const EmployeeSurveys: React.FC = () => {
       {surveys.length === 0 ? (
         <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
           <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
-            <ClipboardList size={40} className="text-indigo-300" />
+            <ClipboardList size={24} className="text-indigo-300" />
           </div>
-          <h2 className="text-xl font-black text-slate-700 mb-2">No active surveys</h2>
-          <p className="text-sm text-slate-400 font-medium max-w-xs">
+          <h2 className="text-xl font-semibold text-slate-700 mb-2">No active surveys</h2>
+          <p className="text-sm text-slate-500 font-medium max-w-xs">
             Your HR team hasn't published any surveys yet. Check back later.
           </p>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-6">
           {pending.length > 0 && (
             <div>
-              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-5">
+              <h2 className="text-sm font-semibold text-slate-500 mb-4">
                 Awaiting Your Response
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -72,34 +72,34 @@ const EmployeeSurveys: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="bg-white rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-lg hover:border-indigo-200 transition-all overflow-hidden group"
+                    className="bg-white rounded-xl border border-slate-200 hover:border-indigo-200 transition-all overflow-hidden group"
                   >
-                    <div className="p-8 space-y-5">
+                    <div className="p-6 space-y-4">
                       <div className="flex items-start justify-between gap-4">
-                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                          <MessageSquare size={22} />
+                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center shrink-0 transition-transform">
+                          <MessageSquare size={20} />
                         </div>
-                        <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[9px] font-black uppercase tracking-widest rounded-lg shrink-0">
+                        <span className="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-medium rounded-lg shrink-0">
                           Pending
                         </span>
                       </div>
                       <div>
-                        <h3 className="font-black text-slate-800 text-lg leading-snug">{survey.title}</h3>
+                        <h3 className="font-semibold text-slate-900 text-base">{survey.title}</h3>
                         {survey.description && (
-                          <p className="text-xs text-slate-500 font-medium mt-2 leading-relaxed line-clamp-2">
+                          <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
                             {survey.description}
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-50">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                        <span className="text-xs font-medium text-slate-500">
                           {survey.questionCount ?? survey.questions?.length ?? '—'} questions
                         </span>
                         <button
                           onClick={() => setActiveSurveyId(survey.id)}
-                          className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100"
+                          className="btn btn-primary btn-sm"
                         >
-                          Take Survey <ChevronRight size={13} />
+                          Take Survey <ChevronRight size={16} />
                         </button>
                       </div>
                     </div>
@@ -111,7 +111,7 @@ const EmployeeSurveys: React.FC = () => {
 
           {completed.length > 0 && (
             <div>
-              <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-5">Completed</h2>
+              <h2 className="text-sm font-semibold text-slate-500 mb-4">Completed</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {completed.map((survey: any, i: number) => (
                   <motion.div
@@ -119,27 +119,27 @@ const EmployeeSurveys: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05 }}
-                    className="bg-white rounded-[2rem] border border-slate-100 shadow-sm opacity-75 overflow-hidden"
+                    className="bg-white rounded-xl border border-slate-200 opacity-75 overflow-hidden"
                   >
-                    <div className="p-8 space-y-5">
+                    <div className="p-6 space-y-4">
                       <div className="flex items-start justify-between gap-4">
-                        <div className="w-12 h-12 bg-emerald-50 text-emerald-500 rounded-2xl flex items-center justify-center shrink-0">
-                          <CheckCircle2 size={22} />
+                        <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center shrink-0">
+                          <CheckCircle2 size={20} />
                         </div>
-                        <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black uppercase tracking-widest rounded-lg shrink-0">
+                        <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-lg shrink-0">
                           Submitted
                         </span>
                       </div>
                       <div>
-                        <h3 className="font-black text-slate-700 text-lg leading-snug">{survey.title}</h3>
+                        <h3 className="font-semibold text-slate-700 text-base">{survey.title}</h3>
                         {survey.description && (
-                          <p className="text-xs text-slate-400 font-medium mt-2 leading-relaxed line-clamp-2">
+                          <p className="text-xs text-slate-500 font-medium mt-2 line-clamp-2">
                             {survey.description}
                           </p>
                         )}
                       </div>
-                      <div className="pt-2 border-t border-slate-50">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      <div className="pt-2 border-t border-slate-200">
+                        <span className="text-xs font-medium text-slate-500">
                           Thank you for your feedback
                         </span>
                       </div>

@@ -29,3 +29,103 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer base {
+  /* One focus treatment, everywhere, for keyboard users. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-primary-600));
+    outline-offset: 2px;
+  }
+  /* One icon weight, everywhere. */
+  .lucide {
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: rgb(var(--color-primary-600));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Buttons: one primary per view, everything else secondary or ghost. */
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-primary {
+    @apply bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 active:bg-slate-200;
+  }
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800;
+  }
+  .btn-danger-quiet {
+    @apply border border-slate-300 bg-white text-rose-600 hover:bg-rose-50 active:bg-rose-100;
+  }
+  .btn-sm {
+    @apply h-8 px-3;
+  }
+  .btn-icon {
+    @apply w-10 px-0;
+  }
+  .btn-icon.btn-sm {
+    @apply w-8;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800;
+  }
+
+  /* Forms */
+  .field {
+    @apply h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 transition-colors placeholder:text-slate-500 hover:border-slate-400;
+  }
+  .field:focus {
+    @apply border-indigo-600 outline-none ring-1 ring-indigo-600;
+  }
+  .field:disabled {
+    @apply cursor-not-allowed bg-slate-50 text-slate-500;
+  }
+  textarea.field {
+    @apply h-auto min-h-24 py-2;
+  }
+  .label {
+    @apply text-sm font-medium text-slate-700;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white;
+  }
+
+  /* Segmented tabs */
+  .tabs {
+    @apply inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-lg bg-slate-100 p-1;
+    scrollbar-width: none;
+  }
+  .tab {
+    @apply inline-flex h-8 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-3 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900;
+  }
+  .tab-active {
+    @apply bg-white text-slate-900 shadow-sm;
+  }
+
+  /* Status: colour carries meaning, never decoration. */
+  .badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-2 py-1 text-xs font-medium;
+  }
+}

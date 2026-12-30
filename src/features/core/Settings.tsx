@@ -1,19 +1,50 @@
+import { humanize } from '../../utils/humanize';
 
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Building2, Users, ShieldCheck, Zap, Globe,
-  Mail, Bell, Lock, Database, History,
-  Plus, Search, ChevronRight, Save, Trash2,
-  Upload, Monitor, FileText,
-  Calendar, MapPin, Sliders, Smartphone,
-  ArrowRight, UserPlus,
-  LayoutGrid, Code,
-  Copy, KeyRound, Loader2, Workflow,
-  X, ChevronDown, Crown, Star,
-  Link2, Unlink, HardDrive, ListChecks,
-  Download, CalendarPlus, CheckCheck, Palette, Check
-} from 'lucide-react';
+  Building2,
+  Users,
+  ShieldCheck,
+  Zap,
+  Globe,
+  Mail,
+  Bell,
+  Lock,
+  Database,
+  History,
+  Plus,
+  Search,
+  ChevronRight,
+  Save,
+  Trash2,
+  Upload,
+  Monitor,
+  Calendar,
+  MapPin,
+  Smartphone,
+  ArrowRight,
+  UserPlus,
+  LayoutGrid,
+  Code,
+  Copy,
+  KeyRound,
+  Loader2,
+  Workflow,
+  X,
+  ChevronDown,
+  Crown,
+  Star,
+  Link2,
+  Unlink,
+  HardDrive,
+  ListChecks,
+  Download,
+  CalendarPlus,
+  CheckCheck,
+  Palette,
+  Check,
+} from "lucide-react";
 import { usePopup } from '../../components/PopupProvider';
 import {
   useSettings, useUpdateSettings, useApiKeys, useCreateApiKey, useDeleteApiKey,
@@ -36,6 +67,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useBranding } from '../../context/BrandingContext';
 import { CURATED_PRESETS, DEFAULT_PRIMARY_COLOR, isValidHexColor } from '../../utils/themeColors';
+import { StatStrip } from "../../components/ui";
 
 const WEEKDAYS = [
   { iso: 1, label: 'M' }, { iso: 2, label: 'T' }, { iso: 3, label: 'W' }, { iso: 4, label: 'T' },
@@ -75,17 +107,17 @@ const Settings: React.FC = () => {
   const [copiedKeyId, setCopiedKeyId] = useState<string | null>(null);
 
   const sections = [
-    { id: 'profile', name: 'Company Profile', icon: <Building2 size={18} />, group: 'General' },
-    { id: 'org', name: 'Departments & Locations', icon: <Globe size={18} />, group: 'General' },
-    { id: 'roles', name: 'Roles & Permissions', icon: <ShieldCheck size={18} />, group: 'General' },
-    { id: 'workflows', name: 'Workflows', icon: <Zap size={18} />, group: 'Automation' },
-    { id: 'integrations', name: 'Integrations', icon: <LayoutGrid size={18} />, group: 'Automation' },
-    { id: 'email', name: 'Email Templates', icon: <Mail size={18} />, group: 'Communications' },
-    { id: 'notifications', name: 'Notifications', icon: <Bell size={18} />, group: 'Communications' },
-    { id: 'security', name: 'Security & Privacy', icon: <Lock size={18} />, group: 'Compliance' },
-    { id: 'data', name: 'Data & Backup', icon: <Database size={18} />, group: 'Compliance' },
-    { id: 'audit', name: 'Audit Logs', icon: <History size={18} />, group: 'Compliance' },
-    { id: 'api', name: 'API Access', icon: <Code size={18} />, group: 'Advanced' },
+    { id: 'profile', name: 'Company Profile', icon: <Building2 size={16} />, group: 'General' },
+    { id: 'org', name: 'Departments & Locations', icon: <Globe size={16} />, group: 'General' },
+    { id: 'roles', name: 'Roles & Permissions', icon: <ShieldCheck size={16} />, group: 'General' },
+    { id: 'workflows', name: 'Workflows', icon: <Zap size={16} />, group: 'Automation' },
+    { id: 'integrations', name: 'Integrations', icon: <LayoutGrid size={16} />, group: 'Automation' },
+    { id: 'email', name: 'Email Templates', icon: <Mail size={16} />, group: 'Communications' },
+    { id: 'notifications', name: 'Notifications', icon: <Bell size={16} />, group: 'Communications' },
+    { id: 'security', name: 'Security & Privacy', icon: <Lock size={16} />, group: 'Compliance' },
+    { id: 'data', name: 'Data & Backup', icon: <Database size={16} />, group: 'Compliance' },
+    { id: 'audit', name: 'Audit Logs', icon: <History size={16} />, group: 'Compliance' },
+    { id: 'api', name: 'API Access', icon: <Code size={16} />, group: 'Advanced' },
   ];
 
   const { data: company, isLoading: isCompanyLoading } = useCompany(isAdmin);
@@ -279,41 +311,41 @@ const Settings: React.FC = () => {
   };
 
   const renderProfile = () => {
-    if (isCompanyLoading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-500" size={32} /></div>;
+    if (isCompanyLoading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-indigo-600" size={24} /></div>;
 
     return (
-      <form onSubmit={handleSaveProfile} className="space-y-10">
+      <form onSubmit={handleSaveProfile} className="space-y-6">
         <div className="flex justify-between items-end">
           <div>
-            <h2 className="text-2xl font-black text-slate-800">Company Identity</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Company profile</h2>
             <p className="text-sm text-slate-500 font-medium">Manage your organization's core details and branding.</p>
           </div>
           <button
             type="submit"
             disabled={updateCompanyMutation.isPending}
-            className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2 disabled:opacity-50"
+            className="btn btn-primary"
           >
-            {updateCompanyMutation.isPending ? <span className="flex items-center gap-2 animate-pulse"><Zap size={16} /> Saving...</span> : 'Save Changes'}
+            {updateCompanyMutation.isPending ? <span className="flex items-center gap-2"><Zap size={16} /> Saving...</span> : 'Save Changes'}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
             {/* Company Logo Card */}
-            <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center text-center relative overflow-hidden">
                 <label className="relative group cursor-pointer mb-4">
-                  <div className="w-32 h-32 bg-slate-50 rounded-[2.5rem] flex items-center justify-center border-2 border-dashed border-slate-200 group-hover:border-indigo-500 transition-all overflow-hidden p-2 shadow-inner">
+                  <div className="w-32 h-32 bg-slate-50 rounded-xl flex items-center justify-center border-2 border-dashed border-slate-200 group-hover:border-indigo-500 transition-all overflow-hidden p-2">
                       {uploadLogoMutation.isPending || deleteLogoMutation.isPending ? (
-                        <Loader2 className="animate-spin text-indigo-500" size={32} />
+                        <Loader2 className="animate-spin text-indigo-600" size={24} />
                       ) : logoPreview ? (
                         <img src={logoPreview} alt="Company logo" className="w-full h-full object-contain" />
                       ) : (
-                        <Building2 size={48} className="text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                        <Building2 size={24} className="text-slate-400 group-hover:text-indigo-600 transition-colors" />
                       )}
                   </div>
-                  <div className="absolute inset-0 bg-indigo-900/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-[2.5rem] flex flex-col items-center justify-center text-white backdrop-blur-[2px]">
-                      <Upload size={22} className="mb-1" />
-                      <span className="text-[10px] font-black uppercase tracking-wider">
+                  <div className="absolute inset-0 bg-indigo-900/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex flex-col items-center justify-center text-white">
+                      <Upload size={20} className="mb-1" />
+                      <span className="text-xs font-medium">
                         {logoPreview ? 'Change' : 'Upload'}
                       </span>
                   </div>
@@ -325,69 +357,58 @@ const Settings: React.FC = () => {
                     onChange={handleLogoChange}
                   />
                 </label>
-                <h3 className="font-black text-slate-800 text-sm">Company Logo</h3>
-                <p className="text-[10px] text-slate-400 uppercase font-black mt-1 tracking-widest">SVG, PNG, JPG, WebP (Max 5MB)</p>
+                <h3 className="font-semibold text-slate-900 text-sm">Company Logo</h3>
+                <p className="text-xs text-slate-500 font-medium mt-1">SVG, PNG, JPG, WebP (Max 5MB)</p>
 
                 {logoPreview && (
                   <button
                     type="button"
                     onClick={handleRemoveLogo}
                     disabled={deleteLogoMutation.isPending}
-                    className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 font-bold text-xs transition-colors border border-rose-100"
+                    className="btn btn-danger-quiet btn-sm mt-4 inline-flex"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={16} />
                     <span>Remove Logo</span>
                   </button>
                 )}
             </div>
 
             {/* Sitewide Brand & Theme Color Card */}
-            <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm space-y-6">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <div className="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
                       <Palette size={16} />
                     </div>
-                    <h3 className="font-black text-slate-800 text-sm">Brand Color</h3>
+                    <h3 className="font-semibold text-slate-900 text-sm">Brand Color</h3>
                   </div>
-                  <p className="text-[11px] text-slate-400 font-medium leading-relaxed">
+                  <p className="text-xs text-slate-500 font-medium">
                     Customizes buttons, navigation highlights, badges, and focus rings across ZenHR.
                   </p>
                 </div>
 
                 {/* Preset Palettes */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                    Curated Palettes
+                  <label className="label block">
+                    Colours
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {CURATED_PRESETS.map((preset) => {
                       const isSelected = selectedColor.toLowerCase() === preset.hex.toLowerCase();
                       return (
                         <button
                           key={preset.id}
                           type="button"
+                          title={preset.name}
+                          aria-label={preset.name}
+                          aria-pressed={isSelected}
                           onClick={() => handleColorChange(preset.hex)}
-                          className={`flex items-center gap-2.5 p-2.5 rounded-2xl border text-left transition-all group ${
-                            isSelected
-                              ? 'border-indigo-600 bg-indigo-50/50 shadow-sm ring-2 ring-indigo-500/20'
-                              : 'border-slate-100 bg-slate-50 hover:bg-white hover:border-slate-200'
+                          className={`flex h-8 w-8 items-center justify-center rounded-full text-white ${
+                            isSelected ? 'ring-2 ring-slate-900 ring-offset-2' : ''
                           }`}
+                          style={{ backgroundColor: preset.hex }}
                         >
-                          <div
-                            className="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105"
-                            style={{ backgroundColor: preset.hex }}
-                          >
-                            {isSelected && <Check size={13} strokeWidth={3} />}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-black text-slate-800 truncate leading-none">
-                              {preset.name}
-                            </p>
-                            <p className="text-[9px] font-mono text-slate-400 mt-0.5">
-                              {preset.hex}
-                            </p>
-                          </div>
+                          {isSelected && <Check size={16} />}
                         </button>
                       );
                     })}
@@ -395,9 +416,9 @@ const Settings: React.FC = () => {
                 </div>
 
                 {/* Custom Color Input */}
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
-                    Custom Hex Color
+                <div className="space-y-2 pt-2 border-t border-slate-200">
+                  <label className="label block">
+                    Custom colour
                   </label>
                   <div className="flex items-center gap-3">
                     <div className="relative shrink-0">
@@ -405,12 +426,12 @@ const Settings: React.FC = () => {
                         type="color"
                         value={isValidHexColor(selectedColor) ? selectedColor : DEFAULT_PRIMARY_COLOR}
                         onChange={(e) => handleColorChange(e.target.value)}
-                        className="w-10 h-10 rounded-xl cursor-pointer border-2 border-slate-200 p-0.5 bg-white shadow-sm"
+                        className="w-10 h-10 rounded-lg cursor-pointer border-2 border-slate-200 p-1 bg-white"
                         title="Pick custom color"
                       />
                     </div>
                     <div className="relative flex-1">
-                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono font-bold text-slate-400 text-xs">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono font-medium text-slate-500 text-xs">
                         #
                       </span>
                       <input
@@ -425,19 +446,19 @@ const Settings: React.FC = () => {
                           }
                         }}
                         placeholder="4F46E5"
-                        className="w-full pl-7 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500/20 uppercase"
+                        className="field font-mono"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Live UI Preview Card */}
-                <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-3">
+                <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-slate-500">
                       Live UI Preview
                     </span>
-                    <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-1 rounded-sm">
                       Active
                     </span>
                   </div>
@@ -445,42 +466,42 @@ const Settings: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <button
                         type="button"
-                        className="px-3.5 py-1.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-md shadow-indigo-600/20 hover:opacity-95"
+                        className="btn btn-primary btn-sm"
                       >
                         Primary Action
                       </button>
-                      <span className="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-[10px] font-black uppercase">
+                      <span className="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-medium">
                         Verified
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-xl text-[11px] font-black shadow-sm">
-                      <Zap size={14} fill="currentColor" />
+                    <div className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold">
+                      <Zap size={16} fill="currentColor" />
                       <span>Sidebar Highlight</span>
                     </div>
                   </div>
-                  <p className="text-[9px] text-slate-400 italic text-center">
+                  <p className="text-xs text-slate-500 text-center">
                     Instant preview. Save Changes to apply company-wide.
                   </p>
                 </div>
             </div>
           </div>
 
-          <div className="lg:col-span-2 space-y-8">
-            <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-6">
+          <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registered Name</label>
-                      <input name="name" type="text" defaultValue={company?.name || ''} className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold" />
+                      <label className="label">Registered Name</label>
+                      <input name="name" type="text" defaultValue={company?.name || ''} className="field" />
                   </div>
                   <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registration Number</label>
-                      <input name="registrationNumber" type="text" defaultValue={company?.registrationNumber || ''} className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold" />
+                      <label className="label">Registration Number</label>
+                      <input name="registrationNumber" type="text" defaultValue={company?.registrationNumber || ''} className="field" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Industry</label>
-                      <select name="industry" defaultValue={company?.industry || 'Technology & SaaS'} className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold">
+                      <label className="label">Industry</label>
+                      <select name="industry" defaultValue={company?.industry || 'Technology & SaaS'} className="field">
                         <option value="Fintech / Financial Services">Fintech / Financial Services</option>
                         <option value="Technology & SaaS">Technology & SaaS</option>
                         <option value="Manufacturing">Manufacturing</option>
@@ -488,8 +509,8 @@ const Settings: React.FC = () => {
                       </select>
                   </div>
                   <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fiscal Year Start</label>
-                      <select name="fiscalYearStart" defaultValue={company?.fiscalYearStart || 'January'} className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold">
+                      <label className="label">Fiscal Year Start</label>
+                      <select name="fiscalYearStart" defaultValue={company?.fiscalYearStart || 'January'} className="field">
                         <option value="January">January</option>
                         <option value="April">April</option>
                         <option value="June">June</option>
@@ -497,18 +518,18 @@ const Settings: React.FC = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Headquarters Address</label>
-                  <textarea name="address" rows={3} defaultValue={company?.address || ''} className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold resize-none" />
+                  <label className="label">Headquarters Address</label>
+                  <textarea name="address" rows={3} defaultValue={company?.address || ''} className="field resize-none" />
                 </div>
             </div>
 
-            <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-8">Operational Calendar</h3>
+            <div className="bg-white p-6 rounded-xl border border-slate-200">
+                <h3 className="text-sm font-semibold text-slate-900 mb-6">Operational Calendar</h3>
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
+                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
                       <div className="flex items-center gap-3">
-                        <Calendar size={18} className="text-indigo-600" />
-                        <span className="text-xs font-bold text-slate-700 uppercase">Working Days</span>
+                        <Calendar size={16} className="text-indigo-600" />
+                        <span className="text-xs font-medium text-slate-700">Working Days</span>
                       </div>
                       <div className="flex gap-2">
                         {WEEKDAYS.map(({ iso, label }) => (
@@ -516,7 +537,7 @@ const Settings: React.FC = () => {
                             key={iso}
                             type="button"
                             onClick={() => toggleWorkingDay(iso)}
-                            className={`w-8 h-8 rounded-lg text-[10px] font-black transition-all ${workingDaysDraft.includes(iso) ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-400 border border-slate-100'}`}
+                            className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${workingDaysDraft.includes(iso) ? 'bg-indigo-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}`}
                           >
                             {label}
                           </button>
@@ -526,10 +547,10 @@ const Settings: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowHolidays((v) => !v)}
-                    className="w-full py-4 border-2 border-dashed border-slate-200 text-slate-400 rounded-2xl font-black text-xs uppercase tracking-widest hover:border-indigo-400 hover:text-indigo-600 transition-all flex items-center justify-center gap-2"
+                    className="btn btn-secondary w-full"
                   >
                       <CalendarPlus size={16} /> {showHolidays ? 'Hide Public Holidays' : 'Manage Public Holidays'}
-                      <ChevronDown size={14} className={`transition-transform ${showHolidays ? 'rotate-180' : ''}`} />
+                      <ChevronDown size={16} className={`transition-transform ${showHolidays ? 'rotate-180' : ''}`} />
                   </button>
 
                   <AnimatePresence>
@@ -540,7 +561,7 @@ const Settings: React.FC = () => {
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                        <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
                           <form
                             onSubmit={(e) => {
                               e.preventDefault();
@@ -552,23 +573,23 @@ const Settings: React.FC = () => {
                             }}
                             className="flex gap-3"
                           >
-                            <input name="name" placeholder="Holiday name (e.g. New Year's Day)" className="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none" required />
-                            <input name="date" type="date" className="px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none" required />
-                            <button type="submit" disabled={createHoliday.isPending} className="px-5 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 disabled:opacity-50 shrink-0">
+                            <input name="name" placeholder="Holiday name (e.g. New Year's Day)" className="field flex-1" required />
+                            <input name="date" type="date" className="field w-auto" required />
+                            <button type="submit" disabled={createHoliday.isPending} className="btn btn-primary shrink-0">
                               Add
                             </button>
                           </form>
 
                           <div className="space-y-2">
                             {isHolidaysLoading ? (
-                              <Loader2 className="animate-spin text-indigo-500 mx-auto" size={18} />
+                              <Loader2 className="animate-spin text-indigo-600 mx-auto" size={16} />
                             ) : holidays?.length ? (
                               holidays.map((h: any) => (
-                                <div key={h.id} className="flex justify-between items-center px-4 py-3 bg-white rounded-xl border border-slate-100">
+                                <div key={h.id} className="flex justify-between items-center px-4 py-3 bg-white rounded-lg border border-slate-200">
                                   <div className="flex items-center gap-3">
-                                    <Calendar size={14} className="text-indigo-400" />
-                                    <span className="text-xs font-bold text-slate-700">{h.name}</span>
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">{h.date}</span>
+                                    <Calendar size={16} className="text-indigo-600" />
+                                    <span className="text-xs font-medium text-slate-700">{h.name}</span>
+                                    <span className="text-xs font-medium text-slate-500">{h.date}</span>
                                   </div>
                                   <button
                                     onClick={async () => {
@@ -576,14 +597,14 @@ const Settings: React.FC = () => {
                                         deleteHoliday.mutate(h.id);
                                       }
                                     }}
-                                    className="text-slate-300 hover:text-rose-500"
+                                    className="text-slate-400 hover:text-rose-600"
                                   >
-                                    <X size={14} />
+                                    <X size={16} />
                                   </button>
                                 </div>
                               ))
                             ) : (
-                              <p className="text-[10px] text-slate-400 font-bold uppercase text-center py-3">No holidays added yet</p>
+                              <p className="text-xs text-slate-500 font-medium text-center py-3">No holidays added yet</p>
                             )}
                           </div>
                         </div>
@@ -600,16 +621,16 @@ const Settings: React.FC = () => {
 
   const renderOrg = () => {
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
         <div className="flex justify-between items-end">
           <div>
-            <h2 className="text-2xl font-black text-slate-800">Departments & Locations</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Departments & Locations</h2>
             <p className="text-sm text-slate-500 font-medium">Manage your organizational structure and office locations.</p>
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm space-y-6">
-          <h3 className="font-black text-slate-800 text-lg flex items-center gap-2"><Globe className="text-indigo-500" /> Departments</h3>
+        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><Globe className="text-indigo-600" /> Departments</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -624,37 +645,37 @@ const Settings: React.FC = () => {
               }
               e.currentTarget.reset();
             }}
-            className="space-y-3 mb-6 p-6 bg-slate-50 rounded-2xl border border-slate-100"
+            className="space-y-3 mb-6 p-6 bg-slate-50 rounded-lg border border-slate-200"
           >
             <div className="flex gap-4">
-              <input name="name" placeholder="Name (e.g. Engineering)" className="w-1/2 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none" required />
-              <input name="description" placeholder="Description" className="w-1/2 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none" />
+              <input name="name" placeholder="Name (e.g. Engineering)" className="field" required />
+              <input name="description" placeholder="Description" className="field" />
             </div>
             <div className="flex gap-4">
-              <select name="managerId" defaultValue="" className="w-1/2 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none">
+              <select name="managerId" defaultValue="" className="field">
                 <option value="">Manager (optional)</option>
                 {employees.map((e: any) => <option key={e.id} value={e.id}>{e.name} {e.lastName}</option>)}
               </select>
-              <select name="teamLeadId" defaultValue="" className="w-1/2 px-4 py-3 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none">
+              <select name="teamLeadId" defaultValue="" className="field">
                 <option value="">Team Lead (optional)</option>
                 {employees.map((e: any) => <option key={e.id} value={e.id}>{e.name} {e.lastName}</option>)}
               </select>
             </div>
-            <button type="submit" disabled={createDept.isPending} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700">+ Add Department</button>
+            <button type="submit" disabled={createDept.isPending} className="btn btn-primary w-full">+ Add Department</button>
           </form>
 
           <div className="space-y-3">
-            {isDeptsLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : departments?.map((d: any) => {
+            {isDeptsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : departments?.map((d: any) => {
               const isExpanded = expandedDeptId === d.id;
               return (
-                <div key={d.id} className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+                <div key={d.id} className="bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
                   <div className="flex justify-between items-start p-4 gap-4">
                     <div className="min-w-0">
-                      <h4 className="font-bold text-slate-800 truncate">{d.name}</h4>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">{d.description || 'No description'}</p>
+                      <h4 className="font-semibold text-slate-900 truncate">{d.name}</h4>
+                      <p className="text-xs font-medium text-slate-500 truncate">{d.description || 'No description'}</p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                      <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-500">
                         {d.memberCount || 0} {d.memberCount === 1 ? 'member' : 'members'}
                       </span>
                       <button
@@ -663,7 +684,7 @@ const Settings: React.FC = () => {
                             deleteDept.mutate(d.id);
                           }
                         }}
-                        className="text-rose-400 hover:text-rose-600"
+                        className="text-rose-600 hover:text-rose-600"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -672,22 +693,22 @@ const Settings: React.FC = () => {
 
                   <div className="px-4 pb-4 grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1"><Crown size={10} /> Manager</label>
+                      <label className="text-xs font-medium text-slate-500 flex items-center gap-1"><Crown size={16} /> Manager</label>
                       <select
                         value={d.managerId || ''}
                         onChange={(e) => updateDept.mutate({ id: d.id, data: { managerId: e.target.value || null } })}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none"
+                        className="field"
                       >
                         <option value="">Unassigned</option>
                         {employees.map((e: any) => <option key={e.id} value={e.id}>{e.name} {e.lastName}</option>)}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1"><Star size={10} /> Team Lead</label>
+                      <label className="text-xs font-medium text-slate-500 flex items-center gap-1"><Star size={16} /> Team Lead</label>
                       <select
                         value={d.teamLeadId || ''}
                         onChange={(e) => updateDept.mutate({ id: d.id, data: { teamLeadId: e.target.value || null } })}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none"
+                        className="field"
                       >
                         <option value="">Unassigned</option>
                         {employees.map((e: any) => <option key={e.id} value={e.id}>{e.name} {e.lastName}</option>)}
@@ -697,10 +718,10 @@ const Settings: React.FC = () => {
 
                   <button
                     onClick={() => setExpandedDeptId(isExpanded ? null : d.id)}
-                    className="w-full flex items-center justify-center gap-2 py-3 bg-white border-t border-slate-200 text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:bg-indigo-50/50 transition-colors"
+                    className="btn btn-secondary w-full"
                   >
                     {isExpanded ? 'Hide Members' : 'Manage Members'}
-                    <ChevronDown size={14} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={16} className={`transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                   </button>
 
                   <AnimatePresence>
@@ -716,7 +737,7 @@ const Settings: React.FC = () => {
                             <select
                               value={newMemberByDept[d.id] || ''}
                               onChange={(e) => setNewMemberByDept((prev) => ({ ...prev, [d.id]: e.target.value }))}
-                              className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none"
+                              className="field flex-1"
                             >
                               <option value="">Add existing employee...</option>
                               {employees.filter((e: any) => e.departmentId !== d.id).map((e: any) => (
@@ -731,7 +752,7 @@ const Settings: React.FC = () => {
                                 setNewMemberByDept((prev) => ({ ...prev, [d.id]: '' }));
                               }}
                               disabled={!newMemberByDept[d.id] || assignDeptMember.isPending}
-                              className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 disabled:opacity-40"
+                              className="btn btn-primary btn-sm"
                             >
                               Add
                             </button>
@@ -739,25 +760,25 @@ const Settings: React.FC = () => {
 
                           <div className="space-y-2">
                             {isDeptMembersLoading ? (
-                              <Loader2 className="animate-spin text-indigo-500 mx-auto" size={18} />
+                              <Loader2 className="animate-spin text-indigo-600 mx-auto" size={16} />
                             ) : deptMembers?.length ? (
                               deptMembers.map((m: any) => (
-                                <div key={m.id} className="flex justify-between items-center px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
+                                <div key={m.id} className="flex justify-between items-center px-3 py-2 bg-slate-50 rounded-lg border border-slate-200">
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="text-xs font-bold text-slate-700 truncate">{m.name} {m.lastName}</span>
-                                    {m.id === d.managerId && <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-md text-[8px] font-black uppercase">Manager</span>}
-                                    {m.id === d.teamLeadId && <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-md text-[8px] font-black uppercase">Lead</span>}
+                                    <span className="text-xs font-medium text-slate-700 truncate">{m.name} {m.lastName}</span>
+                                    {m.id === d.managerId && <span className="px-2 py-1 bg-indigo-50 text-indigo-600 rounded-sm text-xs font-medium">Manager</span>}
+                                    {m.id === d.teamLeadId && <span className="px-2 py-1 bg-amber-50 text-amber-700 rounded-sm text-xs font-medium">Lead</span>}
                                   </div>
                                   <button
                                     onClick={() => removeDeptMember.mutate({ departmentId: d.id, employeeId: m.id })}
-                                    className="text-slate-300 hover:text-rose-500 shrink-0"
+                                    className="text-slate-400 hover:text-rose-600 shrink-0"
                                   >
-                                    <X size={14} />
+                                    <X size={16} />
                                   </button>
                                 </div>
                               ))
                             ) : (
-                              <p className="text-[10px] text-slate-400 font-bold uppercase text-center py-3">No members yet</p>
+                              <p className="text-xs text-slate-500 font-medium text-center py-3">No members yet</p>
                             )}
                           </div>
                         </div>
@@ -770,8 +791,8 @@ const Settings: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm space-y-6">
-          <h3 className="font-black text-slate-800 text-lg flex items-center gap-2"><MapPin className="text-indigo-500" /> Locations</h3>
+        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+          <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2"><MapPin className="text-indigo-600" /> Locations</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -782,21 +803,21 @@ const Settings: React.FC = () => {
             className="space-y-3 mb-6"
           >
             <div className="flex gap-4">
-              <input name="name" placeholder="Name (e.g. HQ)" className="w-1/2 px-4 py-3 bg-slate-50 border-none rounded-xl font-bold text-xs outline-none" required />
-              <input name="city" placeholder="City" className="w-1/2 px-4 py-3 bg-slate-50 border-none rounded-xl font-bold text-xs outline-none" />
+              <input name="name" placeholder="Name (e.g. HQ)" className="field" required />
+              <input name="city" placeholder="City" className="field" />
             </div>
             <div className="flex gap-4">
-              <input name="country" placeholder="Country" className="w-1/2 px-4 py-3 bg-slate-50 border-none rounded-xl font-bold text-xs outline-none" />
-              <input name="address" placeholder="Full Address" className="w-1/2 px-4 py-3 bg-slate-50 border-none rounded-xl font-bold text-xs outline-none" required />
+              <input name="country" placeholder="Country" className="field" />
+              <input name="address" placeholder="Full Address" className="field" required />
             </div>
-            <button type="submit" disabled={createLoc.isPending} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700">Add Location</button>
+            <button type="submit" disabled={createLoc.isPending} className="btn btn-primary w-full">Add Location</button>
           </form>
           <div className="space-y-3">
-            {isLocsLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : locations?.map((l: any) => (
-              <div key={l.id} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            {isLocsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : locations?.map((l: any) => (
+              <div key={l.id} className="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <div>
-                  <h4 className="font-bold text-slate-800">{l.name}</h4>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{l.city}, {l.country}</p>
+                  <h4 className="font-semibold text-slate-900">{l.name}</h4>
+                  <p className="text-xs font-medium text-slate-500">{l.city}, {l.country}</p>
                 </div>
                 <button
                   onClick={async () => {
@@ -804,7 +825,7 @@ const Settings: React.FC = () => {
                       deleteLoc.mutate(l.id);
                     }
                   }}
-                  className="text-rose-400 hover:text-rose-600"
+                  className="text-rose-600 hover:text-rose-600"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -862,10 +883,10 @@ const Settings: React.FC = () => {
 
   const renderRoles = () => {
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
         <div className="flex justify-between items-center">
             <div>
-              <h2 className="text-2xl font-black text-slate-800">RBAC Controls</h2>
+              <h2 className="text-xl font-semibold text-slate-900">RBAC Controls</h2>
               <p className="text-sm text-slate-500 font-medium">Define access layers and administrative permissions. Custom roles narrow what an employee's base role already allows — they can't grant more.</p>
             </div>
             <button
@@ -874,103 +895,101 @@ const Settings: React.FC = () => {
                 if (name) createRole.mutate({ name, permissions: {}, color: 'indigo', description: 'Custom role' });
               }}
               disabled={createRole.isPending}
-              className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2"
+              className="btn btn-primary"
             >
-              <Plus size={18} /> {createRole.isPending ? 'Creating...' : 'Create Custom Role'}
+              <Plus size={16} /> {createRole.isPending ? 'Creating...' : 'Create Custom Role'}
             </button>
         </div>
 
-        {isRolesLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : (
+        {isRolesLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {roles?.map((role: any) => (
               <motion.div
                 key={role.id}
-                whileHover={{ y: -5 }}
                 onClick={() => selectRole(role)}
-                className={`bg-white p-8 rounded-[2.5rem] border shadow-sm relative group cursor-pointer transition-all ${selectedRoleId === role.id ? 'border-indigo-600 ring-4 ring-indigo-500/10' : 'border-slate-200'}`}
+                className={`bg-white p-6 rounded-xl border relative group cursor-pointer transition-all ${selectedRoleId === role.id ? 'border-indigo-600 ring-4 ring-indigo-500/10' : 'border-slate-200'}`}
               >
-                  <div className={`absolute top-0 right-0 w-16 h-16 bg-${role.color || 'slate'}-50 rounded-full -mr-8 -mt-8`} />
                   <button
                     onClick={(e) => { e.stopPropagation(); handleDeleteRole(role); }}
-                    className="absolute top-6 right-6 text-slate-300 hover:text-rose-500 transition-colors z-10"
+                    className="absolute top-6 right-6 text-slate-400 hover:text-rose-600 transition-colors z-10"
                     title="Delete role"
                   >
                     <Trash2 size={16} />
                   </button>
-                  <h3 className="text-lg font-black text-slate-800 mb-2 pr-6">{role.name}</h3>
-                  <p className="text-xs text-slate-400 font-medium leading-relaxed mb-6">{role.description || 'No description'}</p>
+                  <h3 className="text-base font-semibold text-slate-900 mb-2 pr-6">{role.name}</h3>
+                  <p className="text-xs text-slate-500 font-medium mb-6">{role.description || 'No description'}</p>
                   <div className="flex items-center justify-between mt-auto">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{role.usersCount || 0} Users</span>
-                    <button className={`p-2 transition-all ${selectedRoleId === role.id ? 'text-indigo-600' : 'text-slate-300 group-hover:text-indigo-600'}`}>
+                    <span className="text-xs font-medium text-slate-500">{role.usersCount || 0} Users</span>
+                    <button className={`p-2 transition-all ${selectedRoleId === role.id ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600'}`}>
                         <ChevronRight size={20} />
                     </button>
                   </div>
               </motion.div>
             ))}
             {roles && roles.length === 0 && (
-              <p className="col-span-full text-center text-sm text-slate-400 font-medium py-10">No custom roles yet — every employee is governed by their base role only.</p>
+              <p className="col-span-full text-center text-sm text-slate-500 font-medium py-6">No custom roles yet — every employee is governed by their base role only.</p>
             )}
           </div>
         )}
 
-        <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <h3 className="font-black text-slate-800 uppercase text-xs tracking-[0.2em]">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+              <h3 className="font-semibold text-slate-900 text-sm">
                 Permission Matrix {selectedRole ? `(${selectedRole.name})` : ''}
               </h3>
               {selectedRole && (
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setPermissionsDraft(selectedRole.permissions || {})}
-                    className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:underline"
+                    className="btn-link"
                   >
                     Discard Changes
                   </button>
                   <button
                     onClick={() => updateRole.mutate({ id: selectedRole.id, data: { permissions: permissionsDraft } })}
                     disabled={updateRole.isPending}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-indigo-700 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
-                    <Save size={14} /> {updateRole.isPending ? 'Saving...' : 'Save Permissions'}
+                    <Save size={16} /> {updateRole.isPending ? 'Saving...' : 'Save Permissions'}
                   </button>
                 </div>
               )}
             </div>
 
             {!selectedRole ? (
-              <div className="p-16 text-center">
-                <ShieldCheck className="mx-auto text-slate-200 mb-4" size={48} />
-                <p className="text-sm font-bold text-slate-400">Select a role above to view and edit its permissions.</p>
+              <div className="p-6 text-center">
+                <ShieldCheck className="mx-auto text-slate-300 mb-4" size={24} />
+                <p className="text-sm font-medium text-slate-500">Select a role above to view and edit its permissions.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                    <thead className="bg-slate-50/50 text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                    <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
                       <tr>
-                          <th className="px-10 py-5">Module</th>
+                          <th className="px-6 py-3">Module</th>
                           {PERMISSION_COLUMNS.map((col) => (
-                            <th key={col.key} className="px-8 py-5 text-center">{col.label}</th>
+                            <th key={col.key} className="px-6 py-3 text-center">{col.label}</th>
                           ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-slate-200">
                       {PERMISSION_MODULES.map((mod) => (
                           <tr key={mod.key} className="hover:bg-slate-50/50 transition-all">
-                            <td className="px-10 py-5">
-                                <span className="text-xs font-black text-slate-700 uppercase">{mod.label}</span>
+                            <td className="px-6 py-3">
+                                <span className="text-xs font-medium text-slate-700">{mod.label}</span>
                             </td>
                             {PERMISSION_COLUMNS.map((col) => (
-                              <td key={col.key} className="px-8 py-5 text-center">
+                              <td key={col.key} className="px-6 py-3 text-center">
                                   <div className="flex justify-center">
                                     {mod.actions.includes(col.key) ? (
                                       <input
                                         type="checkbox"
                                         checked={!!permissionsDraft[mod.key]?.[col.key]}
                                         onChange={() => togglePermission(mod.key, col.key)}
-                                        className="w-5 h-5 rounded-lg border-2 border-slate-200 text-indigo-600 focus:ring-indigo-500/20 transition-all cursor-pointer accent-indigo-600"
+                                        className="w-5 h-5 rounded-lg border-2 border-slate-200 text-indigo-600 transition-all cursor-pointer accent-indigo-600"
                                       />
                                     ) : (
-                                      <span className="text-slate-200">—</span>
+                                      <span className="text-slate-300">—</span>
                                     )}
                                   </div>
                               </td>
@@ -987,14 +1006,14 @@ const Settings: React.FC = () => {
   };
 
   const renderIntegrations = () => (
-    <div className="space-y-10">
+    <div className="space-y-6">
        <div>
-          <h2 className="text-2xl font-black text-slate-800">App Ecosystem</h2>
+          <h2 className="text-xl font-semibold text-slate-900">App Ecosystem</h2>
           <p className="text-sm text-slate-500 font-medium">Connect ZenHR with your existing productivity and finance stack.</p>
        </div>
 
-       {isIntegrationsLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : (
-         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+       {isIntegrationsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {integrations?.map((app: any) => {
               const isConnected = app.status === 'connected';
               const isSlack = app.key === 'slack';
@@ -1011,29 +1030,28 @@ const Settings: React.FC = () => {
               return (
                 <motion.div
                   key={app.id}
-                  whileHover={{ y: -5 }}
-                  className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative group"
+                  className="bg-white p-6 rounded-xl border border-slate-200 relative group"
                 >
-                   <div className="flex justify-between items-start mb-8">
-                      <div className="w-14 h-14 bg-slate-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
+                   <div className="flex justify-between items-start mb-6">
+                      <div className="w-14 h-14 bg-slate-50 text-indigo-600 rounded-lg flex items-center justify-center transition-transform">
                          {ICONS[app.key] || <LayoutGrid />}
                       </div>
-                      <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                        isConnected ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-50 text-slate-400'
+                      <span className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                        isConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-50 text-slate-500'
                       }`}>
                         {isConnected ? 'Connected' : 'Available'}
                       </span>
                    </div>
-                   <h3 className="text-lg font-black text-slate-800 mb-1">{app.name}</h3>
-                   <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mb-2">{app.category}</p>
+                   <h3 className="text-base font-semibold text-slate-900 mb-1">{app.name}</h3>
+                   <p className="text-xs text-slate-500 font-medium mb-2">{humanize(app.category)}</p>
                    {!isReal && (
-                     <p className="text-[10px] text-amber-500 font-bold mb-4">Requires setup — not live yet</p>
+                     <p className="text-xs text-amber-700 font-medium mb-4">Requires setup — not live yet</p>
                    )}
                    {isSlack && isConnected && app.lastError && (
-                     <p className="text-[10px] text-rose-500 font-bold mb-4">Last delivery failed: {app.lastError}</p>
+                     <p className="text-xs text-rose-600 font-medium mb-4">Last delivery failed: {app.lastError}</p>
                    )}
                    {isMailgun && isConnected && app.lastError && (
-                     <p className="text-[10px] text-rose-500 font-bold mb-4">Last delivery failed: {app.lastError}</p>
+                     <p className="text-xs text-rose-600 font-medium mb-4">Last delivery failed: {app.lastError}</p>
                    )}
 
                    {isSlack ? (
@@ -1042,24 +1060,24 @@ const Settings: React.FC = () => {
                          <button
                            onClick={() => testSlack.mutate(undefined, { onError: (e: any) => popupAlert(e.message, 'Test Failed') })}
                            disabled={testSlack.isPending}
-                           className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-indigo-50 text-indigo-600 hover:bg-indigo-100 disabled:opacity-50"
+                           className="btn btn-secondary w-full"
                          >
                            {testSlack.isPending ? 'Sending…' : 'Send Test Message'}
                          </button>
                          <button
                            onClick={() => disconnectSlack.mutate()}
                            disabled={disconnectSlack.isPending}
-                           className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-slate-50 text-slate-600 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center gap-2 disabled:opacity-50"
+                           className="btn btn-secondary w-full"
                          >
-                           <Unlink size={13} /> Disconnect
+                           <Unlink size={16} /> Disconnect
                          </button>
                        </div>
                      ) : (
                        <button
                          onClick={() => { setSlackWebhookUrl(''); setSlackError(null); setShowSlackModal(true); }}
-                         className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 flex items-center justify-center gap-2"
+                         className="btn btn-primary w-full"
                        >
-                         <Link2 size={13} /> Connect Slack
+                         <Link2 size={16} /> Connect Slack
                        </button>
                      )
                    ) : isMailgun ? (
@@ -1068,35 +1086,35 @@ const Settings: React.FC = () => {
                          <button
                            onClick={() => testMailgun.mutate(undefined, { onError: (e: any) => popupAlert(e.message, 'Test Failed') })}
                            disabled={testMailgun.isPending}
-                           className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-indigo-50 text-indigo-600 hover:bg-indigo-100 disabled:opacity-50"
+                           className="btn btn-secondary w-full"
                          >
                            {testMailgun.isPending ? 'Sending…' : 'Send Test Email'}
                          </button>
                          <button
                            onClick={() => disconnectMailgun.mutate()}
                            disabled={disconnectMailgun.isPending}
-                           className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-slate-50 text-slate-600 hover:bg-rose-50 hover:text-rose-600 flex items-center justify-center gap-2 disabled:opacity-50"
+                           className="btn btn-secondary w-full"
                          >
-                           <Unlink size={13} /> Disconnect
+                           <Unlink size={16} /> Disconnect
                          </button>
                        </div>
                      ) : (
                        <button
                          onClick={() => { setMailgunApiKey(''); setMailgunDomain(''); setMailgunFrom(''); setMailgunError(null); setShowMailgunModal(true); }}
-                         className="w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 flex items-center justify-center gap-2"
+                         className="btn btn-primary w-full"
                        >
-                         <Link2 size={13} /> Connect Mailgun
+                         <Link2 size={16} /> Connect Mailgun
                        </button>
                      )
                    ) : (
                      <button
                        onClick={() => toggleIntegration.mutate(app.key)}
                        disabled={toggleIntegration.isPending}
-                       className={`w-full py-3 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
-                         isConnected ? 'bg-slate-50 text-slate-600 hover:bg-rose-50 hover:text-rose-600' : 'bg-indigo-600 text-white shadow-lg hover:bg-indigo-700'
+                       className={`w-full py-3 rounded-lg font-medium text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 ${
+                         isConnected ? 'bg-slate-50 text-slate-600 hover:bg-rose-50 hover:text-rose-600' : 'bg-indigo-600 text-white hover:bg-indigo-700'
                        }`}
                      >
-                       {isConnected ? <><Unlink size={13} /> Disconnect</> : <><Link2 size={13} /> Connect Account</>}
+                       {isConnected ? <><Unlink size={16} /> Disconnect</> : <><Link2 size={16} /> Connect Account</>}
                      </button>
                    )}
                 </motion.div>
@@ -1106,15 +1124,15 @@ const Settings: React.FC = () => {
        )}
 
        {slackConnected && slackEvents?.length > 0 && (
-         <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-           <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6">Recent Slack Activity</h3>
+         <div className="bg-white p-6 rounded-xl border border-slate-200">
+           <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Slack Activity</h3>
            <div className="space-y-2">
              {slackEvents.slice(0, 8).map((e: any) => (
-               <div key={e.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                 <span className="text-xs font-bold text-slate-600 truncate">{e.payloadSummary}</span>
-                 <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg shrink-0 ml-3 ${
-                   e.status === 'sent' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                 }`}>{e.status}</span>
+               <div key={e.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                 <span className="text-xs font-medium text-slate-600 truncate">{e.payloadSummary}</span>
+                 <span className={`text-xs font-medium px-2 py-1 rounded-lg shrink-0 ml-3 ${
+                   e.status === 'sent' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
+                 }`}>{humanize(e.status)}</span>
                </div>
              ))}
            </div>
@@ -1122,15 +1140,15 @@ const Settings: React.FC = () => {
        )}
 
        {mailgunConnected && mailgunEvents?.length > 0 && (
-         <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-           <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6">Recent Mailgun Activity</h3>
+         <div className="bg-white p-6 rounded-xl border border-slate-200">
+           <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Mailgun Activity</h3>
            <div className="space-y-2">
              {mailgunEvents.slice(0, 8).map((e: any) => (
-               <div key={e.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                 <span className="text-xs font-bold text-slate-600 truncate">{e.payloadSummary}</span>
-                 <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-lg shrink-0 ml-3 ${
-                   e.status === 'sent' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
-                 }`}>{e.status}</span>
+               <div key={e.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                 <span className="text-xs font-medium text-slate-600 truncate">{e.payloadSummary}</span>
+                 <span className={`text-xs font-medium px-2 py-1 rounded-lg shrink-0 ml-3 ${
+                   e.status === 'sent' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
+                 }`}>{humanize(e.status)}</span>
                </div>
              ))}
            </div>
@@ -1138,9 +1156,9 @@ const Settings: React.FC = () => {
        )}
 
        {showSlackModal && (
-         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-6">
-           <div className="bg-white rounded-3xl p-10 max-w-lg w-full shadow-2xl">
-             <h3 className="text-xl font-black text-slate-800 mb-2">Connect Slack</h3>
+         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+           <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
+             <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Slack</h3>
              <p className="text-sm text-slate-500 font-medium mb-6">
                In Slack, create an{' '}
                <a href="https://api.slack.com/messaging/webhooks" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
@@ -1148,17 +1166,17 @@ const Settings: React.FC = () => {
                </a>{' '}
                for the channel you want notifications in, then paste the URL below.
              </p>
-             {slackError && <p className="text-xs font-bold text-rose-500 mb-4">{slackError}</p>}
+             {slackError && <p className="text-xs font-medium text-rose-600 mb-4">{slackError}</p>}
              <input
                value={slackWebhookUrl}
                onChange={(e) => setSlackWebhookUrl(e.target.value)}
                placeholder="https://hooks.slack.com/services/…"
-               className="w-full px-5 py-4 bg-slate-50 rounded-2xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400 mb-6"
+               className="field mb-6"
              />
              <div className="flex gap-3">
                <button
                  onClick={() => setShowSlackModal(false)}
-                 className="flex-1 py-3 bg-slate-50 text-slate-600 rounded-xl font-black text-xs uppercase tracking-widest"
+                 className="btn btn-secondary flex-1"
                >
                  Cancel
                </button>
@@ -1170,7 +1188,7 @@ const Settings: React.FC = () => {
                      onError: (e: any) => setSlackError(e.message || 'Failed to connect Slack'),
                    })
                  }
-                 className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest disabled:opacity-50"
+                 className="btn btn-primary flex-1"
                >
                  {connectSlack.isPending ? 'Connecting…' : 'Connect'}
                </button>
@@ -1180,9 +1198,9 @@ const Settings: React.FC = () => {
        )}
 
        {showMailgunModal && (
-         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-6">
-           <div className="bg-white rounded-3xl p-10 max-w-lg w-full shadow-2xl">
-             <h3 className="text-xl font-black text-slate-800 mb-2">Connect Mailgun</h3>
+         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+           <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
+             <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Mailgun</h3>
              <p className="text-sm text-slate-500 font-medium mb-6">
                Paste your{' '}
                <a href="https://app.mailgun.com/app/account/security/api_keys" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
@@ -1190,32 +1208,32 @@ const Settings: React.FC = () => {
                </a>{' '}
                and sending domain to enable transactional email delivery (leave requests, payslips, etc.).
              </p>
-             {mailgunError && <p className="text-xs font-bold text-rose-500 mb-4">{mailgunError}</p>}
+             {mailgunError && <p className="text-xs font-medium text-rose-600 mb-4">{mailgunError}</p>}
              <div className="space-y-3 mb-6">
                <input
                  value={mailgunApiKey}
                  onChange={(e) => setMailgunApiKey(e.target.value)}
                  placeholder="Mailgun API Key"
                  type="password"
-                 className="w-full px-5 py-4 bg-slate-50 rounded-2xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+                 className="field"
                />
                <input
                  value={mailgunDomain}
                  onChange={(e) => setMailgunDomain(e.target.value)}
                  placeholder="mg.yourcompany.com"
-                 className="w-full px-5 py-4 bg-slate-50 rounded-2xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+                 className="field"
                />
                <input
                  value={mailgunFrom}
                  onChange={(e) => setMailgunFrom(e.target.value)}
                  placeholder="From address (optional) — hr@yourcompany.com"
-                 className="w-full px-5 py-4 bg-slate-50 rounded-2xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+                 className="field"
                />
              </div>
              <div className="flex gap-3">
                <button
                  onClick={() => setShowMailgunModal(false)}
-                 className="flex-1 py-3 bg-slate-50 text-slate-600 rounded-xl font-black text-xs uppercase tracking-widest"
+                 className="btn btn-secondary flex-1"
                >
                  Cancel
                </button>
@@ -1230,7 +1248,7 @@ const Settings: React.FC = () => {
                      }
                    )
                  }
-                 className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest disabled:opacity-50"
+                 className="btn btn-primary flex-1"
                >
                  {connectMailgun.isPending ? 'Connecting…' : 'Connect'}
                </button>
@@ -1242,28 +1260,28 @@ const Settings: React.FC = () => {
   );
 
   const renderAudit = () => {
-    const severityColor = (sev: string) => sev === 'warning' ? 'text-amber-600' : 'text-slate-600';
+    const severityColor = (sev: string) => sev === 'warning' ? 'text-amber-700' : 'text-slate-600';
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
          <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
             <div>
-               <h2 className="text-2xl font-black text-slate-800">Security Audit Logs</h2>
+               <h2 className="text-xl font-semibold text-slate-900">Security Audit Logs</h2>
                <p className="text-sm text-slate-500 font-medium">Immutable record of administrative actions across the org (latest 200).</p>
             </div>
             <div className="flex gap-3">
                <div className="relative">
-                  <Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
+                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input
                     value={auditSearch}
                     onChange={(e) => setAuditSearch(e.target.value)}
                     placeholder="Search actor, action, details..."
-                    className="pl-10 pr-4 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold text-xs outline-none w-56"
+                    className="field pl-12 w-56"
                   />
                </div>
                <select
                  value={auditModule}
                  onChange={(e) => setAuditModule(e.target.value)}
-                 className="px-4 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-widest outline-none"
+                 className="field w-auto"
                >
                  <option value="">All Modules</option>
                  {AUDIT_MODULES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -1275,57 +1293,57 @@ const Settings: React.FC = () => {
                    setIsExportingAudit(false);
                  }}
                  disabled={isExportingAudit}
-                 className="px-6 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-indigo-100 transition-all flex items-center gap-2 disabled:opacity-50 shrink-0"
+                 className="btn btn-secondary shrink-0"
                >
                   <Download size={16} /> {isExportingAudit ? 'Exporting...' : 'Export CSV'}
                </button>
             </div>
          </div>
 
-         <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
+         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
                <table className="w-full text-left">
-                  <thead className="bg-slate-50/50 text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                  <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
                      <tr>
-                        <th className="px-10 py-5">Timestamp</th>
-                        <th className="px-8 py-5">Actor</th>
-                        <th className="px-8 py-5">Action</th>
-                        <th className="px-8 py-5">Module</th>
-                        <th className="px-8 py-5">IP Address</th>
-                        <th className="px-10 py-5">Details</th>
+                        <th className="px-6 py-3">Timestamp</th>
+                        <th className="px-6 py-3">Actor</th>
+                        <th className="px-6 py-3">Action</th>
+                        <th className="px-6 py-3">Module</th>
+                        <th className="px-6 py-3">IP Address</th>
+                        <th className="px-6 py-3">Details</th>
                      </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-slate-200">
                      {isAuditLoading ? (
-                       <tr><td colSpan={6} className="py-16 text-center"><Loader2 className="animate-spin text-indigo-500 mx-auto" /></td></tr>
+                       <tr><td colSpan={6} className="py-12 text-center"><Loader2 className="animate-spin text-indigo-600 mx-auto" /></td></tr>
                      ) : auditLogs?.length ? auditLogs.map((log: any) => (
                        <tr key={log.id} className="hover:bg-slate-50/50 transition-all group">
-                          <td className="px-10 py-5">
-                             <span className="text-xs font-bold text-slate-500 font-mono whitespace-nowrap">{new Date(log.createdAt).toLocaleString()}</span>
+                          <td className="px-6 py-3">
+                             <span className="text-xs font-medium text-slate-500 font-mono whitespace-nowrap">{new Date(log.createdAt).toLocaleString()}</span>
                           </td>
-                          <td className="px-8 py-5">
+                          <td className="px-6 py-3">
                              <div className="flex items-center gap-2">
-                                <div className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-md flex items-center justify-center text-[10px] font-black shrink-0">
+                                <div className="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-sm flex items-center justify-center text-xs font-semibold shrink-0">
                                    {log.actorName?.[0] || '?'}
                                 </div>
-                                <span className="text-xs font-black text-slate-700 whitespace-nowrap">{log.actorName}</span>
+                                <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{log.actorName}</span>
                              </div>
                           </td>
-                          <td className="px-8 py-5">
-                             <span className={`text-xs font-bold ${severityColor(log.severity)}`}>{log.action}</span>
+                          <td className="px-6 py-3">
+                             <span className={`text-xs font-medium ${severityColor(log.severity)}`}>{log.action}</span>
                           </td>
-                          <td className="px-8 py-5">
-                             <span className="px-2 py-0.5 bg-slate-100 text-slate-400 rounded text-[9px] font-black uppercase whitespace-nowrap">{log.module || '—'}</span>
+                          <td className="px-6 py-3">
+                             <span className="px-2 py-1 bg-slate-100 text-slate-500 rounded-sm text-xs font-medium whitespace-nowrap">{log.module || '—'}</span>
                           </td>
-                          <td className="px-8 py-5">
-                             <span className="text-xs font-medium text-slate-400 font-mono">{log.ipAddress || '—'}</span>
+                          <td className="px-6 py-3">
+                             <span className="text-xs font-medium text-slate-500 font-mono">{log.ipAddress || '—'}</span>
                           </td>
-                          <td className="px-10 py-5 max-w-xs">
+                          <td className="px-6 py-3 max-w-xs">
                              <span className="text-xs font-medium text-slate-500 line-clamp-1" title={log.details}>{log.details || '—'}</span>
                           </td>
                        </tr>
                      )) : (
-                       <tr><td colSpan={6} className="py-16 text-center text-sm font-bold text-slate-400">No audit activity matches these filters yet.</td></tr>
+                       <tr><td colSpan={6} className="py-12 text-center text-sm font-medium text-slate-500">No audit activity matches these filters yet.</td></tr>
                      )}
                   </tbody>
                </table>
@@ -1336,12 +1354,12 @@ const Settings: React.FC = () => {
   };
 
   const renderSecurity = () => {
-    if (isSettingsLoading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-500" size={32} /></div>;
+    if (isSettingsLoading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-indigo-600" size={24} /></div>;
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
         <div className="flex justify-between items-end">
           <div>
-            <h2 className="text-2xl font-black text-slate-800">Security & Privacy</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Security & Privacy</h2>
             <p className="text-sm text-slate-500 font-medium">Configure access controls, MFA requirements, and password policies.</p>
           </div>
           <button
@@ -1351,20 +1369,20 @@ const Settings: React.FC = () => {
               sessionTimeoutMins: settings?.sessionTimeoutMins || 60
             })}
             disabled={updateSettingsMutation.isPending}
-            className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2"
+            className="btn btn-primary"
           >
-            {updateSettingsMutation.isPending ? <span className="flex items-center gap-2 animate-pulse"><Loader2 className="animate-spin" size={16} /> Saving...</span> : 'Save Changes'}
+            {updateSettingsMutation.isPending ? <span className="flex items-center gap-2"><Loader2 className="animate-spin" size={16} /> Saving...</span> : 'Save Changes'}
           </button>
         </div>
 
-        <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10 space-y-8">
-          <div className="flex items-center justify-between p-6 border-2 border-slate-100 rounded-2xl">
+        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+          <div className="flex items-center justify-between p-6 border-2 border-slate-200 rounded-lg">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center">
-                <ShieldCheck size={24} />
+              <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center">
+                <ShieldCheck size={20} />
               </div>
               <div>
-                <h4 className="font-bold text-slate-800">Require Two-Factor Authentication (2FA)</h4>
+                <h4 className="font-semibold text-slate-900">Require Two-Factor Authentication (2FA)</h4>
                 <p className="text-xs font-medium text-slate-500">Enforce MFA for all admin and employee accounts.</p>
               </div>
             </div>
@@ -1378,21 +1396,21 @@ const Settings: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Password Minimum Length</label>
+              <label className="label">Password Minimum Length</label>
               <input
                 type="number"
                 value={settings?.passwordMinLength || 12}
                 onChange={(e) => updateSettingsMutation.mutate({ passwordMinLength: parseInt(e.target.value) })}
-                className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Session Timeout (Minutes)</label>
+              <label className="label">Session Timeout (Minutes)</label>
               <input
                 type="number"
                 value={settings?.sessionTimeoutMins || 60}
                 onChange={(e) => updateSettingsMutation.mutate({ sessionTimeoutMins: parseInt(e.target.value) })}
-                className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+                className="field"
               />
             </div>
           </div>
@@ -1402,7 +1420,7 @@ const Settings: React.FC = () => {
   };
 
   const renderNotifications = () => {
-    if (isSettingsLoading) return <div className="flex justify-center py-20"><Loader2 className="animate-spin text-indigo-500" size={32} /></div>;
+    if (isSettingsLoading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-indigo-600" size={24} /></div>;
 
     const NOTIF_ROWS: { key: string; label: string; desc: string; icon: React.ReactNode }[] = [
       { key: 'notifyLeaveRequests', label: 'Leave Requests', desc: 'Alert HR/Managers when an employee submits or updates a leave request.', icon: <Calendar size={20} /> },
@@ -1413,23 +1431,23 @@ const Settings: React.FC = () => {
     ];
 
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">Notification Preferences</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Notification Preferences</h2>
           <p className="text-sm text-slate-500 font-medium">Choose which events trigger notifications for your admin team.</p>
         </div>
 
-        <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10 space-y-6">
+        <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
           {NOTIF_ROWS.map((row) => {
             const enabled = !!(settings as any)?.[row.key];
             return (
-              <div key={row.key} className="flex items-center justify-between p-6 border-2 border-slate-100 rounded-2xl">
+              <div key={row.key} className="flex items-center justify-between p-6 border-2 border-slate-200 rounded-lg">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center">
+                  <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
                     {row.icon}
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-800">{row.label}</h4>
+                    <h4 className="font-semibold text-slate-900">{row.label}</h4>
                     <p className="text-xs font-medium text-slate-500">{row.desc}</p>
                   </div>
                 </div>
@@ -1453,15 +1471,15 @@ const Settings: React.FC = () => {
     const draft = templateDraft || { subject: selected?.subject || '', body: selected?.body || '' };
 
     return (
-      <div className="space-y-10">
+      <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">Email Templates</h2>
-          <p className="text-sm text-slate-500 font-medium">Customize the transactional emails ZenHR sends on your behalf. Use <code className="px-1 bg-slate-100 rounded text-indigo-600">{'{{variables}}'}</code> to personalize.</p>
+          <h2 className="text-xl font-semibold text-slate-900">Email Templates</h2>
+          <p className="text-sm text-slate-500 font-medium">Customize the transactional emails ZenHR sends on your behalf. Use <code className="px-1 bg-slate-100 rounded-sm text-indigo-600">{'{{variables}}'}</code> to personalize.</p>
         </div>
 
-        {isTemplatesLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-4 space-y-2 h-fit">
+        {isTemplatesLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 h-fit">
               {emailTemplates?.map((t: any) => (
                 <button
                   key={t.key}
@@ -1469,21 +1487,21 @@ const Settings: React.FC = () => {
                     setSelectedTemplateKey(t.key);
                     setTemplateDraft(null);
                   }}
-                  className={`w-full text-left px-5 py-4 rounded-2xl transition-all ${activeKey === t.key ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-600 hover:bg-slate-50'}`}
+                  className={`w-full text-left px-4 py-4 rounded-lg transition-all ${activeKey === t.key ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
                 >
-                  <span className="font-black text-sm block">{t.name}</span>
-                  <span className={`text-[10px] uppercase font-black tracking-widest ${activeKey === t.key ? 'text-indigo-200' : 'text-slate-400'}`}>{t.key}</span>
+                  <span className="font-semibold text-sm block">{t.name}</span>
+                  <span className={`text-xs font-medium ${activeKey === t.key ? 'text-indigo-200' : 'text-slate-500'}`}>{t.key}</span>
                 </button>
               ))}
             </div>
 
-            <div className="lg:col-span-2 bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10 space-y-6">
+            <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6 space-y-6">
               {!selected ? (
-                <p className="text-sm font-bold text-slate-400 text-center py-16">Select a template to edit.</p>
+                <p className="text-sm font-medium text-slate-500 text-center py-12">Select a template to edit.</p>
               ) : (
                 <>
                   <div className="flex justify-between items-start gap-3">
-                    <h3 className="text-lg font-black text-slate-800">{selected.name}</h3>
+                    <h3 className="text-base font-semibold text-slate-900">{selected.name}</h3>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={async () => {
@@ -1498,9 +1516,9 @@ const Settings: React.FC = () => {
                           }
                         }}
                         disabled={isTestingTemplate}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-slate-100 text-slate-700 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 disabled:opacity-50"
+                        className="btn btn-secondary"
                       >
-                        <Mail size={14} /> {isTestingTemplate ? 'Sending…' : 'Send Test'}
+                        <Mail size={16} /> {isTestingTemplate ? 'Sending…' : 'Send Test'}
                       </button>
                       <button
                         onClick={() => updateEmailTemplate.mutate({
@@ -1508,27 +1526,27 @@ const Settings: React.FC = () => {
                           data: { subject: draft.subject, body: draft.body },
                         })}
                         disabled={updateEmailTemplate.isPending}
-                        className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-indigo-700 disabled:opacity-50"
+                        className="btn btn-primary"
                       >
-                        <Save size={14} /> {updateEmailTemplate.isPending ? 'Saving...' : 'Save Template'}
+                        <Save size={16} /> {updateEmailTemplate.isPending ? 'Saving...' : 'Save Template'}
                       </button>
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Subject</label>
+                    <label className="label">Subject</label>
                     <input
                       value={draft.subject}
                       onChange={(e) => setTemplateDraft({ ...draft, subject: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+                      className="field"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Body</label>
+                    <label className="label">Body</label>
                     <textarea
                       rows={12}
                       value={draft.body}
                       onChange={(e) => setTemplateDraft({ ...draft, body: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-sm leading-relaxed resize-none"
+                      className="field resize-none"
                     />
                   </div>
                 </>
@@ -1547,24 +1565,24 @@ const Settings: React.FC = () => {
   };
 
   const renderWorkflows = () => (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">HR Workflows & Automations</h2>
+          <h2 className="text-xl font-semibold text-slate-900">HR Workflows & Automations</h2>
           <p className="text-sm text-slate-500 font-medium">Configure automated task pipelines for onboarding and offboarding.</p>
         </div>
       </div>
 
-      {isWorkflowsLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : (
+      {isWorkflowsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {workflows?.map((wf: any) => {
             const isExpanded = expandedWorkflowKey === wf.key;
             return (
-              <div key={wf.key} className="bg-white rounded-[2.5rem] border border-slate-200 hover:border-indigo-300 hover:shadow-lg transition-all relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-[100px] -z-10" />
-                <div className="p-8">
+              <div key={wf.key} className="bg-white rounded-xl border border-slate-200 hover:border-indigo-300 transition-all relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-xl -z-10" />
+                <div className="p-6">
                   <div className="flex justify-between items-start mb-6">
-                    <Workflow className="text-indigo-500" size={32} />
+                    <Workflow className="text-indigo-600" size={24} />
                     <button
                       onClick={() => updateWorkflow.mutate({ key: wf.key, data: { enabled: !wf.enabled } })}
                       className={`w-12 h-7 rounded-full transition-colors relative shrink-0 ${wf.enabled ? 'bg-indigo-500' : 'bg-slate-200'}`}
@@ -1573,11 +1591,11 @@ const Settings: React.FC = () => {
                       <div className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-transform ${wf.enabled ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </div>
-                  <h3 className="text-xl font-black text-slate-800 mb-2">{wf.name}</h3>
+                  <h3 className="text-base font-semibold text-slate-900 mb-2">{wf.name}</h3>
                   <p className="text-xs font-medium text-slate-500 mb-6">{wf.description}</p>
-                  <button onClick={() => openWorkflow(wf)} className="text-[10px] font-black uppercase tracking-widest text-indigo-600 flex items-center gap-2">
+                  <button onClick={() => openWorkflow(wf)} className="btn-link">
                     {isExpanded ? 'Close Pipeline' : 'Edit Pipeline'}
-                    {isExpanded ? <ChevronDown size={14} /> : <ArrowRight size={14} />}
+                    {isExpanded ? <ChevronDown size={16} /> : <ArrowRight size={16} />}
                   </button>
                 </div>
 
@@ -1587,24 +1605,24 @@ const Settings: React.FC = () => {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden border-t border-slate-100 bg-slate-50/50"
+                      className="overflow-hidden border-t border-slate-200 bg-slate-50/50"
                     >
                       <div className="p-6 space-y-3">
                         {workflowStepsDraft.map((step, i) => (
-                          <div key={step.id} className="flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-100">
-                            <ListChecks size={14} className="text-indigo-400 shrink-0" />
+                          <div key={step.id} className="flex items-center gap-2 bg-white p-3 rounded-lg border border-slate-200">
+                            <ListChecks size={16} className="text-indigo-600 shrink-0" />
                             <input
                               value={step.name}
                               onChange={(e) => setWorkflowStepsDraft((prev) => prev.map((s, idx) => idx === i ? { ...s, name: e.target.value } : s))}
-                              className="flex-1 text-xs font-bold text-slate-700 outline-none min-w-0"
+                              className="flex-1 text-xs font-medium text-slate-700 min-w-0"
                             />
                             <input
                               value={step.assignee}
                               onChange={(e) => setWorkflowStepsDraft((prev) => prev.map((s, idx) => idx === i ? { ...s, assignee: e.target.value } : s))}
-                              className="w-28 text-[10px] font-black text-indigo-500 uppercase text-right outline-none shrink-0"
+                              className="w-28 text-xs font-medium text-indigo-600 text-right shrink-0"
                             />
-                            <button onClick={() => setWorkflowStepsDraft((prev) => prev.filter((_, idx) => idx !== i))} className="text-slate-300 hover:text-rose-500 shrink-0">
-                              <X size={14} />
+                            <button onClick={() => setWorkflowStepsDraft((prev) => prev.filter((_, idx) => idx !== i))} className="text-slate-400 hover:text-rose-600 shrink-0">
+                              <X size={16} />
                             </button>
                           </div>
                         ))}
@@ -1614,13 +1632,13 @@ const Settings: React.FC = () => {
                             value={newStepName}
                             onChange={(e) => setNewStepName(e.target.value)}
                             placeholder="New step..."
-                            className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none min-w-0"
+                            className="field flex-1 min-w-0"
                           />
                           <input
                             value={newStepAssignee}
                             onChange={(e) => setNewStepAssignee(e.target.value)}
                             placeholder="Assignee"
-                            className="w-28 px-3 py-2 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none shrink-0"
+                            className="field w-28 shrink-0"
                           />
                           <button
                             onClick={() => {
@@ -1629,18 +1647,18 @@ const Settings: React.FC = () => {
                               setNewStepName('');
                               setNewStepAssignee('');
                             }}
-                            className="px-3 py-2 bg-slate-800 text-white rounded-xl shrink-0"
+                            className="btn btn-primary btn-sm shrink-0"
                           >
-                            <Plus size={14} />
+                            <Plus size={16} />
                           </button>
                         </div>
 
                         <button
                           onClick={() => updateWorkflow.mutate({ key: wf.key, data: { steps: workflowStepsDraft } })}
                           disabled={updateWorkflow.isPending}
-                          className="w-full flex items-center justify-center gap-2 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-700 disabled:opacity-50"
+                          className="btn btn-primary w-full"
                         >
-                          <Save size={14} /> {updateWorkflow.isPending ? 'Saving...' : 'Save Pipeline'}
+                          <Save size={16} /> {updateWorkflow.isPending ? 'Saving...' : 'Save Pipeline'}
                         </button>
                       </div>
                     </motion.div>
@@ -1653,17 +1671,17 @@ const Settings: React.FC = () => {
       )}
 
       {/* Execution History Panel */}
-      <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <button
           onClick={() => setShowExecutionLog((v) => !v)}
-          className="w-full flex items-center justify-between px-10 py-6 hover:bg-slate-50 transition-colors"
+          className="btn btn-ghost w-full"
         >
           <div className="flex items-center gap-3">
-            <History className="text-indigo-500" size={20} />
-            <h3 className="font-black text-slate-800 text-sm">Execution History</h3>
-            <span className="text-[10px] text-slate-400 font-medium">(last 20 runs)</span>
+            <History className="text-indigo-600" size={20} />
+            <h3 className="font-semibold text-slate-900 text-sm">Execution History</h3>
+            <span className="text-xs text-slate-500 font-medium">(last 20 runs)</span>
           </div>
-          <ChevronDown size={16} className={`text-slate-400 transition-transform ${showExecutionLog ? 'rotate-180' : ''}`} />
+          <ChevronDown size={16} className={`text-slate-500 transition-transform ${showExecutionLog ? 'rotate-180' : ''}`} />
         </button>
         <AnimatePresence>
           {showExecutionLog && (
@@ -1671,17 +1689,17 @@ const Settings: React.FC = () => {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden border-t border-slate-100"
+              className="overflow-hidden border-t border-slate-200"
             >
-              <div className="p-8 space-y-4">
+              <div className="p-6 space-y-4">
                 <div className="flex items-center gap-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Filter by Workflow:
                   </label>
                   <select
                     value={executionLogKey ?? ''}
                     onChange={(e) => setExecutionLogKey(e.target.value || undefined)}
-                    className="px-4 py-2 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-widest outline-none"
+                    className="field w-auto"
                   >
                     <option value="">All Workflows</option>
                     {workflows?.map((wf: any) => (
@@ -1690,15 +1708,15 @@ const Settings: React.FC = () => {
                   </select>
                 </div>
                 {isExecutionsLoading ? (
-                  <div className="flex justify-center py-10"><Loader2 className="animate-spin text-indigo-500" size={24} /></div>
+                  <div className="flex justify-center py-6"><Loader2 className="animate-spin text-indigo-600" size={20} /></div>
                 ) : workflowExecutions?.length === 0 || !workflowExecutions ? (
-                  <p className="text-sm font-bold text-slate-400 text-center py-10">No executions recorded yet.</p>
+                  <p className="text-sm font-medium text-slate-500 text-center py-6">No executions recorded yet.</p>
                 ) : (
                   <div className="space-y-2">
                     {workflowExecutions.map((exec: any) => (
                       <div
                         key={exec.id}
-                        className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100"
+                        className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span className={`w-2 h-2 rounded-full shrink-0 ${
@@ -1707,21 +1725,21 @@ const Settings: React.FC = () => {
                             'bg-amber-400'
                           }`} />
                           <div className="min-w-0">
-                            <p className="text-xs font-black text-slate-700 truncate">{exec.workflowName ?? exec.workflowKey}</p>
+                            <p className="text-xs font-semibold text-slate-700 truncate">{exec.workflowName ?? exec.workflowKey}</p>
                             {exec.triggerEvent && (
-                              <p className="text-[10px] font-medium text-slate-400 truncate">{exec.triggerEvent}</p>
+                              <p className="text-xs font-medium text-slate-500 truncate">{exec.triggerEvent}</p>
                             )}
                           </div>
                         </div>
                         <div className="flex items-center gap-4 shrink-0 ml-4">
-                          <span className={`px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded-lg ${
-                            exec.status === 'completed' ? 'bg-emerald-50 text-emerald-600' :
+                          <span className={`px-2 py-1 text-xs font-medium rounded-lg ${
+                            exec.status === 'completed' ? 'bg-emerald-50 text-emerald-700' :
                             exec.status === 'failed' ? 'bg-rose-50 text-rose-600' :
-                            'bg-amber-50 text-amber-600'
+                            'bg-amber-50 text-amber-700'
                           }`}>
-                            {exec.status}
+                            {humanize(exec.status)}
                           </span>
-                          <span className="text-[10px] font-mono text-slate-400 whitespace-nowrap">
+                          <span className="text-xs font-mono text-slate-500 whitespace-nowrap">
                             {new Date(exec.createdAt).toLocaleString()}
                           </span>
                         </div>
@@ -1738,23 +1756,23 @@ const Settings: React.FC = () => {
   );
 
   const renderApi = () => (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">API Access & Webhooks</h2>
+          <h2 className="text-xl font-semibold text-slate-900">API Access & Webhooks</h2>
           <p className="text-sm text-slate-500 font-medium">Manage developer API keys and real-time event webhooks.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10 space-y-8">
-        <h3 className="font-black text-slate-800 text-lg">Generate New Key</h3>
+      <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
+        <h3 className="font-semibold text-slate-900 text-base">Generate New Key</h3>
         <div className="flex gap-4">
           <input
             type="text"
             placeholder="Key Description (e.g., Zapier Integration)"
             value={newKeyName}
             onChange={(e) => setNewKeyName(e.target.value)}
-            className="flex-1 px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+            className="field flex-1"
           />
           <button
             onClick={() => {
@@ -1764,25 +1782,25 @@ const Settings: React.FC = () => {
               }
             }}
             disabled={createApiKeyMutation.isPending || !newKeyName}
-            className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-colors"
+            className="btn btn-primary"
           >
             {createApiKeyMutation.isPending ? 'Generating...' : 'Create Key'}
           </button>
         </div>
 
-        <div className="mt-8">
-          <h3 className="font-black text-slate-800 text-lg mb-6">Active API Keys</h3>
+        <div className="mt-6">
+          <h3 className="font-semibold text-slate-900 text-base mb-6">Active API Keys</h3>
           {isKeysLoading ? (
-            <Loader2 className="animate-spin text-indigo-500" />
+            <Loader2 className="animate-spin text-indigo-600" />
           ) : (
             <div className="space-y-4">
               {apiKeys?.length === 0 && <p className="text-sm font-medium text-slate-500">No active API keys found.</p>}
               {apiKeys?.map((key: any) => (
-                <div key={key.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <div key={key.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl border border-slate-200">
                   <div className="flex items-center gap-4">
-                    <KeyRound className="text-indigo-500" size={24} />
+                    <KeyRound className="text-indigo-600" size={20} />
                     <div>
-                      <h4 className="font-bold text-slate-800">{key.name}</h4>
+                      <h4 className="font-semibold text-slate-900">{key.name}</h4>
                       <p className="text-xs font-mono font-medium text-slate-500 mt-1">
                         {key.key.substring(0, 8)}...{key.key.substring(key.key.length - 4)}
                       </p>
@@ -1795,10 +1813,10 @@ const Settings: React.FC = () => {
                         setCopiedKeyId(key.id);
                         setTimeout(() => setCopiedKeyId((c) => (c === key.id ? null : c)), 1500);
                       }}
-                      className="p-3 bg-white text-slate-400 hover:text-indigo-600 rounded-xl shadow-sm transition-colors border border-slate-200"
+                      className="p-3 bg-white text-slate-500 hover:text-indigo-600 rounded-lg transition-colors border border-slate-200"
                       title="Copy key"
                     >
-                      {copiedKeyId === key.id ? <CheckCheck size={16} className="text-emerald-500" /> : <Copy size={16} />}
+                      {copiedKeyId === key.id ? <CheckCheck size={16} className="text-emerald-700" /> : <Copy size={16} />}
                     </button>
                     <button
                       onClick={async () => {
@@ -1806,7 +1824,7 @@ const Settings: React.FC = () => {
                           deleteApiKeyMutation.mutate(key.id);
                         }
                       }}
-                      className="p-3 bg-white text-rose-400 hover:bg-rose-50 hover:text-rose-600 rounded-xl shadow-sm transition-colors border border-slate-200"
+                      className="btn btn-ghost btn-icon btn-sm"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -1821,10 +1839,10 @@ const Settings: React.FC = () => {
   );
 
   const renderData = () => (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div className="flex justify-between items-end">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">Data & Backup</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Data & Backup</h2>
           <p className="text-sm text-slate-500 font-medium">A snapshot of what's stored, and an on-demand export of your company's records.</p>
         </div>
         <button
@@ -1834,41 +1852,32 @@ const Settings: React.FC = () => {
             setIsExporting(false);
           }}
           disabled={isExporting}
-          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2 disabled:opacity-50"
+          className="btn btn-primary"
         >
           <Download size={16} /> {isExporting ? 'Preparing Export...' : 'Export Full Backup (JSON)'}
         </button>
       </div>
 
-      {isDataStatsLoading ? <Loader2 className="animate-spin text-indigo-500 mx-auto" /> : (
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-          {[
-            { label: 'Employees', value: dataStats?.employees ?? 0, sub: `${dataStats?.activeEmployees ?? 0} active`, icon: <Users size={22} /> },
-            { label: 'Departments', value: dataStats?.departments ?? 0, icon: <Globe size={22} /> },
-            { label: 'Locations', value: dataStats?.locations ?? 0, icon: <MapPin size={22} /> },
-            { label: 'Documents', value: dataStats?.documents ?? 0, icon: <FileText size={22} /> },
-            { label: 'Payroll Runs', value: dataStats?.payrollRuns ?? 0, icon: <Zap size={22} /> },
-            { label: 'Job Requisitions', value: dataStats?.jobRequisitions ?? 0, icon: <LayoutGrid size={22} /> },
-          ].map((stat) => (
-            <div key={stat.label} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-              <div className="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mb-6">
-                {stat.icon}
-              </div>
-              <p className="text-3xl font-black text-slate-800">{stat.value.toLocaleString()}</p>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{stat.label}</p>
-              {stat.sub && <p className="text-[10px] font-bold text-emerald-500 mt-1">{stat.sub}</p>}
-            </div>
-          ))}
-        </div>
+      {isDataStatsLoading ? <Loader2 className="animate-spin text-indigo-600 mx-auto" /> : (
+        <StatStrip
+          items={[
+            { label: 'Employees', value: dataStats?.employees ?? 0, sub: `${dataStats?.activeEmployees ?? 0} active` },
+            { label: 'Departments', value: dataStats?.departments ?? 0 },
+            { label: 'Locations', value: dataStats?.locations ?? 0 },
+            { label: 'Documents', value: dataStats?.documents ?? 0 },
+            { label: 'Payroll Runs', value: dataStats?.payrollRuns ?? 0 },
+            { label: 'Job Requisitions', value: dataStats?.jobRequisitions ?? 0 },
+          ].map((s) => ({ label: s.label, value: s.value.toLocaleString(), hint: s.sub }))}
+        />
       )}
 
-      <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10 flex items-center gap-6">
-        <div className="w-14 h-14 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center shrink-0">
-          <HardDrive size={26} />
+      <div className="bg-white rounded-xl border border-slate-200 p-6 flex items-center gap-6">
+        <div className="w-14 h-14 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center shrink-0">
+          <HardDrive size={24} />
         </div>
         <div>
-          <h4 className="font-bold text-slate-800">About this export</h4>
-          <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
+          <h4 className="font-semibold text-slate-900">About this export</h4>
+          <p className="text-xs font-medium text-slate-500 mt-1">
             Downloads a sanitized JSON snapshot of company profile, settings, employees, departments, locations, roles, and payroll runs.
             Password hashes and raw document files are never included. Every export is recorded in the Audit Logs.
           </p>
@@ -1879,11 +1888,11 @@ const Settings: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-24 px-4 min-h-[60vh]">
-        <div className="w-28 h-28 bg-indigo-50 rounded-full flex items-center justify-center mb-8 border-4 border-white shadow-xl shadow-indigo-100/50">
-          <ShieldCheck size={44} className="text-indigo-300" />
+      <div className="flex flex-col items-center justify-center text-center py-12 px-4 min-h-[60vh]">
+        <div className="w-28 h-28 bg-indigo-50 rounded-full flex items-center justify-center mb-6 border-4 border-white">
+          <ShieldCheck size={24} className="text-indigo-300" />
         </div>
-        <h2 className="text-2xl font-black text-slate-800 mb-3 tracking-tight">Org Setup is Admin-Only</h2>
+        <h2 className="text-xl font-semibold text-slate-900 mb-3">Org Setup is Admin-Only</h2>
         <p className="text-slate-500 font-medium max-w-md">
           Company profile, roles &amp; permissions, integrations, and other organization-wide settings are managed by your Super Admin or HR Admin. Reach out to them if something needs to change.
         </p>
@@ -1892,45 +1901,30 @@ const Settings: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-10 min-h-[calc(100vh-160px)] pb-20">
+    <div className="flex flex-col lg:flex-row gap-6 pb-12">
        {/* Settings Sidebar */}
-       <aside className="lg:w-80 shrink-0">
-          <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden sticky top-8">
-             <div className="p-8 border-b border-slate-100 bg-slate-50/50">
-                <div className="flex items-center gap-4 mb-1">
-                   <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg">
-                      <Sliders size={20} />
-                   </div>
-                   <h1 className="text-xl font-black text-slate-800 tracking-tighter">Control Center</h1>
-                </div>
-                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Configuration Suite</p>
-             </div>
-
-             <nav className="p-4 space-y-8 py-8">
-                {['General', 'Automation', 'Communications', 'Compliance', 'Advanced'].map(group => (
-                  <div key={group}>
-                     <h4 className="px-4 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3">{group}</h4>
-                     <div className="space-y-1">
-                        {sections.filter(s => s.group === group).map(section => (
-                          <button
-                            key={section.id}
-                            onClick={() => setActiveSection(section.id)}
-                            className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all ${
-                              activeSection === section.id
-                                ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100'
-                                : 'text-slate-500 hover:bg-slate-50 hover:text-indigo-600'
-                            }`}
-                          >
-                             {section.icon}
-                             <span className="flex-1 text-left">{section.name}</span>
-                          </button>
-                        ))}
-                     </div>
-                  </div>
-                ))}
-             </nav>
-          </div>
-       </aside>
+      <nav aria-label="Settings" className="shrink-0 lg:w-48">
+        <h1 className="mb-6 text-2xl font-semibold text-slate-900">Settings</h1>
+        <div className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-4">
+          {['General', 'Automation', 'Communications', 'Compliance', 'Advanced'].map(group => (
+            <div key={group} className="flex gap-1 lg:block">
+              <h2 className="mb-1 hidden px-3 text-xs font-medium text-slate-500 lg:block">{group}</h2>
+              {sections.filter(s => s.group === group).map(section => (
+                <button
+                  key={section.id}
+                  onClick={() => setActiveSection(section.id)}
+                  aria-current={activeSection === section.id ? 'page' : undefined}
+                  className={`w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
+                    activeSection === section.id ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {section.name}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </nav>
 
        {/* Settings Content Area */}
        <main className="flex-1 min-w-0">

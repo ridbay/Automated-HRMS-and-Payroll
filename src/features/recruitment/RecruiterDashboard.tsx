@@ -1,5 +1,5 @@
+import { humanize } from '../../utils/humanize';
 import React from "react";
-import { motion } from "framer-motion";
 import {
   BarChart,
   Bar,
@@ -27,10 +27,12 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useNavigation } from "../../context/NavigationContext";
 import { useRecruitmentReport, useJobRequisitions } from "../../api/client";
+import { StatStrip } from "../../components/ui";
+import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
 
 const PRIORITY_STYLES: Record<string, string> = {
   High: "bg-rose-50 text-rose-600",
-  Medium: "bg-amber-50 text-amber-600",
+  Medium: "bg-amber-50 text-amber-700",
   Low: "bg-slate-50 text-slate-500",
 };
 
@@ -43,7 +45,7 @@ const RecruiterDashboard: React.FC = () => {
   if (reportLoading || reqLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <Loader2 className="animate-spin text-indigo-600" size={48} />
+        <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
   }
@@ -75,100 +77,81 @@ const RecruiterDashboard: React.FC = () => {
     {
       label: "Filled This Month",
       value: summary.filledThisMonth,
-      icon: <CheckCircle2 className="text-emerald-600" />,
+      icon: <CheckCircle2 className="text-emerald-700" />,
       bg: "bg-emerald-50",
     },
     {
       label: "Avg Days Open",
       value: summary.avgDaysOpen,
-      icon: <Clock className="text-amber-600" />,
+      icon: <Clock className="text-amber-700" />,
       bg: "bg-amber-50",
     },
     {
       label: "Avg Time to Fill",
       value: summary.avgTimeToFill === null ? "—" : `${summary.avgTimeToFill}d`,
-      icon: <TrendingUp className="text-violet-600" />,
-      bg: "bg-violet-50",
+      icon: <TrendingUp className="text-indigo-600" />,
+      bg: "bg-indigo-50",
     },
   ];
 
   return (
-    <div className="space-y-10 pb-20">
+    <div className="space-y-6 pb-12">
       {/* Header */}
       <section className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg">
-              <Briefcase size={20} />
-            </div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter uppercase">
-              Hiring Dashboard
+          <h1 className="text-2xl font-semibold text-slate-900">
+              Hiring
             </h1>
-          </div>
-          <p className="text-slate-500 font-medium italic">
+          <p className="mt-1 text-sm text-slate-500">
             Welcome, {user?.name || "Recruiter"}. Here's where hiring stands today.
           </p>
         </div>
         <button
           onClick={() => setActiveTab("recruitment")}
-          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all flex items-center gap-2"
+          className="btn btn-primary"
         >
           Open Hiring Tool <ArrowRight size={16} />
         </button>
       </section>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
-        {stats.map((s, i) => (
-          <motion.div
-            key={i}
-            whileHover={{ y: -5 }}
-            className="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm"
-          >
-            <div className={`w-10 h-10 ${s.bg} rounded-xl flex items-center justify-center mb-6 shadow-inner`}>
-              {s.icon}
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{s.label}</p>
-            <h4 className="text-2xl font-black text-slate-800 tracking-tighter">{s.value}</h4>
-          </motion.div>
-        ))}
-      </div>
+      <StatStrip items={stats.map((s) => ({ label: s.label, value: s.value }))} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
           {/* Open Positions */}
-          <section className="bg-white rounded-[3.5rem] border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-10 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-              <h3 className="text-xl font-black text-slate-800 tracking-tight">
+          <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
+              <h3 className="text-base font-semibold text-slate-900">
                 Open Positions ({openRequisitions.length})
               </h3>
               <button
                 onClick={() => setActiveTab("recruitment")}
-                className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline flex items-center gap-1"
+                className="btn-link"
               >
-                View All <ChevronRight size={14} />
+                View All <ChevronRight size={16} />
               </button>
             </div>
             {openRequisitions.length === 0 ? (
-              <div className="p-12 text-center text-slate-400">
-                <Briefcase size={32} className="mx-auto mb-2 opacity-40" />
-                <p className="text-xs font-bold">No open positions right now.</p>
+              <div className="p-6 text-center text-slate-500">
+                <Briefcase size={24} className="mx-auto mb-2 opacity-40" />
+                <p className="text-xs font-medium">No open positions right now.</p>
               </div>
             ) : (
-              <div className="divide-y divide-slate-50">
+              <div className="divide-y divide-slate-200">
                 {openRequisitions.slice(0, 6).map((req: any) => (
                   <div key={req.id} className="p-6 flex items-center justify-between gap-4 hover:bg-slate-50/50 transition-all">
                     <div className="min-w-0">
-                      <p className="text-sm font-black text-slate-800 truncate">{req.title}</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1 mt-1">
-                        {req.department} • <MapPin size={10} /> {req.location}
+                      <p className="text-sm font-semibold text-slate-900 truncate">{req.title}</p>
+                      <p className="text-xs font-medium text-slate-500 flex items-center gap-1 mt-1">
+                        {req.department} • <MapPin size={16} /> {req.location}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${PRIORITY_STYLES[req.priority] || "bg-slate-50 text-slate-500"}`}>
-                        {req.priority}
+                      <span className={`px-2 py-1 rounded-sm text-xs font-medium ${PRIORITY_STYLES[req.priority] || "bg-slate-50 text-slate-500"}`}>
+                        {humanize(req.priority)}
                       </span>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase whitespace-nowrap">
+                      <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
                         {req.daysOpen}d open
                       </span>
                     </div>
@@ -179,29 +162,29 @@ const RecruiterDashboard: React.FC = () => {
           </section>
 
           {/* Monthly Trend */}
-          <section className="bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm">
-            <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-8 flex items-center gap-3">
-              <TrendingUp className="text-emerald-600" size={18} /> Requisitions Opened vs Filled (6mo)
+          <section className="bg-white p-6 rounded-xl border border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900 mb-6 flex items-center gap-3">
+              <TrendingUp className="text-emerald-700" size={16} /> Requisitions Opened vs Filled (6mo)
             </h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={monthlyTrend}>
                   <defs>
                     <linearGradient id="openedG" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#6366f1" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                      <stop offset="5%" stopColor={CHART.primary} stopOpacity={0.15} />
+                      <stop offset="95%" stopColor={CHART.primary} stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="filledG" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor={CHART.positive} stopOpacity={0.15} />
+                      <stop offset="95%" stopColor={CHART.positive} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 800, fill: "#94a3b8" }} />
+                  <CartesianGrid vertical={false} stroke={CHART.grid} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={axisTick} />
                   <YAxis hide />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="opened" stroke="#6366f1" strokeWidth={2} fillOpacity={1} fill="url(#openedG)" name="Opened" />
-                  <Area type="monotone" dataKey="filled" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#filledG)" name="Filled" />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Area type="monotone" dataKey="opened" stroke={CHART.primary} strokeWidth={2} fillOpacity={1} fill="url(#openedG)" name="Opened" />
+                  <Area type="monotone" dataKey="filled" stroke={CHART.positive} strokeWidth={2} fillOpacity={1} fill="url(#filledG)" name="Filled" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -209,14 +192,14 @@ const RecruiterDashboard: React.FC = () => {
         </div>
 
         {/* Right col */}
-        <div className="space-y-10">
+        <div className="space-y-6">
           {/* Status Breakdown */}
-          <section className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6">
+          <section className="bg-white p-6 rounded-xl border border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-500 mb-6">
               Requisition Status
             </h3>
             {statusBreakdown.length === 0 ? (
-              <p className="text-xs text-slate-400 font-bold">No requisitions yet.</p>
+              <p className="text-xs text-slate-500 font-medium">No requisitions yet.</p>
             ) : (
               <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
@@ -226,14 +209,14 @@ const RecruiterDashboard: React.FC = () => {
                         <Cell key={`cell-${index}`} fill={entry.fill} strokeWidth={0} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip contentStyle={tooltipStyle} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
             )}
             <div className="flex flex-wrap gap-2 mt-4">
               {statusBreakdown.map((s: any, i: number) => (
-                <div key={i} className="flex items-center gap-1.5 text-[9px] font-black uppercase text-slate-500">
+                <div key={i} className="flex items-center gap-2 text-xs font-medium text-slate-500">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.fill }} />
                   {s.name} ({s.value})
                 </div>
@@ -242,19 +225,19 @@ const RecruiterDashboard: React.FC = () => {
           </section>
 
           {/* By Department */}
-          <section className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm">
-            <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-6">
+          <section className="bg-white p-6 rounded-xl border border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-500 mb-6">
               By Department
             </h3>
             {byDepartment.length === 0 ? (
-              <p className="text-xs text-slate-400 font-bold">No data yet.</p>
+              <p className="text-xs text-slate-500 font-medium">No data yet.</p>
             ) : (
               <div className="h-48">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={byDepartment} layout="vertical" margin={{ left: 10 }}>
                     <XAxis type="number" hide />
-                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={90} tick={{ fontSize: 10, fontWeight: 700, fill: "#64748b" }} />
-                    <Tooltip />
+                    <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={90} tick={axisTick} />
+                    <Tooltip contentStyle={tooltipStyle} />
                     <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={16}>
                       {byDepartment.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={entry.fill} />

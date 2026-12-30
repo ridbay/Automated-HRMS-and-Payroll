@@ -1,60 +1,26 @@
+import { EmptyNote, PageHeader, Section } from '../../components/ui';
+import { humanize } from '../../utils/humanize';
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Clock,
-  Play,
-  Square,
   MapPin,
   Calendar as CalendarIcon,
-  CheckCircle2,
   ChevronRight,
-  AlertCircle,
   Plus,
-  Filter,
   Download,
-  Search,
   Sun,
-  Moon,
-  Coffee,
-  Zap,
-  User,
-  ArrowRight,
   ChevronLeft,
-  LayoutGrid,
-  Table as TableIcon,
-  Activity,
-  PieChart as PieIcon,
   History,
-  Umbrella,
-  Map as MapIcon,
   Timer,
   BadgeCheck,
-  MoreHorizontal,
   X,
   FileText,
   CalendarDays,
   TrendingUp,
-  Laptop,
-  Utensils,
-  Wifi,
   WifiOff,
   PartyPopper,
-  Sparkles,
 } from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie,
-  AreaChart,
-  Area,
-} from "recharts";
 import { useMyAttendance, useClockIn, useClockOut, useOvertimeRequests, useSubmitOvertime } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 
@@ -351,210 +317,78 @@ const Attendance: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const clockTime = (iso: string) =>
+    new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
   const renderClock = () => (
-    <div className="space-y-10 max-w-5xl mx-auto pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        {/* Main Clock Interface */}
-        <section className="bg-white rounded-[4rem] border border-slate-200 shadow-sm p-12 flex flex-col items-center text-center relative overflow-hidden group">
-          <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Clock size={200} strokeWidth={1} />
-          </div>
+    <div className="grid grid-cols-1 items-start gap-6 pb-12 lg:grid-cols-3">
+      <section className="card flex flex-col items-center p-6 text-center lg:col-span-2">
+        <p className="mt-6 text-sm text-slate-500">
+          {currentTime.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+        </p>
+        <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">
+          {currentTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+        </p>
+        <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+          <span className={`h-2 w-2 rounded-full ${isClockedIn ? "bg-emerald-600" : "bg-slate-300"}`} />
+          {isClockedIn && activeSession?.clockIn
+            ? `Clocked in since ${clockTime(activeSession.clockIn)}, ${formatTimer(timer)}`
+            : "Not clocked in"}
+        </p>
+        <button
+          onClick={() => setShowClockModal(true)}
+          className={`btn mt-6 h-12 w-full max-w-xs ${isClockedIn ? "btn-danger" : "btn-primary"}`}
+        >
+          <Clock size={16} />
+          {isClockedIn ? "Clock out" : "Clock in"}
+        </button>
+        <p className="mb-6 mt-3 flex items-center gap-1 text-xs text-slate-500">
+          {isOnline ? <MapPin size={16} /> : <WifiOff size={16} className="text-rose-600" />}
+          {isOnline ? (location ? location.address : "Finding your location…") : "You’re offline"}
+        </p>
+      </section>
 
-          <div className="absolute top-4 right-8">
-            {isOnline ? (
-              <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-full text-emerald-600 border border-emerald-100">
-                <Wifi size={14} />{" "}
-                <span className="text-[10px] font-black uppercase tracking-widest">
-                  Online
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 px-4 py-2 bg-rose-50 rounded-full text-rose-600 border border-rose-100">
-                <WifiOff size={14} />{" "}
-                <span className="text-[10px] font-black uppercase tracking-widest">
-                  Offline Mode
-                </span>
-              </div>
-            )}
-          </div>
+      <div className="space-y-6">
+        <Section title="Today">
+          {todaySessions.length === 0 && <EmptyNote>No clock-ins yet.</EmptyNote>}
+          <ul className="space-y-3 text-sm">
+            {todaySessions.map((session: any) => (
+              <React.Fragment key={session.id}>
+                <li className="flex justify-between gap-4">
+                  <span>
+                    <span className="block font-medium text-slate-900">Clocked in</span>
+                    <span className="text-slate-500">{session.locationIn || "Unknown location"}</span>
+                  </span>
+                  <span className="tabular-nums text-slate-900">{clockTime(session.clockIn)}</span>
+                </li>
+                {session.clockOut && (
+                  <li className="flex justify-between gap-4">
+                    <span>
+                      <span className="block font-medium text-slate-900">Clocked out</span>
+                      <span className="text-slate-500">{session.workHours}h worked</span>
+                    </span>
+                    <span className="tabular-nums text-slate-900">{clockTime(session.clockOut)}</span>
+                  </li>
+                )}
+              </React.Fragment>
+            ))}
+          </ul>
+        </Section>
 
-          <div className="flex flex-col items-center gap-2 mb-10 mt-8">
-            <div
-              className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2 ${
-                isClockedIn
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-slate-100 text-slate-400"
-              }`}
-            >
-              <div
-                className={`w-2 h-2 rounded-full ${isClockedIn ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}`}
-              />
-              {isClockedIn && activeSession?.clockIn
-                ? `Clocked In since ${new Date(activeSession.clockIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                : "Clocked Out"}
+        <Section title="This month">
+          <dl className="space-y-3 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-500">Days present</dt>
+              <dd className="font-medium tabular-nums text-slate-900">
+                {presentDaysThisMonth} / {workingDaysElapsedThisMonth}
+              </dd>
             </div>
-            <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
-              {currentTime.toLocaleDateString("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              })}
-            </p>
-          </div>
-
-          <h2 className="text-7xl font-black text-slate-800 tracking-tighter mb-4 tabular-nums">
-            {currentTime.toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-            })}
-          </h2>
-
-          <div className="mb-12">
-            <p className="text-xl font-bold text-indigo-600 font-mono tracking-tight">
-              {isClockedIn ? formatTimer(timer) : "0h 0m today"}
-            </p>
-          </div>
-
-          {/* Large Pulse Button */}
-          <div className="relative mb-12">
-            <AnimatePresence>
-              <motion.div
-                animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.1, 0.3] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className={`absolute inset-0 rounded-full blur-2xl ${isClockedIn ? "bg-rose-500" : "bg-emerald-500"}`}
-              />
-            </AnimatePresence>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setShowClockModal(true)}
-              className={`relative w-48 h-48 rounded-full shadow-2xl flex flex-col items-center justify-center gap-3 transition-colors ${
-                isClockedIn
-                  ? "bg-rose-600 text-white shadow-rose-200"
-                  : "bg-emerald-600 text-white shadow-emerald-200"
-              }`}
-            >
-              {isClockedIn ? (
-                <Square size={48} fill="white" />
-              ) : (
-                <Play size={48} fill="white" className="ml-2" />
-              )}
-              <span className="font-black text-xs uppercase tracking-[0.2em]">
-                {isClockedIn ? "Clock Out" : "Clock In"}
-              </span>
-            </motion.button>
-          </div>
-
-          <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-            <MapPin size={12} className="text-emerald-500" />{" "}
-            {location ? location.address : "Locating..."}
-          </div>
-        </section>
-
-        {/* Schedule & Info Side */}
-        <div className="space-y-8">
-          {/* Today's Schedule Card */}
-          <section className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
-            <CalendarDays className="absolute -bottom-6 -right-6 w-32 h-32 text-white/5 rotate-12" />
-            <h3 className="text-xl font-black mb-8 flex items-center gap-3 text-indigo-400">
-              <CalendarIcon size={20} /> Today's Schedule
-            </h3>
-            <div className="space-y-6 mb-8">
-              <div className="flex items-center gap-6">
-                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
-                  <Clock size={20} className="text-indigo-300" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">
-                    Your Shift
-                  </p>
-                  <p className="text-lg font-black tracking-tight">
-                    09:00 AM - 05:00 PM
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-6">
-                <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
-                  <Utensils size={20} className="text-emerald-300" />
-                </div>
-                <div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-0.5">
-                    Lunch Break
-                  </p>
-                  <p className="text-lg font-black tracking-tight">
-                    01:00 PM - 02:00 PM
-                  </p>
-                </div>
-              </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-500">Average arrival</dt>
+              <dd className="font-medium tabular-nums text-slate-900">{formattedAvgArrival}</dd>
             </div>
-            <div className="p-5 bg-indigo-500/20 border border-indigo-500/30 rounded-2xl flex items-center gap-4">
-              <Zap className="text-amber-400" size={20} fill="currentColor" />
-              <p className="text-xs font-bold text-indigo-100">
-                Working overtime today? Remember to log your request below.
-              </p>
-            </div>
-          </section>
-
-          {/* Quick Stats Cards */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center mb-4">
-                <CheckCircle2 size={20} />
-              </div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                Present This Month
-              </p>
-              <h4 className="text-2xl font-black text-slate-800 tracking-tight">
-                {presentDaysThisMonth} / {workingDaysElapsedThisMonth}{" "}
-                <span className="text-xs font-bold text-slate-400">Days</span>
-              </h4>
-            </div>
-            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-              <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4">
-                <Sun size={20} />
-              </div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-                Avg Arrival
-              </p>
-              <h4 className="text-2xl font-black text-slate-800 tracking-tight">
-                {formattedAvgArrival}
-              </h4>
-            </div>
-          </div>
-
-          {/* Timeline/Activity Mini */}
-          <section className="bg-white rounded-[3rem] border border-slate-200 shadow-sm p-8">
-            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6">
-              Today's Timeline
-            </h3>
-            <div className="relative pl-6 border-l-2 border-slate-100 space-y-6">
-              {todaySessions.length === 0 && (
-                <p className="text-xs font-bold text-slate-400">No events yet today.</p>
-              )}
-              {todaySessions.map((session: any) => (
-                <React.Fragment key={session.id}>
-                  <div className="relative">
-                    <div className="absolute -left-[1.9rem] top-1 w-3 h-3 rounded-full border-2 border-white ring-4 ring-slate-50 bg-emerald-500" />
-                    <p className="text-xs font-black text-slate-800 leading-none">Clocked In</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">
-                      {new Date(session.clockIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {session.locationIn || 'Unknown'}
-                    </p>
-                  </div>
-                  {session.clockOut && (
-                    <div className="relative mt-6">
-                      <div className="absolute -left-[1.9rem] top-1 w-3 h-3 rounded-full border-2 border-white ring-4 ring-slate-50 bg-rose-500" />
-                      <p className="text-xs font-black text-slate-800 leading-none">Clocked Out</p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">
-                        {new Date(session.clockOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {session.workHours}h logged
-                      </p>
-                    </div>
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          </section>
-        </div>
+          </dl>
+        </Section>
       </div>
     </div>
   );
@@ -585,34 +419,34 @@ const Attendance: React.FC = () => {
   const selectedDayData = getDayData(selectedDate);
 
   const renderCalendar = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Calendar Grid */}
-        <section className="lg:col-span-2 bg-white rounded-[4rem] border border-slate-200 shadow-sm p-12">
-          <div className="flex items-center justify-between mb-12">
+        <section className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-6">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-3xl font-black text-slate-800 tracking-tighter">
+              <h2 className="text-xl font-semibold text-slate-900">
                 Attendance Calendar
               </h2>
-              <p className="text-sm text-slate-400 font-bold uppercase tracking-widest">
+              <p className="text-sm text-slate-500 font-medium">
                 {monthName} {currentYear}
               </p>
             </div>
             <div className="flex gap-2">
-              <button className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:bg-slate-100">
+              <button className="btn btn-ghost btn-icon btn-sm">
                 <ChevronLeft size={20} />
               </button>
-              <button className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:bg-slate-100">
+              <button className="btn btn-ghost btn-icon btn-sm">
                 <ChevronRight size={20} />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-4 mb-8">
+          <div className="grid grid-cols-7 gap-4 mb-6">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
               <div
                 key={day}
-                className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest"
+                className="text-center text-xs font-medium text-slate-400"
               >
                 {day}
               </div>
@@ -630,14 +464,14 @@ const Attendance: React.FC = () => {
               const isSelected = selectedDate === dateStr;
 
               const colors: any = {
-                present: "bg-emerald-50 text-emerald-600 border-emerald-100",
+                present: "bg-emerald-50 text-emerald-700 border-emerald-100",
                 "present-half":
                   "bg-emerald-50 text-emerald-300 border-emerald-50",
-                absent: "bg-rose-50 text-rose-500 border-rose-100",
+                absent: "bg-rose-50 text-rose-600 border-rose-100",
                 leave: "bg-indigo-50 text-indigo-600 border-indigo-100",
-                late: "bg-amber-50 text-amber-600 border-amber-100",
-                holiday: "bg-violet-50 text-violet-600 border-violet-100",
-                weekend: "bg-slate-50 text-slate-300 border-slate-100",
+                late: "bg-amber-50 text-amber-700 border-amber-100",
+                holiday: "bg-indigo-50 text-indigo-600 border-indigo-100",
+                weekend: "bg-slate-50 text-slate-400 border-slate-200",
               };
 
               return (
@@ -645,9 +479,9 @@ const Attendance: React.FC = () => {
                   key={day}
                   whileHover={{ scale: 1.1 }}
                   onClick={() => setSelectedDate(dateStr)}
-                  className={`h-16 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all ${colors[status]} ${isSelected ? "ring-4 ring-indigo-100 z-10 scale-110 shadow-lg" : ""}`}
+                  className={`h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all ${colors[status]} ${isSelected ? "ring-4 ring-indigo-100 z-10 scale-110" : ""}`}
                 >
-                  <span className="text-sm font-black">{day}</span>
+                  <span className="text-sm font-semibold">{day}</span>
                   <div
                     className={`w-1 h-1 rounded-full ${status === "absent" ? "bg-rose-500" : "bg-current opacity-30"}`}
                   />
@@ -656,17 +490,17 @@ const Attendance: React.FC = () => {
             })}
           </div>
 
-          <div className="flex flex-wrap gap-6 pt-10 border-t border-slate-50">
+          <div className="flex flex-wrap gap-6 pt-6 border-t border-slate-200">
             {[
               { label: "Present", color: "bg-emerald-500" },
               { label: "Late", color: "bg-amber-500" },
               { label: "Absent", color: "bg-rose-500" },
               { label: "Leave", color: "bg-indigo-500" },
-              { label: "Holiday", color: "bg-violet-500" },
+              { label: "Holiday", color: "bg-indigo-500" },
             ].map((l) => (
               <div key={l.label} className="flex items-center gap-2">
                 <div className={`w-2 h-2 rounded-full ${l.color}`} />
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <span className="text-xs font-medium text-slate-500">
                   {l.label}
                 </span>
               </div>
@@ -675,25 +509,25 @@ const Attendance: React.FC = () => {
         </section>
 
         {/* Detail Panel */}
-        <div className="space-y-8">
-          <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden transition-all">
-            <div className="flex items-center justify-between mb-10">
-              <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">
+        <div className="space-y-6">
+          <section className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden transition-all">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Date Insight
               </h3>
-              <span className="text-[10px] font-black text-emerald-500 bg-emerald-50 px-3 py-1 rounded-lg uppercase tracking-widest">
+              <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">
                 {selectedDate}
               </span>
             </div>
 
             {selectedDayData ? (
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-6">
-                  <div className="p-4 bg-slate-50 rounded-2xl">
-                    <p className="text-[9px] font-black text-slate-400 uppercase mb-2">
+                  <div className="p-4 bg-slate-50 rounded-lg">
+                    <p className="text-xs font-medium text-slate-500 mb-2">
                       Clock In
                     </p>
-                    <p className="text-sm font-black text-slate-800">
+                    <p className="text-sm font-semibold text-slate-900">
                       {selectedDayData.clockIn
                         ? new Date(selectedDayData.clockIn).toLocaleTimeString(
                             [],
@@ -702,11 +536,11 @@ const Attendance: React.FC = () => {
                         : "--:--"}
                     </p>
                   </div>
-                  <div className="p-4 bg-slate-50 rounded-2xl">
-                    <p className="text-[9px] font-black text-slate-400 uppercase mb-2">
+                  <div className="p-4 bg-slate-50 rounded-lg">
+                    <p className="text-xs font-medium text-slate-500 mb-2">
                       Clock Out
                     </p>
-                    <p className="text-sm font-black text-slate-800">
+                    <p className="text-sm font-semibold text-slate-900">
                       {selectedDayData.clockOut
                         ? new Date(selectedDayData.clockOut).toLocaleTimeString(
                             [],
@@ -717,25 +551,25 @@ const Attendance: React.FC = () => {
                   </div>
                 </div>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center text-xs font-bold">
-                    <span className="text-slate-400 uppercase tracking-widest">
+                  <div className="flex justify-between items-center text-xs font-medium">
+                    <span className="text-slate-500">
                       Status
                     </span>
-                    <span className="text-slate-800 uppercase">
-                      {selectedDayData.status || "Present"}
+                    <span className="text-slate-900">
+                      {humanize(selectedDayData.status) || "Present"}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-xs font-bold">
-                    <span className="text-slate-400 uppercase tracking-widest">
+                  <div className="flex justify-between items-center text-xs font-medium">
+                    <span className="text-slate-500">
                       Total Work Hours
                     </span>
-                    <span className="text-slate-800">
+                    <span className="text-slate-900">
                       {formatHoursDecimal(selectedDayData.workHours)}
                     </span>
                   </div>
                   {selectedDayData.overtime > 0 && (
-                    <div className="flex justify-between items-center text-xs font-bold">
-                      <span className="text-slate-400 uppercase tracking-widest">
+                    <div className="flex justify-between items-center text-xs font-medium">
+                      <span className="text-slate-500">
                         Overtime
                       </span>
                       <span className="text-indigo-600">
@@ -745,13 +579,13 @@ const Attendance: React.FC = () => {
                   )}
                 </div>
                 {selectedDayData.note && (
-                  <div className="p-6 bg-indigo-50/50 rounded-[2rem] border border-indigo-100 flex items-start gap-4">
-                    <FileText size={18} className="text-indigo-400 mt-1" />
+                  <div className="p-6 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-start gap-4">
+                    <FileText size={16} className="text-indigo-600 mt-1" />
                     <div>
-                      <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">
+                      <p className="text-xs font-medium text-indigo-600 mb-1">
                         Entry Notes
                       </p>
-                      <p className="text-xs font-medium text-indigo-800 italic leading-relaxed">
+                      <p className="text-xs font-medium text-indigo-800">
                         "{selectedDayData.note}"
                       </p>
                     </div>
@@ -759,20 +593,19 @@ const Attendance: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="py-10 text-center">
-                <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-300">
-                  <CalendarIcon size={24} />
+              <div className="py-6 text-center">
+                <div className="w-16 h-16 bg-slate-50 rounded-lg flex items-center justify-center mx-auto mb-4 text-slate-400">
+                  <CalendarIcon size={20} />
                 </div>
-                <p className="text-slate-400 text-xs font-bold">
+                <p className="text-slate-500 text-xs font-medium">
                   No attendance record found for this date.
                 </p>
               </div>
             )}
           </section>
 
-          <section className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
-            <TrendingUp className="absolute -bottom-6 -right-6 w-32 h-32 text-indigo-500/10 rotate-12" />
-            <h4 className="text-xl font-black mb-8 text-indigo-400">
+          <section className="card p-6 relative text-slate-900">
+            <h4 className="text-base font-semibold mb-6 text-indigo-600">
               Monthly Stats
             </h4>
             <div className="space-y-6">
@@ -780,28 +613,28 @@ const Attendance: React.FC = () => {
                 {
                   label: "Avg Arrival",
                   val: formattedAvgArrival,
-                  color: "text-amber-400",
+                  color: "text-amber-700",
                 },
                 {
                   label: "Total Hours",
                   val: `${totalMonthlyHours.toFixed(1)}h`,
-                  color: "text-emerald-400",
+                  color: "text-emerald-700",
                 },
-                { label: "Overtime", val: `${totalMonthlyOvertime.toFixed(1)}h`, color: "text-indigo-400" },
+                { label: "Overtime", val: `${totalMonthlyOvertime.toFixed(1)}h`, color: "text-indigo-600" },
                 {
                   label: "Late Entries",
                   val: `${lateEntries} Times`,
-                  color: "text-rose-400",
+                  color: "text-rose-600",
                 },
               ].map((s) => (
                 <div
                   key={s.label}
-                  className="flex justify-between items-center border-b border-white/5 pb-4 last:border-0"
+                  className="flex justify-between items-center border-b border-slate-200 pb-4 last:border-0"
                 >
-                  <span className="text-xs font-black uppercase text-slate-400 tracking-widest">
+                  <span className="text-xs font-medium text-slate-500">
                     {s.label}
                   </span>
-                  <span className={`text-lg font-black ${s.color}`}>
+                  <span className={`text-base font-semibold ${s.color}`}>
                     {s.val}
                   </span>
                 </div>
@@ -814,65 +647,65 @@ const Attendance: React.FC = () => {
   );
 
   const renderOvertime = () => (
-    <div className="max-w-4xl mx-auto space-y-10 pb-20">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h2 className="text-3xl font-black text-slate-800 tracking-tighter">
+          <h2 className="text-xl font-semibold text-slate-900">
             Overtime & Extensions
           </h2>
           <p className="text-sm text-slate-500 font-medium">
             Log additional work hours for approval and compensation.
           </p>
         </div>
-        <button className="px-8 py-4 bg-indigo-600 text-white rounded-[1.5rem] font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-indigo-100">
-          <Plus size={20} strokeWidth={3} /> Log New Request
+        <button className="btn btn-primary">
+          <Plus size={20}  /> Log New Request
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Overtime Form */}
-        <section className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm space-y-8">
-          <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-4">
+        <section className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+          <h3 className="text-sm font-semibold text-slate-500 mb-4">
             Request Overtime
           </h3>
           <div className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <label className="label">
                 Date
               </label>
               <input
                 type="date"
                 value={otDate}
                 onChange={(e) => setOtDate(e.target.value)}
-                className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                className="field"
               />
             </div>
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <label className="label">
                   From
                 </label>
                 <input
                   type="time"
                   value={otFrom}
                   onChange={(e) => setOtFrom(e.target.value)}
-                  className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                  className="field"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <label className="label">
                   To
                 </label>
                 <input
                   type="time"
                   value={otTo}
                   onChange={(e) => setOtTo(e.target.value)}
-                  className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                  className="field"
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <label className="label">
                 Reason / Project
               </label>
               <textarea
@@ -880,11 +713,11 @@ const Attendance: React.FC = () => {
                 value={otReason}
                 onChange={(e) => setOtReason(e.target.value)}
                 placeholder="e.g. Critical bug fix for V2 release..."
-                className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium resize-none"
+                className="field resize-none"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+              <label className="label">
                 Expected Deliverable
               </label>
               <input
@@ -892,13 +725,13 @@ const Attendance: React.FC = () => {
                 value={otDeliverable}
                 onChange={(e) => setOtDeliverable(e.target.value)}
                 placeholder="e.g. Merged PR #829"
-                className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                className="field"
               />
             </div>
             <button 
               onClick={handleOvertimeSubmit}
               disabled={submitOvertimeMutation.isPending}
-              className="w-full py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 disabled:opacity-50">
+              className="btn btn-primary w-full">
               {submitOvertimeMutation.isPending ? "Submitting..." : "Submit for Approval"}
             </button>
           </div>
@@ -906,47 +739,47 @@ const Attendance: React.FC = () => {
 
         {/* History / Status */}
         <section className="space-y-6">
-          <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-4">
+          <h3 className="text-sm font-semibold text-slate-500 mb-4">
             My Requests
           </h3>
           <div className="space-y-4">
             {overtimeRequests.map((ot) => (
               <div
                 key={ot.id}
-                className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative group"
+                className="bg-white p-6 rounded-xl border border-slate-200 relative group"
               >
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+                    <p className="text-xs font-medium text-slate-500 mb-1">
                       {ot.date}
                     </p>
-                    <h4 className="text-lg font-black text-slate-800">
+                    <h4 className="text-base font-semibold text-slate-900">
                       {ot.hours} Hours Logged
                     </h4>
                   </div>
                   <span
-                    className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest ${
+                    className={`px-4 py-2 rounded-lg text-xs font-medium ${
                       ot.status === "approved"
-                        ? "bg-emerald-50 text-emerald-600"
+                        ? "bg-emerald-50 text-emerald-700"
                         : ot.status === "rejected"
                           ? "bg-rose-50 text-rose-600"
-                          : "bg-amber-50 text-amber-600"
+                          : "bg-amber-50 text-amber-700"
                     }`}
                   >
-                    {ot.status}
+                    {humanize(ot.status)}
                   </span>
                 </div>
-                <p className="text-xs font-bold text-slate-500 leading-relaxed italic mb-8">
+                <p className="text-xs font-medium text-slate-500 mb-6">
                   "{ot.reason}"
                 </p>
-                <div className="flex items-center justify-between pt-6 border-t border-slate-50">
+                <div className="flex items-center justify-between pt-6 border-t border-slate-200">
                   <div className="flex-1 min-w-0">
                     {ot.status === "pending" ? (
-                      <p className="text-[10px] font-black text-amber-500 uppercase tracking-widest flex items-center gap-1.5">
-                        <Clock size={12} /> Awaiting manager review
+                      <p className="text-xs font-medium text-amber-700 flex items-center gap-2">
+                        <Clock size={16} /> Awaiting manager review
                       </p>
                     ) : (
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest truncate">
+                      <p className="text-xs font-medium text-slate-500 truncate">
                         {ot.managerComment
                           ? `"${ot.managerComment}"`
                           : ot.status === "approved"
@@ -959,8 +792,8 @@ const Attendance: React.FC = () => {
               </div>
             ))}
             {overtimeRequests.length === 0 && (
-              <div className="p-10 text-center bg-white rounded-[2.5rem] border border-dashed border-slate-200">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <div className="p-6 text-center bg-white rounded-xl border border-dashed border-slate-200">
+                <p className="text-xs font-medium text-slate-500">
                   No overtime requests yet.
                 </p>
               </div>
@@ -972,50 +805,29 @@ const Attendance: React.FC = () => {
   );
 
   return (
-    <div className="space-y-10">
-      {/* Module Navigation */}
-      <div className="flex flex-col gap-8">
-        <div className="flex items-center gap-6">
-          <div className="relative">
-            <img
-              src={me?.avatar}
-              className="w-16 h-16 rounded-[1.5rem] object-cover border-4 border-white shadow-xl ring-1 ring-slate-100"
-            />
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 border-4 border-white rounded-xl shadow-md" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter">
-              Professional Presence
-            </h1>
-            <p className="text-slate-500 font-medium">
-              {me?.name} • {me?.role}
-            </p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Attendance" />
 
-        <div className="flex bg-white p-2 rounded-3xl border border-slate-200 shadow-sm w-full lg:w-auto overflow-x-auto scrollbar-hide">
+        <div className="tabs">
           {[
-            { id: "clock", name: "Dashboard", icon: <Clock size={18} /> },
+            { id: "clock", name: "Today", icon: <Clock size={16} /> },
             {
               id: "calendar",
-              name: "My Attendance",
-              icon: <CalendarDays size={18} />,
+              name: "Calendar",
+              icon: <CalendarDays size={16} />,
             },
             {
               id: "overtime",
               name: "Overtime",
-              icon: <TrendingUp size={18} />,
+              icon: <TrendingUp size={16} />,
             },
-            { id: "reports", name: "Reports", icon: <FileText size={18} /> },
+            { id: "reports", name: "Reports", icon: <FileText size={16} /> },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 lg:flex-none flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100"
-                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
+              className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
             >
               {tab.icon} {tab.name}
             </button>
@@ -1035,37 +847,37 @@ const Attendance: React.FC = () => {
           {activeTab === "calendar" && renderCalendar()}
           {activeTab === "overtime" && renderOvertime()}
           {activeTab === "reports" && (
-            <div className="bg-white p-24 rounded-[4rem] border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
-              <div className="w-32 h-32 bg-indigo-50 rounded-[2.5rem] flex items-center justify-center text-indigo-300 mb-10 shadow-inner">
-                <FileText size={64} strokeWidth={1.5} />
+            <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
+              <div className="w-32 h-32 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-300 mb-6">
+                <FileText size={24}  />
               </div>
-              <h3 className="text-3xl font-black text-slate-800 mb-4 tracking-tighter">
+              <h3 className="text-base font-semibold text-slate-900 mb-4">
                 Attendance Analytics
               </h3>
-              <p className="text-slate-500 max-w-sm font-medium text-lg leading-relaxed">
+              <p className="text-slate-500 max-w-sm font-medium text-base">
                 {monthName} {currentYear} summary for reimbursement or audit
                 purposes.
               </p>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12 w-full max-w-2xl">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8 w-full max-w-2xl">
                 {[
                   { label: "Present Days", val: presentDaysThisMonth },
                   { label: "Total Hours", val: `${totalMonthlyHours.toFixed(1)}h` },
                   { label: "Overtime", val: `${totalMonthlyOvertime.toFixed(1)}h` },
                   { label: "Late Entries", val: lateEntries },
                 ].map((s) => (
-                  <div key={s.label} className="bg-slate-50 p-6 rounded-[2rem] text-center">
-                    <p className="text-2xl font-black text-slate-800 tracking-tight">{s.val}</p>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">{s.label}</p>
+                  <div key={s.label} className="bg-slate-50 p-6 rounded-xl text-center">
+                    <p className="text-2xl font-semibold text-slate-900">{s.val}</p>
+                    <p className="text-xs font-medium text-slate-500 mt-1">{s.label}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="flex gap-4 mt-12">
+              <div className="flex gap-4 mt-8">
                 <button
                   onClick={handleExportMonthlyCsv}
                   disabled={monthlyHistory.length === 0}
-                  className="px-10 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-2xl flex items-center gap-3 disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   <Download size={20} /> Export Monthly CSV
                 </button>
@@ -1084,40 +896,40 @@ const Attendance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowClockModal(false)}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-center"
+              className="relative bg-white w-full max-w-md rounded-xl shadow-xl overflow-hidden text-center"
             >
               <div
-                className={`p-10 text-white ${isClockedIn ? "bg-rose-600" : "bg-emerald-600"}`}
+                className={`p-6 text-white ${isClockedIn ? "bg-rose-600" : "bg-emerald-700"}`}
               >
-                <div className="w-20 h-20 bg-white/20 rounded-[1.5rem] flex items-center justify-center mx-auto mb-6">
-                  <BadgeCheck size={40} className="text-white" />
+                <div className="w-20 h-20 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-6">
+                  <BadgeCheck size={24} className="text-white" />
                 </div>
-                <h2 className="text-2xl font-black mb-1 tracking-tight">
+                <h2 className="text-xl font-semibold mb-1">
                   Confirm {isClockedIn ? "Clock Out" : "Clock In"}
                 </h2>
-                <p className="text-white/70 text-sm font-medium italic">
+                <p className="text-white/70 text-sm font-medium">
                   {currentTime.toLocaleTimeString()} at ZenHR HQ
                 </p>
               </div>
-              <div className="p-10 space-y-6">
-                <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 flex items-center gap-4">
+              <div className="p-6 space-y-6">
+                <div className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center gap-4">
                   <MapPin className="text-indigo-600" />
                   <div className="text-left">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <p className="text-xs font-medium text-slate-500">
                       Detected Location
                     </p>
-                    <p className="text-xs font-bold text-slate-700">
+                    <p className="text-xs font-medium text-slate-700">
                       {location
                         ? `${location.lat.toFixed(4)}° N, ${location.lng.toFixed(4)}° E`
                         : "Acquiring location..."}
                     </p>
-                    <p className="text-[10px] text-emerald-600 font-bold">
+                    <p className="text-xs text-emerald-700 font-medium">
                       {location?.address}
                     </p>
                   </div>
@@ -1126,7 +938,7 @@ const Attendance: React.FC = () => {
                   rows={3}
                   id="clock-note"
                   placeholder="Add a note (e.g. Working from client site...)"
-                  className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium resize-none"
+                  className="field resize-none"
                   ref={noteRef}
                 />
                 <div className="flex gap-4">
@@ -1136,10 +948,10 @@ const Attendance: React.FC = () => {
                         noteRef.current?.value || "Regular entry",
                       );
                     }}
-                    className={`flex-1 py-5 rounded-3xl font-black text-sm uppercase tracking-widest shadow-xl transition-all ${
+                    className={`flex-1 py-4 rounded-xl font-medium text-sm transition-all ${
                       isClockedIn
-                        ? "bg-rose-600 text-white shadow-rose-200"
-                        : "bg-emerald-600 text-white shadow-emerald-200"
+                        ? "bg-rose-600 text-white"
+                        : "bg-emerald-700 text-white"
                     }`}
                   >
                     Confirm Action
@@ -1159,22 +971,22 @@ const Attendance: React.FC = () => {
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="bg-white/90 backdrop-blur-xl p-8 rounded-[3rem] shadow-2xl border border-white/50 text-center relative overflow-hidden"
+              className="bg-white/90 p-6 rounded-xl border border-white/50 text-center relative overflow-hidden"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-purple-500/10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-indigo-500/10" />
               <motion.div
                 className="mb-6 relative z-10"
                 animate={{ rotate: [0, 10, -10, 0] }}
                 transition={{ repeat: Infinity, duration: 0.5 }}
               >
-                <div className="w-24 h-24 bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto shadow-lg text-white">
-                  <PartyPopper size={48} strokeWidth={1.5} />
+                <div className="w-24 h-24 bg-gradient-to-tr from-amber-400 to-amber-500 rounded-full flex items-center justify-center mx-auto text-white">
+                  <PartyPopper size={24}  />
                 </div>
               </motion.div>
-              <h2 className="text-3xl font-black text-slate-800 mb-2 tracking-tight relative z-10">
+              <h2 className="text-xl font-semibold text-slate-900 mb-2 relative z-10">
                 Awesome Work!
               </h2>
-              <p className="text-slate-500 font-bold relative z-10">
+              <p className="text-slate-500 font-semibold relative z-10">
                 You're all set for today.
               </p>
               <div className="absolute inset-0 z-0">

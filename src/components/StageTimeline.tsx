@@ -1,5 +1,6 @@
 import React from "react";
-import { CheckCircle2, Circle, Clock } from "lucide-react";
+import { Check, Clock } from "lucide-react";
+import { formatDate, formatDateRange } from "../utils/formatDate";
 
 export interface CycleStage {
   id: string;
@@ -38,13 +39,13 @@ export const getDeadlineMessage = (stages: CycleStage[]): string | null => {
   if (current) {
     const days = daysBetween(today, current.dueDate!);
     if (days === 0) return `${current.name} closes today.`;
-    if (days > 0) return `${current.name} closes in ${days} day${days === 1 ? "" : "s"} (${current.dueDate}).`;
+    if (days > 0) return `${current.name} closes in ${days} day${days === 1 ? "" : "s"} (${formatDate(current.dueDate)}).`;
   }
 
   const next = sorted.find((s) => s.startDate && s.startDate > today);
   if (next) {
     const days = daysBetween(today, next.startDate!);
-    return `${next.name} opens in ${days} day${days === 1 ? "" : "s"} (${next.startDate}).`;
+    return `${next.name} opens in ${days} day${days === 1 ? "" : "s"} (${formatDate(next.startDate)}).`;
   }
 
   return null;
@@ -56,10 +57,10 @@ export const DeadlineBanner: React.FC<{ stages?: CycleStage[]; cycleName?: strin
   if (!message) return null;
 
   return (
-    <div className="flex items-center gap-3 px-6 py-4 bg-indigo-50 border border-indigo-100 rounded-2xl text-indigo-700">
-      <Clock size={18} className="shrink-0" />
-      <p className="text-xs font-bold">
-        {cycleName && <span className="text-indigo-500 uppercase tracking-widest mr-2">{cycleName}</span>}
+    <div className="flex items-center gap-3 px-6 py-4 bg-indigo-50 border border-indigo-100 rounded-lg text-indigo-700">
+      <Clock size={16} className="shrink-0" />
+      <p className="text-xs font-medium">
+        {cycleName && <span className="text-indigo-600 mr-2">{cycleName}</span>}
         {message}
       </p>
     </div>
@@ -75,29 +76,32 @@ export const StageTimeline: React.FC<{ stages?: CycleStage[] }> = ({ stages }) =
       {sorted.map((stage, idx) => {
         const status = statusOf(stage);
         return (
-          <div key={stage.id} className={`flex items-center ${idx < sorted.length - 1 ? "flex-1 min-w-[120px]" : ""}`}>
-            <div className="flex flex-col items-center text-center w-[110px] shrink-0">
+          <div key={stage.id} className={`flex items-start ${idx < sorted.length - 1 ? "flex-1 min-w-32" : ""}`}>
+            <div className="flex w-24 shrink-0 flex-col items-center text-center">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 ${status === "done"
-                  ? "bg-emerald-500 text-white"
-                  : status === "current"
-                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200"
-                    : status === "upcoming"
-                      ? "bg-slate-100 text-slate-400"
-                      : "bg-slate-50 text-slate-300"
-                  }`}
+                className={`mb-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
+                  status === "done"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : status === "current"
+                      ? "bg-indigo-600 text-white"
+                      : "bg-slate-100 text-slate-500"
+                }`}
               >
-                {status === "done" ? <CheckCircle2 size={16} /> : <Circle size={14} fill="currentColor" />}
+                {status === "done" ? <Check size={16} /> : idx + 1}
               </div>
-              <p className={`text-[9px] font-black uppercase tracking-widest leading-tight ${status === "current" ? "text-indigo-600" : "text-slate-500"}`}>
+              <p className={`text-xs font-medium ${status === "current" ? "text-indigo-700" : "text-slate-700"}`}>
                 {stage.name}
               </p>
-              <p className="text-[9px] text-slate-400 font-bold mt-1">
-                {stage.startDate || stage.dueDate ? `${stage.startDate || "—"} → ${stage.dueDate || "—"}` : "Not scheduled"}
+              <p className="mt-1 text-xs text-slate-500">
+                {stage.startDate && stage.dueDate
+                  ? formatDateRange(stage.startDate, stage.dueDate)
+                  : stage.startDate || stage.dueDate
+                    ? formatDate(stage.startDate || stage.dueDate)
+                    : "Not scheduled"}
               </p>
             </div>
             {idx < sorted.length - 1 && (
-              <div className={`flex-1 h-0.5 mt-4 ${status === "done" ? "bg-emerald-300" : "bg-slate-100"}`} />
+              <div className={`mt-3 h-px flex-1 ${status === "done" ? "bg-emerald-300" : "bg-slate-200"}`} />
             )}
           </div>
         );

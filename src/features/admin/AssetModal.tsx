@@ -40,22 +40,21 @@ export const AssetModal: React.FC<AssetModalProps> = ({ isOpen, onClose, employe
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl relative">
+    <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl relative">
         <button
           onClick={onClose}
-          className="absolute right-6 top-6 text-slate-400 hover:text-slate-600"
+          className="absolute right-6 top-6 text-slate-500 hover:text-slate-600"
         >
-          <X size={24} />
+          <X size={20} />
         </button>
-        <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight">Add New Asset</h2>
-        
+        <h2 className="text-xl font-semibold text-slate-900 mb-6">Add New Asset</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">Asset Name</label>
+            <label className="label block mb-1">Asset Name</label>
             <input
               required
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="field"
               placeholder="e.g. MacBook Pro M3"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -63,9 +62,9 @@ export const AssetModal: React.FC<AssetModalProps> = ({ isOpen, onClose, employe
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Category</label>
+              <label className="label block mb-1">Category</label>
               <select
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="field"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -77,9 +76,9 @@ export const AssetModal: React.FC<AssetModalProps> = ({ isOpen, onClose, employe
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Status</label>
+              <label className="label block mb-1">Status</label>
               <select
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                className="field"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
               >
@@ -90,9 +89,9 @@ export const AssetModal: React.FC<AssetModalProps> = ({ isOpen, onClose, employe
             </div>
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">Assign to Employee (Optional)</label>
+            <label className="label block mb-1">Assign to Employee (Optional)</label>
             <select
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="field"
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
             >
@@ -105,20 +104,19 @@ export const AssetModal: React.FC<AssetModalProps> = ({ isOpen, onClose, employe
             </select>
           </div>
           <div>
-            <label className="block text-sm font-bold text-slate-700 mb-1">Value (₦)</label>
+            <label className="label block mb-1">Value (₦)</label>
             <input
               type="number"
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="field"
               placeholder="e.g. 1500000"
               value={value}
               onChange={(e) => setValue(e.target.value)}
             />
           </div>
-          
           <button
             type="submit"
             disabled={createAsset.isPending}
-            className="w-full mt-4 bg-indigo-600 text-white rounded-xl py-3 font-bold hover:bg-indigo-700 transition-colors"
+            className="btn btn-primary w-full mt-4"
           >
             {createAsset.isPending ? 'Saving...' : 'Save Asset'}
           </button>

@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/AuthContext";
@@ -29,7 +30,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import AssessmentWizard from "./AssessmentWizard";
 import { StageTimeline, DeadlineBanner } from "../../components/StageTimeline";
 import {
-  Trophy,
   Target,
   TrendingUp,
   Users,
@@ -61,6 +61,8 @@ import {
   Radar,
 } from "recharts";
 import Celebration from "../../components/Celebration";
+import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { StatStrip, Avatar } from "../../components/ui";
 
 const Performance: React.FC = () => {
   const { user } = useAuth();
@@ -283,120 +285,49 @@ const Performance: React.FC = () => {
   };
 
   const renderDashboard = () => (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       {activeCycle?.stages?.length > 0 && (
         <div className="space-y-4">
           <DeadlineBanner stages={activeCycle.stages} cycleName={activeCycle.name} />
-          <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+          <div className="bg-white p-6 rounded-xl border border-slate-200">
             <StageTimeline stages={activeCycle.stages} />
           </div>
         </div>
       )}
 
       {/* Performance Overview Header */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <motion.div
-          whileHover={{ y: -5 }}
-          className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm"
-        >
-          <div className="flex justify-between items-start mb-4">
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
-              <TrendingUp size={20} />
-            </div>
-          </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-            Latest Rating
-          </p>
-          <h3 className="text-3xl font-black text-slate-800 tracking-tighter">
-            {summary?.avgRating ? summary.avgRating.toFixed(1) : "—"}{" "}
-            <span className="text-sm font-medium text-slate-400">/ 5.0</span>
-          </h3>
-        </motion.div>
+      <StatStrip
+        items={[
+          { label: "Latest rating", value: summary?.avgRating ? `${summary.avgRating.toFixed(1)} / 5` : "—" },
+          { label: "Goals completed", value: `${summary?.goalCompletionRate ?? 0}%` },
+          { label: "Reviews you owe", value: summary?.pendingTeamReviews ?? 0 },
+          { label: "Recognition", value: (summary?.shoutoutsSent ?? 0) + (summary?.shoutoutsReceived ?? 0), hint: "Sent and received" },
+        ]}
+      />
 
-        <motion.div
-          whileHover={{ y: -5 }}
-          className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm"
-        >
-          <div className="flex justify-between items-start mb-4">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
-              <Target size={20} />
-            </div>
-          </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-            Goal Completion Rate
-          </p>
-          <h3 className="text-3xl font-black text-slate-800 tracking-tighter">
-            {summary?.goalCompletionRate ?? 0}%
-          </h3>
-        </motion.div>
-
-        <motion.div
-          whileHover={{ y: -5 }}
-          className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm"
-        >
-          <div className="flex justify-between items-start mb-4">
-            <div className="p-2 bg-amber-50 text-amber-600 rounded-xl">
-              <Star size={20} />
-            </div>
-            {(summary?.pendingTeamReviews ?? 0) > 0 && (
-              <div className="w-6 h-6 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
-                {summary?.pendingTeamReviews}
-              </div>
-            )}
-          </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-            Team Reviews Pending
-          </p>
-          <h3 className="text-3xl font-black text-slate-800 tracking-tighter">
-            {summary?.pendingTeamReviews ?? 0}
-          </h3>
-        </motion.div>
-
-        <motion.div
-          whileHover={{ y: -5 }}
-          className="bg-indigo-600 p-6 rounded-3xl shadow-xl shadow-indigo-100 text-white relative overflow-hidden"
-        >
-          <Zap className="absolute -right-4 -bottom-4 w-24 h-24 text-white/10" />
-          <div className="relative z-10">
-            <div className="p-2 bg-white/20 text-white rounded-xl w-fit mb-4">
-              <Heart size={20} fill="currentColor" />
-            </div>
-            <p className="text-[10px] font-black text-indigo-100 uppercase tracking-widest mb-1">
-              Continuous Feedback
-            </p>
-            <h3 className="text-3xl font-black tracking-tighter">
-              {(summary?.shoutoutsSent ?? 0) + (summary?.shoutoutsReceived ?? 0)}{" "}
-              <span className="text-xs font-medium text-indigo-200">
-                Shoutouts
-              </span>
-            </h3>
-          </div>
-        </motion.div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Goals at a glance */}
-        <div className="lg:col-span-2 bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between mb-8">
+        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 overflow-hidden">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-lg font-black text-slate-800">
+              <h3 className="text-base font-semibold text-slate-900">
                 My Goals at a Glance
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 Progress on your most recently updated objectives.
               </p>
             </div>
             <button
               onClick={() => setActiveTab("goals")}
-              className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline"
+              className="btn-link"
             >
               View All
             </button>
           </div>
           {myGoals.length === 0 ? (
-            <div className="py-16 text-center">
-              <Target size={40} className="text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-400 font-medium">
+            <div className="py-12 text-center">
+              <Target size={24} className="text-slate-400 mx-auto mb-4" />
+              <p className="text-slate-500 font-medium">
                 No goals set yet — head to Objectives to create one.
               </p>
             </div>
@@ -405,8 +336,8 @@ const Performance: React.FC = () => {
               {myGoals.slice(0, 5).map((goal: any) => (
                 <div key={goal.id}>
                   <div className="flex justify-between items-center mb-2">
-                    <p className="text-sm font-black text-slate-800">{goal.title}</p>
-                    <span className="text-xs font-black text-slate-600">{goal.progress}%</span>
+                    <p className="text-sm font-semibold text-slate-900">{goal.title}</p>
+                    <span className="text-xs font-semibold text-slate-600">{goal.progress}%</span>
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
@@ -421,26 +352,26 @@ const Performance: React.FC = () => {
         </div>
 
         {/* Recent Recognition */}
-        <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm flex flex-col">
-          <h3 className="text-lg font-black text-slate-800 mb-8 flex items-center gap-2">
-            <Heart className="text-rose-500" /> Recent Recognition
+        <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col">
+          <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">
+            <Heart className="text-rose-600" /> Recent Recognition
           </h3>
           <div className="space-y-6 flex-1">
             {shoutouts.length === 0 ? (
-              <p className="text-sm text-slate-400 font-medium">
+              <p className="text-sm text-slate-500 font-medium">
                 No shoutouts yet — be the first to send one!
               </p>
             ) : (
               shoutouts.slice(0, 4).map((fb: any) => (
                 <div key={fb.id} className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-                    <Sparkles size={16} className="text-indigo-500" />
+                  <div className="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
+                    <Sparkles size={16} className="text-indigo-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-700 leading-snug">
+                    <p className="text-xs font-medium text-slate-700">
                       To <span className="text-indigo-600">{fb.toEmployeeName}</span>: "{fb.message}"
                     </p>
-                    <p className="text-[9px] text-slate-400 font-bold uppercase mt-1">#{fb.type}</p>
+                    <p className="text-xs text-slate-500 font-medium mt-1">#{humanize(fb.type)}</p>
                   </div>
                 </div>
               ))
@@ -448,7 +379,7 @@ const Performance: React.FC = () => {
           </div>
           <button
             onClick={() => setActiveTab("feedback")}
-            className="w-full mt-10 py-4 bg-slate-50 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-50 hover:text-indigo-600 transition-all"
+            className="btn btn-secondary w-full mt-6"
           >
             Give Recognition
           </button>
@@ -456,46 +387,46 @@ const Performance: React.FC = () => {
       </div>
 
       {/* Review Cycle Section */}
-      <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
+      <div className="bg-white p-6 rounded-xl border border-slate-200">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Calendar className="text-indigo-600" /> Review Cycle
           </h3>
           {activeCycle && (
-            <span className="text-xs font-bold text-slate-400">{activeCycle.name}</span>
+            <span className="text-xs font-medium text-slate-500">{activeCycle.name}</span>
           )}
         </div>
         {!activeCycle ? (
-          <p className="text-sm text-slate-400 font-medium">
+          <p className="text-sm text-slate-500 font-medium">
             No review cycle is open right now — check back once HR starts one.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-              <p className="text-xs font-black text-slate-800 mb-1">My Self-Assessment</p>
-              <p className="text-[10px] text-slate-400 font-bold uppercase mb-4">
+            <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+              <p className="text-xs font-semibold text-slate-900 mb-1">My Self-Assessment</p>
+              <p className="text-xs text-slate-500 font-medium mb-4">
                 {activeCycle.selfReviewDueDate ? `Due ${activeCycle.selfReviewDueDate}` : "No due date set"}
               </p>
               <span
-                className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${summary?.myCycleStatus === "completed"
-                  ? "bg-emerald-50 text-emerald-600"
+                className={`px-3 py-1 rounded-lg text-xs font-medium ${summary?.myCycleStatus === "completed"
+                  ? "bg-emerald-50 text-emerald-700"
                   : summary?.myCycleStatus
-                    ? "bg-amber-50 text-amber-600"
+                    ? "bg-amber-50 text-amber-700"
                     : "bg-slate-100 text-slate-500"
                   }`}
               >
                 {summary?.myCycleStatus ? summary.myCycleStatus.replace("_", " ") : "Not started"}
               </span>
             </div>
-            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-              <p className="text-xs font-black text-slate-800 mb-1">Manager Reviews Due</p>
-              <p className="text-[10px] text-slate-400 font-bold uppercase">
+            <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+              <p className="text-xs font-semibold text-slate-900 mb-1">Manager Reviews Due</p>
+              <p className="text-xs text-slate-500 font-medium">
                 {activeCycle.managerReviewDueDate || "No due date set"}
               </p>
             </div>
-            <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100">
-              <p className="text-xs font-black text-slate-800 mb-1">Cycle Window</p>
-              <p className="text-[10px] text-slate-400 font-bold uppercase">
+            <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+              <p className="text-xs font-semibold text-slate-900 mb-1">Cycle Window</p>
+              <p className="text-xs text-slate-500 font-medium">
                 {activeCycle.startDate || "—"} → {activeCycle.endDate || "—"}
               </p>
             </div>
@@ -506,87 +437,87 @@ const Performance: React.FC = () => {
   );
 
   const renderGoals = () => (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-black text-slate-800">Strategic OKRs</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Strategic OKRs</h2>
           <p className="text-sm text-slate-500 font-medium">
             Aligning individual growth with the ZenHR mission.
           </p>
         </div>
         <button
           onClick={() => setShowGoalModal(true)}
-          className="px-8 py-3.5 bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all"
+          className="btn btn-primary"
         >
-          <Plus size={20} strokeWidth={3} /> New Objective
+          <Plus size={20}  /> New Objective
         </button>
       </div>
 
       {myGoals.length === 0 ? (
-        <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm py-24 text-center">
-          <Target size={48} className="text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-400 font-medium">No objectives yet — set your first one above.</p>
+        <div className="bg-white rounded-xl border border-slate-200 py-12 text-center">
+          <Target size={24} className="text-slate-400 mx-auto mb-4" />
+          <p className="text-slate-500 font-medium">No objectives yet — set your first one above.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {myGoals.map((goal: any) => (
             <motion.div
               key={goal.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all group relative"
+              className="bg-white p-6 rounded-xl border border-slate-200 transition-all group relative"
             >
               {goal.progress === 100 && (
-                <div className="absolute top-6 right-8 text-emerald-500 animate-bounce">
-                  <Award size={24} fill="currentColor" />
+                <div className="absolute top-6 right-8 text-emerald-700">
+                  <Award size={20} fill="currentColor" />
                 </div>
               )}
 
               <div className="flex gap-2 mb-6">
                 <span
-                  className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${goal.priority === "high"
-                    ? "bg-rose-50 text-rose-500"
+                  className={`px-3 py-1 rounded-lg text-xs font-medium ${goal.priority === "high"
+                    ? "bg-rose-50 text-rose-600"
                     : "bg-slate-100 text-slate-500"
                     }`}
                 >
-                  {goal.priority} Priority
+                  {humanize(goal.priority)} Priority
                 </span>
                 <span
-                  className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${goal.status === "completed"
-                    ? "bg-emerald-50 text-emerald-600"
+                  className={`px-3 py-1 rounded-lg text-xs font-medium ${goal.status === "completed"
+                    ? "bg-emerald-50 text-emerald-700"
                     : goal.status === "at_risk"
-                      ? "bg-rose-50 text-rose-500"
-                      : "bg-amber-50 text-amber-600"
+                      ? "bg-rose-50 text-rose-600"
+                      : "bg-amber-50 text-amber-700"
                     }`}
                 >
-                  {goal.status.replace("_", " ")}
+                  {humanize(goal.status)}
                 </span>
                 {goal.assignedById && (
-                  <span className="px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest bg-indigo-50 text-indigo-500">
+                  <span className="px-3 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-600">
                     Assigned
                   </span>
                 )}
               </div>
 
-              <h3 className="text-lg font-black text-slate-800 mb-3 group-hover:text-indigo-600 transition-colors">
+              <h3 className="text-base font-semibold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">
                 {goal.title}
               </h3>
               {goal.description && (
-                <p className="text-xs text-slate-500 font-medium mb-8 leading-relaxed h-12 overflow-hidden">
+                <p className="text-xs text-slate-500 font-medium mb-6 h-12 overflow-hidden">
                   {goal.description}
                 </p>
               )}
 
-              <div className="space-y-3 mb-10">
+              <div className="space-y-3 mb-6">
                 <div className="flex justify-between items-end">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <span className="text-xs font-medium text-slate-500">
                     Progress
                   </span>
-                  <span className="text-xl font-black text-slate-800">
+                  <span className="text-xl font-semibold text-slate-900">
                     {goal.progress}%
                   </span>
                 </div>
-                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5">
+                <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-1">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${goal.progress}%` }}
@@ -596,8 +527,8 @@ const Performance: React.FC = () => {
               </div>
 
               {goal.keyResults && goal.keyResults.length > 0 && (
-                <div className="space-y-3 mb-8">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <div className="space-y-3 mb-6">
+                  <p className="text-xs font-medium text-slate-500">
                     Key Results
                   </p>
                   {goal.keyResults.map((kr: any, idx: number) => (
@@ -607,12 +538,12 @@ const Performance: React.FC = () => {
                       className="flex items-center gap-3 w-full text-left"
                     >
                       {kr.completed ? (
-                        <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+                        <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
                       ) : (
-                        <div className="w-4 h-4 border-2 border-slate-200 rounded-md shrink-0" />
+                        <div className="w-4 h-4 border-2 border-slate-200 rounded-sm shrink-0" />
                       )}
                       <span
-                        className={`text-xs font-bold ${kr.completed ? "text-slate-400 line-through" : "text-slate-600"}`}
+                        className={`text-xs font-medium ${kr.completed ? "text-slate-500 line-through" : "text-slate-600"}`}
                       >
                         {kr.text}
                       </span>
@@ -621,17 +552,17 @@ const Performance: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-6 border-t border-slate-50">
-                <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                  <Calendar size={14} /> {goal.dueDate ? `Due ${goal.dueDate}` : "No due date"}
+              <div className="flex items-center justify-between pt-6 border-t border-slate-200">
+                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                  <Calendar size={16} /> {goal.dueDate ? `Due ${goal.dueDate}` : "No due date"}
                 </div>
                 {goal.status !== "completed" && (
                   <button
                     onClick={() => handleMarkGoalComplete(goal)}
-                    className="px-4 py-2 bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-600 rounded-xl transition-all"
+                    className="btn btn-secondary btn-sm"
                     title="Mark as complete"
                   >
-                    <CheckCircle2 size={18} />
+                    <CheckCircle2 size={16} />
                   </button>
                 )}
               </div>
@@ -641,31 +572,31 @@ const Performance: React.FC = () => {
       )}
 
       {/* Goal Alignment Visualization */}
-      <div className="bg-slate-900 rounded-[3rem] p-12 text-white relative overflow-hidden">
-        <Sparkles className="absolute top-10 right-10 text-indigo-400/20 w-32 h-32" />
-        <h3 className="text-2xl font-black mb-12 flex items-center gap-3">
-          <MapIcon className="text-indigo-400" /> Strategic Alignment
+      <div className="card p-6 relative text-slate-900">
+        <Sparkles className="absolute top-10 right-10 text-indigo-600 w-32 h-32" />
+        <h3 className="text-base font-semibold mb-6 flex items-center gap-3">
+          <MapIcon className="text-indigo-600" /> Strategic Alignment
         </h3>
         {myObjectives.length === 0 ? (
-          <p className="text-slate-400 font-medium relative">
+          <p className="text-slate-500 font-medium relative">
             No strategic objectives have been set yet — check back once HR publishes one.
           </p>
         ) : (
-          <div className="space-y-8 relative">
+          <div className="space-y-6 relative">
             {myObjectives.map((obj: any) => (
-              <div key={obj.id} className="bg-white/5 border border-white/10 p-8 rounded-[2.5rem] max-w-xl backdrop-blur-sm flex items-start gap-6">
-                <div className={`w-16 h-16 ${obj.scope === 'department' ? 'bg-emerald-600' : 'bg-indigo-600'} rounded-[1.5rem] flex items-center justify-center shrink-0 shadow-2xl`}>
-                  {obj.scope === 'department' ? <Users size={28} /> : <Rocket size={28} />}
+              <div key={obj.id} className="bg-slate-50 border border-slate-200 p-6 rounded-xl max-w-xl flex items-start gap-6">
+                <div className={`w-16 h-16 ${obj.scope === 'department' ? 'bg-emerald-700' : 'bg-indigo-600'} rounded-xl flex items-center justify-center shrink-0 `}>
+                  {obj.scope === 'department' ? <Users size={24} /> : <Rocket size={24} />}
                 </div>
                 <div className="flex-1">
-                  <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${obj.scope === 'department' ? 'text-emerald-400' : 'text-indigo-400'}`}>
+                  <p className={`text-xs font-medium mb-2 ${obj.scope === 'department' ? 'text-emerald-700' : 'text-indigo-600'}`}>
                     {obj.scope === 'department' ? `${obj.departmentName || 'Department'} Objective` : 'Company Objective'}
                   </p>
-                  <h4 className="text-xl font-black mb-4">{obj.title}</h4>
-                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <h4 className="text-base font-semibold mb-4">{obj.title}</h4>
+                  <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-500" style={{ width: `${obj.progress}%` }} />
                   </div>
-                  <p className="text-xs font-bold text-slate-400 mt-2">{obj.progress}% complete</p>
+                  <p className="text-xs font-medium text-slate-500 mt-2">{obj.progress}% complete</p>
                 </div>
               </div>
             ))}
@@ -676,44 +607,35 @@ const Performance: React.FC = () => {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <Celebration active={celebrating} />
       {/* Performance Module Navigation */}
       <div className="flex flex-col gap-6">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center">
-              <Trophy size={20} />
-            </div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter">
-              Performance & Growth
+          <h1 className="text-2xl font-semibold text-slate-900">
+              Performance
             </h1>
-          </div>
-          <p className="text-slate-500 font-medium">
-            Nurturing excellence through continuous feedback and clear
-            alignment.
+          <p className="mt-1 text-sm text-slate-500">
+            Your goals, reviews and recognition.
           </p>
         </div>
 
-        <div className="flex bg-white p-2 rounded-3xl border border-slate-200 shadow-sm w-max overflow-x-auto scrollbar-hide">
+        <div className="tabs">
           {[
             {
               id: "dashboard",
-              name: "Analytics",
-              icon: <TrendingUp size={18} />,
+              name: "Overview",
+              icon: <TrendingUp size={16} />,
             },
-            { id: "goals", name: "Objectives", icon: <Target size={18} /> },
-            { id: "feedback", name: "Shoutouts", icon: <Heart size={18} /> },
-            { id: "growth", name: "Growth Map", icon: <MapIcon size={18} /> },
-            { id: "reviews", name: "Reviews", icon: <Star size={18} /> },
+            { id: "goals", name: "Goals", icon: <Target size={16} /> },
+            { id: "feedback", name: "Recognition", icon: <Heart size={16} /> },
+            { id: "growth", name: "Growth Map", icon: <MapIcon size={16} /> },
+            { id: "reviews", name: "Reviews", icon: <Star size={16} /> },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 lg:flex-none flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap ${activeTab === tab.id
-                ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100"
-                : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-                }`}
+              className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
             >
               {tab.icon} {tab.name}
             </button>
@@ -733,29 +655,29 @@ const Performance: React.FC = () => {
           {activeTab === "dashboard" && renderDashboard()}
           {activeTab === "goals" && renderGoals()}
           {activeTab === "feedback" && (
-            <div className="max-w-4xl mx-auto space-y-10 pb-20">
-              <div className="flex justify-between items-center bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+            <div className="max-w-4xl mx-auto space-y-6 pb-12">
+              <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200">
                 <div>
-                  <h2 className="text-2xl font-black text-slate-800">
+                  <h2 className="text-xl font-semibold text-slate-900">
                     ZenHR Wall of Praise
                   </h2>
-                  <p className="text-sm text-slate-500 font-medium italic">
+                  <p className="text-sm text-slate-500 font-medium">
                     Celebrating wins, big and small.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowFeedbackModal(true)}
-                  className="px-8 py-5 bg-indigo-600 text-white rounded-[1.8rem] font-black text-sm uppercase tracking-widest flex items-center gap-3 shadow-2xl shadow-indigo-200 hover:scale-110 active:scale-95 transition-all"
+                  className="btn btn-primary"
                 >
-                  <Sparkles size={22} fill="currentColor" /> Give Recognition
+                  <Sparkles size={20} fill="currentColor" /> Give Recognition
                 </button>
               </div>
-              <div className="space-y-8 relative">
+              <div className="space-y-6 relative">
                 <div className="absolute left-10 top-0 bottom-0 w-0.5 bg-slate-100 hidden md:block" />
                 {shoutouts.length === 0 ? (
                   <div className="text-center py-12">
-                    <Ghost size={48} className="text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-400 font-medium">No shoutouts yet. Be the first to give recognition!</p>
+                    <Ghost size={24} className="text-slate-400 mx-auto mb-4" />
+                    <p className="text-slate-500 font-medium">No shoutouts yet. Be the first to give recognition!</p>
                   </div>
                 ) : (
                   shoutouts.map((fb: any, idx: number) => (
@@ -764,37 +686,37 @@ const Performance: React.FC = () => {
                       initial={{ opacity: 0, x: -20 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true }}
-                      className="relative flex flex-col md:flex-row gap-8"
+                      className="relative flex flex-col md:flex-row gap-6"
                     >
                       <div className="shrink-0 relative z-10 hidden md:block">
-                        <div className="w-20 h-20 bg-white rounded-3xl p-1.5 shadow-xl border border-slate-100">
-                          <div className="w-full h-full rounded-2xl bg-indigo-100 flex items-center justify-center">
-                            <User size={32} className="text-indigo-400" />
+                        <div className="w-20 h-20 bg-white rounded-xl p-2 border border-slate-200">
+                          <div className="w-full h-full rounded-lg bg-indigo-100 flex items-center justify-center">
+                            <User size={24} className="text-indigo-600" />
                           </div>
                         </div>
                       </div>
                       <div
-                        className={`bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm flex-1 relative group hover:border-indigo-100 transition-all ${fb.type === "praise" ? "bg-indigo-50/20" : ""
+                        className={`bg-white p-6 rounded-xl border border-slate-200 flex-1 relative group hover:border-indigo-100 transition-all ${fb.type === "praise" ? "bg-indigo-50/20" : ""
                           }`}
                       >
                         {fb.type === "praise" && (
-                          <div className="absolute top-8 right-10 text-indigo-500 animate-pulse">
-                            <Zap size={24} fill="currentColor" />
+                          <div className="absolute top-8 right-10 text-indigo-600 animate-pulse">
+                            <Zap size={20} fill="currentColor" />
                           </div>
                         )}
                         <div className="flex items-center gap-4 mb-6">
-                          <div className="md:hidden w-12 h-12 rounded-xl overflow-hidden shadow-md bg-indigo-100 flex items-center justify-center">
-                            <User size={20} className="text-indigo-400" />
+                          <div className="md:hidden w-12 h-12 rounded-lg overflow-hidden bg-indigo-100 flex items-center justify-center">
+                            <User size={20} className="text-indigo-600" />
                           </div>
                           <div>
-                            <p className="text-sm font-black text-slate-800">
+                            <p className="text-sm font-semibold text-slate-900">
                               <span className="text-indigo-600">Anonymous</span>
-                              <span className="text-slate-300 mx-2 font-normal">
+                              <span className="text-slate-400 mx-2 font-normal">
                                 sent to
                               </span>
                               {fb.toEmployeeName}
                             </p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+                            <p className="text-xs text-slate-500 font-medium mt-1">
                               {new Date(fb.createdAt).toLocaleDateString(
                                 "en-US",
                                 {
@@ -809,19 +731,19 @@ const Performance: React.FC = () => {
                         </div>
                         <div className="relative">
                           <div className="absolute -left-6 top-0 h-full w-1 bg-indigo-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-                          <p className="text-slate-600 text-lg font-medium leading-relaxed italic">
+                          <p className="text-slate-600 text-base font-medium">
                             "{fb.message}"
                           </p>
                         </div>
-                        <div className="flex items-center justify-between gap-4 mt-8 pt-8 border-t border-slate-50">
+                        <div className="flex items-center justify-between gap-4 mt-6 pt-6 border-t border-slate-200">
                           <div className="flex items-center gap-2">
-                            <span className="px-3 py-1 bg-white border border-slate-100 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 shadow-sm">
-                              #{fb.type}
+                            <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-500">
+                              #{humanize(fb.type)}
                             </span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <button className="text-slate-400 hover:text-indigo-600 transition-colors">
-                              <MessageSquare size={18} />
+                            <button className="text-slate-500 hover:text-indigo-600 transition-colors">
+                              <MessageSquare size={16} />
                             </button>
                           </div>
                         </div>
@@ -833,38 +755,38 @@ const Performance: React.FC = () => {
             </div>
           )}
           {activeTab === "growth" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 pb-20">
-              <div className="lg:col-span-2 space-y-10">
-                <div className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm">
-                  <div className="flex items-center justify-between mb-12">
-                    <h3 className="text-2xl font-black text-slate-800 flex items-center gap-4">
-                      <Flame className="text-rose-500" /> Development Goals
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-12">
+              <div className="lg:col-span-2 space-y-6">
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <div className="flex items-center justify-between mb-6">
+                    <h3 className="text-base font-semibold text-slate-900 flex items-center gap-4">
+                      <Flame className="text-rose-600" /> Development Goals
                     </h3>
-                    <span className="px-5 py-2 bg-slate-50 text-slate-500 rounded-[1.2rem] text-xs font-black uppercase tracking-widest border border-slate-100">
+                    <span className="px-4 py-2 bg-slate-50 text-slate-500 rounded-xl text-xs font-medium border border-slate-200">
                       From latest self-assessment
                     </span>
                   </div>
                   {latestDevelopmentGoals.length === 0 ? (
-                    <div className="mb-16 p-10 bg-slate-50 rounded-[2.5rem] border border-slate-100 text-center">
+                    <div className="mb-12 p-6 bg-slate-50 rounded-xl border border-slate-200 text-center">
                       <p className="text-sm text-slate-500 font-medium">
                         No development goals on file yet — set some in your next self-assessment.
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
                       {latestDevelopmentGoals.map((dg: any, i: number) => (
-                        <div key={i} className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 relative group">
-                          <div className="absolute -top-4 -right-4 w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg text-indigo-600 group-hover:scale-110 transition-transform">
-                            <Target size={24} />
+                        <div key={i} className="p-6 bg-slate-50 rounded-xl border border-slate-200 relative group">
+                          <div className="absolute -top-4 -right-4 w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-lg text-indigo-600 transition-transform">
+                            <Target size={20} />
                           </div>
-                          <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-3">
-                            {dg.category || "Development"}
+                          <p className="text-xs font-medium text-indigo-600 mb-3">
+                            {humanize(dg.category) || "Development"}
                           </p>
-                          <h5 className="text-lg font-black text-slate-800 mb-3">
+                          <h5 className="text-base font-semibold text-slate-900 mb-3">
                             {dg.title}
                           </h5>
                           {dg.targetDate && (
-                            <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                            <p className="text-xs text-slate-500 font-medium">
                               Target: {dg.targetDate}
                             </p>
                           )}
@@ -873,41 +795,37 @@ const Performance: React.FC = () => {
                     </div>
                   )}
                   <section>
-                    <div className="flex items-center justify-between mb-8">
-                      <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.25em]">
+                    <div className="flex items-center justify-between mb-6">
+                      <h4 className="text-sm font-semibold text-slate-500">
                         Skills Self-Rating
                       </h4>
                       <div className="flex gap-4">
                         <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-indigo-600" />
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">
+                          <span className="text-xs font-medium text-slate-500">
                             Current
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-indigo-100" />
-                          <span className="text-[10px] font-bold text-slate-400 uppercase">
+                          <span className="text-xs font-medium text-slate-500">
                             Growth Target
                           </span>
                         </div>
                       </div>
                     </div>
                     {skillRadarData.length === 0 ? (
-                      <div className="h-[200px] w-full bg-slate-50/50 rounded-[3rem] flex items-center justify-center">
-                        <p className="text-sm text-slate-400 font-medium">Rate your skills in a self-assessment to see them here.</p>
+                      <div className="h-[200px] w-full bg-slate-50/50 rounded-xl flex items-center justify-center">
+                        <p className="text-sm text-slate-500 font-medium">Rate your skills in a self-assessment to see them here.</p>
                       </div>
                     ) : (
-                      <div className="h-[450px] w-full bg-slate-50/50 rounded-[3rem] p-10 flex items-center justify-center">
+                      <div className="h-[450px] w-full bg-slate-50/50 rounded-xl p-6 flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart data={skillRadarData}>
-                            <PolarGrid stroke="#e2e8f0" strokeWidth={2} />
+                            <PolarGrid stroke={CHART.grid} strokeWidth={2} />
                             <PolarAngleAxis
                               dataKey="subject"
-                              tick={{
-                                fontSize: 10,
-                                fontWeight: 800,
-                                fill: "#64748b",
-                              }}
+                              tick={axisTick}
                             />
                             <PolarRadiusAxis angle={30} domain={[0, 5]} hide />
                             <Radar
@@ -927,12 +845,7 @@ const Performance: React.FC = () => {
                               fillOpacity={0.1}
                             />
                             <Tooltip
-                              contentStyle={{
-                                borderRadius: "20px",
-                                border: "none",
-                                boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)",
-                                fontSize: "10px",
-                              }}
+                              contentStyle={tooltipStyle}
                             />
                           </RadarChart>
                         </ResponsiveContainer>
@@ -941,33 +854,29 @@ const Performance: React.FC = () => {
                   </section>
                 </div>
               </div>
-              <div className="space-y-10">
+              <div className="space-y-6">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-indigo-600 p-10 rounded-[3.5rem] text-white shadow-2xl shadow-indigo-200 relative overflow-hidden"
+                  className="card p-6 relative text-slate-900"
                 >
-                  <Award className="absolute -bottom-8 -right-8 w-48 h-48 text-white/10 rotate-12" />
                   <div className="relative z-10">
-                    <h4 className="text-xl font-black mb-8 flex items-center gap-3">
-                      <Users size={24} /> Your Manager
+                    <h4 className="text-base font-semibold mb-6 flex items-center gap-3">
+                      <Users size={20} /> Your Manager
                     </h4>
                     {profile?.managerName ? (
                       <>
-                        <div className="flex items-center gap-6 mb-10 bg-white/10 p-6 rounded-[2rem] border border-white/20 backdrop-blur-md">
-                          <img
-                            src={managerRecord?.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.managerName)}&background=random`}
-                            className="w-16 h-16 rounded-[1.2rem] object-cover border-2 border-white/50"
-                          />
+                        <div className="flex items-center gap-6 mb-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                          <Avatar name={profile.managerName} src={managerRecord?.avatar} size="lg" />
                           <div>
-                            <p className="text-[10px] font-black text-indigo-200 uppercase tracking-widest mb-1">
+                            <p className="text-xs font-medium text-indigo-600 mb-1">
                               Growth Partner
                             </p>
-                            <p className="text-lg font-black tracking-tight leading-tight">
+                            <p className="text-base font-semibold">
                               {profile.managerName}
                             </p>
                             {managerRecord?.role && (
-                              <p className="text-xs text-indigo-100 font-medium">{managerRecord.role}</p>
+                              <p className="text-xs text-indigo-600 font-medium">{humanize(managerRecord.role)}</p>
                             )}
                           </div>
                         </div>
@@ -981,13 +890,13 @@ const Performance: React.FC = () => {
                             }
                             setShowFeedbackModal(true);
                           }}
-                          className="w-full py-5 bg-white text-indigo-600 rounded-[1.8rem] font-black text-xs uppercase tracking-widest flex items-center justify-center gap-3 shadow-lg hover:bg-indigo-50 transition-all"
+                          className="btn btn-primary w-full"
                         >
-                          Send Recognition <ArrowRight size={18} />
+                          Send Recognition <ArrowRight size={16} />
                         </button>
                       </>
                     ) : (
-                      <p className="text-sm text-indigo-100 font-medium">
+                      <p className="text-sm text-indigo-600 font-medium">
                         No manager is assigned to you yet.
                       </p>
                     )}
@@ -997,17 +906,17 @@ const Performance: React.FC = () => {
             </div>
           )}
           {activeTab === "reviews" && (
-            <div className="space-y-10 pb-20">
-              <div className="bg-white p-24 rounded-[4rem] border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
+            <div className="space-y-6 pb-12">
+              <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
                 {!activeCycle ? (
                   <>
-                    <motion.div className="w-32 h-32 bg-slate-50 rounded-[2.5rem] flex items-center justify-center text-slate-300 mb-10 shadow-inner">
-                      <Star size={64} strokeWidth={1.5} />
+                    <motion.div className="w-32 h-32 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 mb-6">
+                      <Star size={24}  />
                     </motion.div>
-                    <h3 className="text-3xl font-black text-slate-800 mb-4 tracking-tighter">
+                    <h3 className="text-base font-semibold text-slate-900 mb-4">
                       No Review Cycle Open
                     </h3>
-                    <p className="text-slate-500 max-w-sm font-medium text-lg leading-relaxed">
+                    <p className="text-slate-500 max-w-sm font-medium text-base">
                       HR hasn't started a performance review cycle yet. Check back soon.
                     </p>
                   </>
@@ -1016,42 +925,42 @@ const Performance: React.FC = () => {
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      className={`w-32 h-32 rounded-[2.5rem] flex items-center justify-center mb-10 shadow-inner ${activeAssessment.status === 'completed' ? 'bg-emerald-50 text-emerald-500' : 'bg-amber-50 text-amber-500'}`}
+                      className={`w-32 h-32 rounded-xl flex items-center justify-center mb-6 ${activeAssessment.status === 'completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}
                     >
-                      <CheckCircle2 size={64} strokeWidth={1.5} />
+                      <CheckCircle2 size={24}  />
                     </motion.div>
-                    <h3 className="text-3xl font-black text-slate-800 mb-4 tracking-tighter">
+                    <h3 className="text-base font-semibold text-slate-900 mb-4">
                       {activeAssessment.status === 'completed' ? 'Review Complete' : 'Assessment in Progress'}
                     </h3>
-                    <p className="text-slate-500 max-w-sm font-medium text-lg leading-relaxed mb-2">
+                    <p className="text-slate-500 max-w-sm font-medium text-base mb-2">
                       Your self-assessment for {activeAssessment.cycleName}
                     </p>
-                    <span className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-widest ${activeAssessment.status === 'completed' ? 'bg-emerald-100 text-emerald-600' :
-                      activeAssessment.status === 'submitted' || activeAssessment.status === 'under_review' ? 'bg-amber-100 text-amber-600' :
+                    <span className={`px-4 py-2 rounded-full text-xs font-medium ${activeAssessment.status === 'completed' ? 'bg-emerald-100 text-emerald-700' :
+                      activeAssessment.status === 'submitted' || activeAssessment.status === 'under_review' ? 'bg-amber-100 text-amber-700' :
                         'bg-slate-100 text-slate-600'
                       }`}>
-                      {activeAssessment.status.replace('_', ' ')}
+                      {humanize(activeAssessment.status)}
                     </span>
 
                     {activeAssessment.status === 'completed' && activeAssessment.managerReviewReleased === false && (
-                      <div className="mt-10 w-full max-w-md p-6 bg-amber-50 border border-amber-100 rounded-[2rem] text-center">
+                      <div className="mt-6 w-full max-w-md p-6 bg-amber-50 border border-amber-100 rounded-xl text-center">
                         <p className="text-sm text-amber-700 font-medium">Your manager has completed their review — it'll be available once HR releases results for this cycle.</p>
                       </div>
                     )}
                     {activeAssessment.status === 'completed' && activeAssessment.managerRating && (
-                      <div className="mt-10 w-full max-w-md p-8 bg-slate-50 rounded-[2.5rem] text-left">
-                        <p className="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-2">Manager Rating</p>
-                        <p className="text-lg font-black text-slate-800 mb-4">{activeAssessment.managerRating.replace(/_/g, ' ')}</p>
+                      <div className="mt-6 w-full max-w-md p-6 bg-slate-50 rounded-xl text-left">
+                        <p className="text-xs font-medium text-indigo-600 mb-2">Manager Rating</p>
+                        <p className="text-base font-semibold text-slate-900 mb-4">{activeAssessment.managerRating.replace(/_/g, ' ')}</p>
                         {activeAssessment.managerComment && (
-                          <p className="text-sm text-slate-600 font-medium italic">"{activeAssessment.managerComment}"</p>
+                          <p className="text-sm text-slate-600 font-medium">"{activeAssessment.managerComment}"</p>
                         )}
                       </div>
                     )}
 
-                    <div className="flex gap-4 mt-12">
+                    <div className="flex gap-4 mt-8">
                       <button
                         onClick={() => setShowAssessmentWizard(true)}
-                        className="px-10 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-2xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all"
+                        className="btn btn-primary"
                       >
                         {activeAssessment.status === 'draft' ? 'Continue Assessment' : 'View Assessment'}
                       </button>
@@ -1062,20 +971,20 @@ const Performance: React.FC = () => {
                     <motion.div
                       animate={{ rotate: [0, 10, -10, 0] }}
                       transition={{ duration: 4, repeat: Infinity }}
-                      className="w-32 h-32 bg-indigo-50 rounded-[2.5rem] flex items-center justify-center text-indigo-300 mb-10 shadow-inner"
+                      className="w-32 h-32 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-300 mb-6"
                     >
-                      <Star size={64} strokeWidth={1.5} />
+                      <Star size={24}  />
                     </motion.div>
-                    <h3 className="text-3xl font-black text-slate-800 mb-4 tracking-tighter">
+                    <h3 className="text-base font-semibold text-slate-900 mb-4">
                       Review Cycle Open
                     </h3>
-                    <p className="text-slate-500 max-w-sm font-medium text-lg leading-relaxed">
+                    <p className="text-slate-500 max-w-sm font-medium text-base">
                       The {activeCycle.name} appraisal window is open. Prepare your self-reflections early!
                     </p>
-                    <div className="flex gap-4 mt-12">
+                    <div className="flex gap-4 mt-8">
                       <button
                         onClick={() => setShowAssessmentWizard(true)}
-                        className="px-10 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-2xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all"
+                        className="btn btn-primary"
                       >
                         Prepare My Assessment
                       </button>
@@ -1085,16 +994,16 @@ const Performance: React.FC = () => {
               </div>
 
               {myAssessments.length > 0 && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6">Review History</h4>
-                  <div className="divide-y divide-slate-50">
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 mb-6">Review History</h4>
+                  <div className="divide-y divide-slate-200">
                     {myAssessments.map((a: any) => (
                       <div key={a.id} className="py-4 flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-bold text-slate-800">{a.cycleName}</p>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase">{a.status.replace('_', ' ')}</p>
+                          <p className="text-sm font-medium text-slate-900">{a.cycleName}</p>
+                          <p className="text-xs text-slate-500 font-medium">{humanize(a.status)}</p>
                         </div>
-                        <p className="text-xs font-black text-slate-600">
+                        <p className="text-xs font-semibold text-slate-600">
                           {a.managerRating?.replace(/_/g, ' ') || a.selfRating?.replace(/_/g, ' ') || '—'}
                         </p>
                       </div>
@@ -1105,19 +1014,19 @@ const Performance: React.FC = () => {
 
               {/* 360: Select Peer Reviewers */}
               {activeCycle && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-2">Select Peer Reviewers</h4>
-                  <p className="text-xs text-slate-400 font-medium mb-6">Nominate colleagues to review you this cycle — your manager approves each one before they can write it.</p>
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 mb-2">Select Peer Reviewers</h4>
+                  <p className="text-xs text-slate-500 font-medium mb-6">Nominate colleagues to review you this cycle — your manager approves each one before they can write it.</p>
                   <div className="relative mb-4">
                     <input
                       type="text"
                       value={nominateQuery}
                       onChange={(e) => setNominateQuery(e.target.value)}
                       placeholder="Search colleagues to nominate…"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+                      className="field"
                     />
                     {nominateResults.length > 0 && (
-                      <ul className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 z-30 overflow-hidden">
+                      <ul className="absolute left-0 right-0 top-full mt-2 bg-white rounded-lg shadow-lg border border-slate-200 z-30 overflow-hidden">
                         {nominateResults.map((emp: any) => (
                           <li
                             key={emp.id}
@@ -1125,7 +1034,7 @@ const Performance: React.FC = () => {
                               setSelectedPeers([...selectedPeers, { id: emp.id, name: emp.name, lastName: emp.lastName }]);
                               setNominateQuery("");
                             }}
-                            className="px-5 py-3 cursor-pointer hover:bg-indigo-50 transition-colors text-sm font-semibold text-slate-800"
+                            className="px-4 py-3 cursor-pointer hover:bg-indigo-50 transition-colors text-sm font-semibold text-slate-900"
                           >
                             {emp.name} {emp.lastName}
                           </li>
@@ -1136,10 +1045,10 @@ const Performance: React.FC = () => {
                   {selectedPeers.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-4">
                       {selectedPeers.map((p) => (
-                        <span key={p.id} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-bold">
+                        <span key={p.id} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium">
                           {p.name} {p.lastName}
                           <button onClick={() => setSelectedPeers(selectedPeers.filter((sp) => sp.id !== p.id))}>
-                            <X size={14} />
+                            <X size={16} />
                           </button>
                         </span>
                       ))}
@@ -1149,18 +1058,18 @@ const Performance: React.FC = () => {
                     <button
                       onClick={handleSubmitNominations}
                       disabled={nominatePeers.isPending}
-                      className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg disabled:opacity-50 mb-6"
+                      className="btn btn-primary mb-6"
                     >
                       {nominatePeers.isPending ? "Nominating…" : `Nominate ${selectedPeers.length}`}
                     </button>
                   )}
                   {myNominations.length > 0 && (
-                    <div className="space-y-3 pt-4 border-t border-slate-50">
+                    <div className="space-y-3 pt-4 border-t border-slate-200">
                       {myNominations.map((n: any) => (
                         <div key={n.id} className="flex items-center justify-between">
-                          <p className="text-sm font-bold text-slate-700">{n.reviewerName} {n.reviewerLastName}</p>
-                          <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${n.status === 'approved' ? 'bg-emerald-50 text-emerald-600' : n.status === 'rejected' ? 'bg-rose-50 text-rose-500' : n.status === 'submitted' ? 'bg-indigo-50 text-indigo-600' : 'bg-amber-50 text-amber-600'}`}>
-                            {n.status}
+                          <p className="text-sm font-medium text-slate-700">{n.reviewerName} {n.reviewerLastName}</p>
+                          <span className={`px-3 py-1 rounded-lg text-xs font-medium ${n.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : n.status === 'rejected' ? 'bg-rose-50 text-rose-600' : n.status === 'submitted' ? 'bg-indigo-50 text-indigo-600' : 'bg-amber-50 text-amber-700'}`}>
+                            {humanize(n.status)}
                           </span>
                         </div>
                       ))}
@@ -1171,30 +1080,30 @@ const Performance: React.FC = () => {
 
               {/* 360: Reviews To Write */}
               {activeCycle && (reviewsAssignedToMe.length > 0 || profile?.managerId) && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6">Reviews To Write</h4>
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 mb-6">Reviews To Write</h4>
                   <div className="space-y-3">
                     {reviewsAssignedToMe.map((r: any) => (
-                      <div key={r.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
-                        <p className="text-sm font-bold text-slate-700">
-                          Peer review for <span className="font-black text-slate-900">{r.revieweeName} {r.revieweeLastName}</span>
+                      <div key={r.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
+                        <p className="text-sm font-medium text-slate-700">
+                          Peer review for <span className="font-semibold text-slate-900">{r.revieweeName} {r.revieweeLastName}</span>
                         </p>
                         <button
                           onClick={() => { setWritingReview(r); setReviewWriteForm(emptyReviewForm); }}
-                          className="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all"
+                          className="btn btn-secondary btn-sm"
                         >
                           Write Review
                         </button>
                       </div>
                     ))}
                     {profile?.managerId && (
-                      <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl">
-                        <p className="text-sm font-bold text-slate-700">
-                          Upward review for <span className="font-black text-slate-900">{profile.managerName || "your manager"}</span>
+                      <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
+                        <p className="text-sm font-medium text-slate-700">
+                          Upward review for <span className="font-semibold text-slate-900">{profile.managerName || "your manager"}</span>
                         </p>
                         <button
                           onClick={() => { setWritingReview({ direction: "upward", revieweeName: profile.managerName }); setReviewWriteForm(emptyReviewForm); }}
-                          className="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all"
+                          className="btn btn-secondary btn-sm"
                         >
                           Write Review
                         </button>
@@ -1206,23 +1115,23 @@ const Performance: React.FC = () => {
 
               {/* 360: Feedback received about me */}
               {activeCycle && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6">360 Feedback Received</h4>
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-900 mb-6">360 Feedback Received</h4>
                   {receivedReviewsData?.released === false ? (
-                    <p className="text-sm text-slate-400 font-medium">Available once HR releases results for this cycle.</p>
+                    <p className="text-sm text-slate-500 font-medium">Available once HR releases results for this cycle.</p>
                   ) : receivedReviews.length === 0 ? (
-                    <p className="text-sm text-slate-400 font-medium">No peer or upward feedback submitted about you yet this cycle.</p>
+                    <p className="text-sm text-slate-500 font-medium">No peer or upward feedback submitted about you yet this cycle.</p>
                   ) : (
                     <div className="space-y-4">
                       {receivedReviews.map((r: any, i: number) => (
-                        <div key={i} className="p-6 bg-slate-50 rounded-2xl">
+                        <div key={i} className="p-6 bg-slate-50 rounded-lg">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="px-3 py-1 bg-white rounded-lg text-[9px] font-black uppercase tracking-widest text-slate-500 shadow-sm">Anonymous {r.direction}</span>
-                            <span className="text-xs font-black text-slate-600">{r.rating?.replace(/_/g, ' ')}</span>
+                            <span className="px-3 py-1 bg-white rounded-lg text-xs font-medium text-slate-500">Anonymous {humanize(r.direction)}</span>
+                            <span className="text-xs font-semibold text-slate-600">{r.rating?.replace(/_/g, ' ')}</span>
                           </div>
-                          {r.strengths && <p className="text-xs text-slate-600 font-medium mb-1"><span className="font-black">Strengths:</span> {r.strengths}</p>}
-                          {r.improvements && <p className="text-xs text-slate-600 font-medium mb-1"><span className="font-black">Could improve:</span> {r.improvements}</p>}
-                          {r.comment && <p className="text-sm text-slate-600 font-medium italic mt-2">"{r.comment}"</p>}
+                          {r.strengths && <p className="text-xs text-slate-600 font-medium mb-1"><span className="font-semibold">Strengths:</span> {r.strengths}</p>}
+                          {r.improvements && <p className="text-xs text-slate-600 font-medium mb-1"><span className="font-semibold">Could improve:</span> {r.improvements}</p>}
+                          {r.comment && <p className="text-sm text-slate-600 font-medium mt-2">"{r.comment}"</p>}
                         </div>
                       ))}
                     </div>
@@ -1243,33 +1152,33 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowGoalModal(false)}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden"
+              className="relative bg-white w-full max-w-2xl rounded-xl shadow-xl overflow-hidden"
             >
-              <div className="p-10 bg-indigo-600 text-white flex justify-between items-start">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
-                  <h2 className="text-2xl font-black mb-1">
+                  <h2 className="text-xl font-semibold mb-1">
                     Set Strategic Objective
                   </h2>
-                  <p className="text-indigo-100 text-sm font-medium">
+                  <p className="text-indigo-600 text-sm font-medium">
                     Define high-impact goals that drive growth.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowGoalModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
                   <X size={20} />
                 </button>
               </div>
-              <div className="p-10 space-y-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
+              <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto scrollbar-hide">
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Objective Title
                   </label>
                   <input
@@ -1277,11 +1186,11 @@ const Performance: React.FC = () => {
                     value={goalForm.title}
                     onChange={(e) => setGoalForm({ ...goalForm, title: e.target.value })}
                     placeholder="e.g. Master the new Wallet Engine architecture"
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-black text-slate-800"
+                    className="field"
                   />
                 </div>
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Description
                   </label>
                   <textarea
@@ -1289,18 +1198,18 @@ const Performance: React.FC = () => {
                     value={goalForm.description}
                     onChange={(e) => setGoalForm({ ...goalForm, description: e.target.value })}
                     placeholder="What does success look like?"
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl outline-none font-medium resize-none"
+                    className="field resize-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Goal Category
                     </label>
                     <select
                       value={goalForm.category}
                       onChange={(e) => setGoalForm({ ...goalForm, category: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-600"
+                      className="field"
                     >
                       <option value="individual">Individual</option>
                       <option value="team">Team</option>
@@ -1308,29 +1217,29 @@ const Performance: React.FC = () => {
                     </select>
                   </div>
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Target Date
                     </label>
                     <input
                       type="date"
                       value={goalForm.dueDate}
                       onChange={(e) => setGoalForm({ ...goalForm, dueDate: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-600"
+                      className="field"
                     />
                   </div>
                 </div>
               </div>
-              <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end gap-4">
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-4">
                 <button
                   onClick={() => setShowGoalModal(false)}
-                  className="px-8 py-4 bg-white text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   disabled={!goalForm.title.trim() || createGoalMutation.isPending}
                   onClick={handleCreateGoal}
-                  className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {createGoalMutation.isPending ? "Creating…" : "Establish Goal"}
                 </button>
@@ -1349,37 +1258,37 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowFeedbackModal(false)}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative bg-white w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden"
+              className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden"
             >
-              <div className="p-10 bg-indigo-600 text-white flex justify-between items-start">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
-                  <h2 className="text-2xl font-black mb-1">Send a Shoutout</h2>
-                  <p className="text-indigo-100 text-sm font-medium">
+                  <h2 className="text-xl font-semibold mb-1">Send a Shoutout</h2>
+                  <p className="text-indigo-600 text-sm font-medium">
                     Appreciation is the catalyst for brilliance.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowFeedbackModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
                   <X size={20} />
                 </button>
               </div>
-              <div className="p-10 space-y-8">
+              <div className="p-6 space-y-6">
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Recipient
                   </label>
                   <div className="relative" ref={recipientRef}>
                     <User
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 z-10"
-                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"
+                      size={16}
                     />
                     <input
                       type="text"
@@ -1393,14 +1302,14 @@ const Performance: React.FC = () => {
                         setShowRecipientDropdown(true)
                       }
                       placeholder="Who deserves recognition today?"
-                      className="w-full pl-12 pr-6 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold"
+                      className="field pl-12"
                     />
                     {showRecipientDropdown && recipientResults.length > 0 && (
                       <motion.ul
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 z-50 overflow-hidden"
+                        className="absolute left-0 right-0 top-full mt-2 bg-white rounded-lg shadow-lg border border-slate-200 z-50 overflow-hidden"
                       >
                         {recipientResults.map((emp) => (
                           <li
@@ -1412,13 +1321,13 @@ const Performance: React.FC = () => {
                               setRecipientId(emp.id);
                               setShowRecipientDropdown(false);
                             }}
-                            className="flex items-center gap-3 px-5 py-3 cursor-pointer hover:bg-indigo-50 transition-colors"
+                            className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-indigo-50 transition-colors"
                           >
-                            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-black text-xs shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-xs shrink-0">
                               {emp.name?.[0]?.toUpperCase()}
                               {emp.lastName?.[0]?.toUpperCase()}
                             </div>
-                            <span className="font-semibold text-slate-800 text-sm">
+                            <span className="font-semibold text-slate-900 text-sm">
                               {emp.name} {emp.lastName}
                             </span>
                           </li>
@@ -1437,8 +1346,8 @@ const Performance: React.FC = () => {
                     <button
                       key={value}
                       onClick={() => setSelectedType(value)}
-                      className={`py-4 border-2 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all ${selectedType === value
-                        ? "bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100"
+                      className={`py-4 border-2 rounded-lg text-xs font-medium transition-all ${selectedType === value
+                        ? "bg-indigo-600 border-indigo-600 text-white"
                         : "bg-slate-50 border-transparent hover:border-indigo-400 hover:bg-white text-slate-600"
                         }`}
                     >
@@ -1448,7 +1357,7 @@ const Performance: React.FC = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     The Message
                   </label>
                   <textarea
@@ -1456,7 +1365,7 @@ const Performance: React.FC = () => {
                     value={shoutoutMessage}
                     onChange={(e) => setShoutoutMessage(e.target.value)}
                     placeholder="Tell them why they're awesome..."
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium resize-none"
+                    className="field resize-none"
                   />
                 </div>
 
@@ -1469,7 +1378,7 @@ const Performance: React.FC = () => {
                       !shoutoutMessage.trim() ||
                       sendShoutout.isPending
                     }
-                    className="flex-1 py-5 bg-indigo-600 text-white rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 shadow-xl shadow-indigo-100 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100"
+                    className="btn btn-primary flex-1"
                   >
                     {sendShoutout.isPending ? (
                       <>
@@ -1478,7 +1387,7 @@ const Performance: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Send size={18} fill="currentColor" /> Send Now
+                        <Send size={16} fill="currentColor" /> Send Now
                       </>
                     )}
                   </button>
@@ -1498,34 +1407,34 @@ const Performance: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setWritingReview(null)}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="relative bg-white w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden"
+              className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden"
             >
-              <div className="p-10 bg-indigo-600 text-white flex justify-between items-start">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
-                  <h2 className="text-2xl font-black mb-1">
+                  <h2 className="text-xl font-semibold mb-1">
                     {writingReview.direction === "upward" ? "Upward Review" : "Peer Review"}
                   </h2>
-                  <p className="text-indigo-100 text-sm font-medium">
+                  <p className="text-indigo-600 text-sm font-medium">
                     For {writingReview.revieweeName} {writingReview.revieweeLastName || ""}
                   </p>
                 </div>
-                <button onClick={() => setWritingReview(null)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all">
+                <button onClick={() => setWritingReview(null)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />
                 </button>
               </div>
-              <div className="p-10 space-y-6">
+              <div className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rating</label>
+                  <label className="label">Rating</label>
                   <select
                     value={reviewWriteForm.rating}
                     onChange={(e) => setReviewWriteForm({ ...reviewWriteForm, rating: e.target.value })}
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                    className="field"
                   >
                     <option value="">Select rating…</option>
                     <option value="unsatisfactory">Unsatisfactory</option>
@@ -1536,39 +1445,39 @@ const Performance: React.FC = () => {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Strengths</label>
+                  <label className="label">Strengths</label>
                   <textarea
                     rows={3}
                     value={reviewWriteForm.strengths}
                     onChange={(e) => setReviewWriteForm({ ...reviewWriteForm, strengths: e.target.value })}
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-medium resize-none"
+                    className="field resize-none"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Could improve</label>
+                  <label className="label">Could improve</label>
                   <textarea
                     rows={3}
                     value={reviewWriteForm.improvements}
                     onChange={(e) => setReviewWriteForm({ ...reviewWriteForm, improvements: e.target.value })}
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-medium resize-none"
+                    className="field resize-none"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Additional comments</label>
+                  <label className="label">Additional comments</label>
                   <textarea
                     rows={3}
                     value={reviewWriteForm.comment}
                     onChange={(e) => setReviewWriteForm({ ...reviewWriteForm, comment: e.target.value })}
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl outline-none font-medium resize-none"
+                    className="field resize-none"
                   />
                 </div>
               </div>
-              <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end gap-4">
-                <button onClick={() => setWritingReview(null)} className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest">Cancel</button>
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-4">
+                <button onClick={() => setWritingReview(null)} className="btn btn-secondary">Cancel</button>
                 <button
                   disabled={!reviewWriteForm.rating || submitPeerReview.isPending || submitUpwardReview.isPending}
                   onClick={handleSubmitWrittenReview}
-                  className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 disabled:opacity-50"
+                  className="btn btn-primary"
                 >
                   {submitPeerReview.isPending || submitUpwardReview.isPending ? "Submitting…" : "Submit Review"}
                 </button>

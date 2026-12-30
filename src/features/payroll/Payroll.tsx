@@ -1,25 +1,19 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Wallet,
   Plus,
-  ArrowUpRight,
-  FileText,
   Settings,
   History,
-  ChevronRight,
   Download,
   CheckCircle2,
   AlertCircle,
-  Printer,
   Send,
   Calculator,
   ShieldCheck,
   LayoutGrid,
   Clock,
-  ShieldAlert,
   Banknote,
-  Users,
   Lock,
   Unlock,
   FileCheck,
@@ -34,9 +28,6 @@ import {
   Pencil,
   Zap,
   Search,
-  SlidersHorizontal,
-  ArrowDownRight,
-  Edit2,
   RotateCcw,
   Check,
 } from "lucide-react";
@@ -77,6 +68,8 @@ import {
   usePayrollSettings,
   useUpdatePayrollSettings,
 } from "../../api/client";
+import { StatStrip } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 const WRITE_ROLES = ["SUPER_ADMIN", "HR_ADMIN", "PAYROLL_OFFICER"];
 
@@ -88,9 +81,9 @@ const periodLabel = (month: number, year: number) =>
 
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-slate-100 text-slate-500 border-slate-200",
-  pending_approval: "bg-amber-50 text-amber-600 border-amber-100",
+  pending_approval: "bg-amber-50 text-amber-700 border-amber-100",
   approved: "bg-indigo-50 text-indigo-600 border-indigo-100",
-  paid: "bg-emerald-50 text-emerald-600 border-emerald-100",
+  paid: "bg-emerald-50 text-emerald-700 border-emerald-100",
   rejected: "bg-rose-50 text-rose-600 border-rose-100",
 };
 
@@ -309,98 +302,80 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
   const settings = settingsDraft ?? payrollSettings;
 
   const renderDashboard = () => (
-    <div className="space-y-8 pb-20">
-      <div className="bg-white rounded-[3rem] p-10 border border-slate-200 shadow-sm overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-50 rounded-full -mr-32 -mt-32 blur-3xl opacity-40"></div>
+    <div className="space-y-6 pb-12">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 overflow-hidden relative">
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
             <div className="flex items-center gap-3">
-              <button onClick={() => shiftPeriod(-1)} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition-colors">
+              <button onClick={() => shiftPeriod(-1)} className="btn btn-ghost btn-icon btn-sm">
                 <ChevronDown size={16} className="rotate-90" />
               </button>
-              <h1 className="text-4xl font-black text-slate-800 tracking-tighter">
+              <h2 className="text-xl font-semibold text-slate-900">
                 {periodLabel(periodMonth, periodYear)} Payroll
-              </h1>
-              <button onClick={() => shiftPeriod(1)} className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-indigo-600 transition-colors">
+              </h2>
+              <button onClick={() => shiftPeriod(1)} className="btn btn-ghost btn-icon btn-sm">
                 <ChevronDown size={16} className="-rotate-90" />
               </button>
             </div>
             <div className="flex items-center gap-4 mt-4">
-              <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] border ${STATUS_STYLES[activeRunSummary?.status || "draft"]}`}>
+              <span className={`px-4 py-2 rounded-lg text-xs font-medium border ${STATUS_STYLES[activeRunSummary?.status || "draft"]}`}>
                 {activeRunSummary ? STATUS_LABELS[activeRunSummary.status] : "No Run Yet · Preview"}
               </span>
               {activeRunSummary?.dueDate && (
-                <p className="text-sm font-bold text-slate-400">Due {new Date(activeRunSummary.dueDate).toLocaleDateString()}</p>
+                <p className="text-sm font-medium text-slate-500">Due {formatDate(activeRunSummary.dueDate)}</p>
               )}
             </div>
           </div>
           {!isViewOnly && (
             <button
               onClick={() => { setActiveTab("wizard"); setWizardStep(activeRunSummary ? 5 : 1); }}
-              className="px-10 py-4 bg-indigo-600 text-white rounded-[1.8rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+              className="btn btn-primary"
             >
-              <Calculator size={18} /> {activeRunSummary ? "Continue Processing" : "Start Payroll Run"}
+              <Calculator size={16} /> {activeRunSummary ? "Continue Processing" : "Start Payroll Run"}
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: "Total Employees", val: dashboard?.employeeCount, icon: <Users />, color: "indigo", isCurrency: false },
-          { label: "Gross Payroll", val: dashboard?.totalGross, icon: <TrendingUp />, color: "emerald", isCurrency: true },
-          { label: "Total Deductions", val: (dashboard?.totalTaxes || 0) + (dashboard?.totalPension || 0) + (dashboard?.totalLoanDeductions || 0), icon: <DollarSign />, color: "rose", isCurrency: true },
-          { label: "Net Payroll", val: dashboard?.totalNet, icon: <Banknote />, color: "violet", isCurrency: true },
-        ].map((m, i) => (
-          <motion.div
-            whileHover={{ y: -5 }}
-            key={i}
-            className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative group overflow-hidden flex flex-col justify-between"
-          >
-            <div className="absolute top-0 right-0 w-16 h-16 bg-slate-50 rounded-full -mr-6 -mt-6 group-hover:scale-110 transition-transform" />
-            <div>
-              <div className={`w-10 h-10 bg-${m.color}-50 text-${m.color}-600 rounded-xl flex items-center justify-center mb-6`}>
-                {m.icon}
-              </div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{m.label}</p>
-              <h4 className="text-2xl font-black text-slate-800 tracking-tighter tabular-nums">
-                {isDashboardLoading ? "—" : m.isCurrency ? formatCurrency(m.val) : (m.val ?? 0)}
-              </h4>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      <StatStrip
+        items={[
+          { label: "Total Employees", val: dashboard?.employeeCount, isCurrency: false },
+          { label: "Gross Payroll", val: dashboard?.totalGross, isCurrency: true },
+          { label: "Total Deductions", val: (dashboard?.totalTaxes || 0) + (dashboard?.totalPension || 0) + (dashboard?.totalLoanDeductions || 0), isCurrency: true },
+          { label: "Net Payroll", val: dashboard?.totalNet, isCurrency: true },
+        ].map((s) => ({ label: s.label, value: isDashboardLoading ? "—" : s.isCurrency ? formatCurrency(s.val) : (s.val ?? 0) }))}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 space-y-8">
-          <section className="bg-white rounded-[3.5rem] border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/30">
               <div>
-                <h3 className="text-xl font-black text-slate-800">Payroll Exceptions</h3>
-                <p className="text-xs text-slate-400 font-medium">Items to resolve before approval.</p>
+                <h3 className="text-base font-semibold text-slate-900">Payroll Exceptions</h3>
+                <p className="text-xs text-slate-500 font-medium">Items to resolve before approval.</p>
               </div>
-              <div className="w-8 h-8 bg-rose-500 text-white rounded-xl flex items-center justify-center text-[10px] font-black">
-                {dashboard?.exceptions?.length || 0}
-              </div>
+              {(dashboard?.exceptions?.length || 0) > 0 && (
+                <span className="badge bg-rose-50 text-rose-700">{dashboard.exceptions.length}</span>
+              )}
             </div>
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-slate-200">
               {(!dashboard?.exceptions || dashboard.exceptions.length === 0) && (
-                <div className="p-10 text-center text-sm text-slate-400 font-bold">No exceptions — every active employee is payroll-ready.</div>
+                <div className="p-6 text-center text-sm text-slate-500 font-medium">No exceptions — every active employee is payroll-ready.</div>
               )}
               {dashboard?.exceptions?.slice(0, 8).map((ex: any, i: number) => (
-                <div key={i} className="p-8 flex items-center justify-between group hover:bg-slate-50/50 transition-all">
+                <div key={i} className="p-6 flex items-center justify-between group hover:bg-slate-50/50 transition-all">
                   <div className="flex items-center gap-6">
                     <div className={`w-2 h-10 rounded-full ${ex.severity === "red" ? "bg-rose-500" : "bg-amber-500"}`} />
                     <div>
-                      <p className="text-sm font-black text-slate-800">{ex.employeeName}</p>
-                      <p className={`text-xs font-bold ${ex.severity === "red" ? "text-rose-600" : "text-amber-600"}`}>{ex.issue}</p>
+                      <p className="text-sm font-semibold text-slate-900">{ex.employeeName}</p>
+                      <p className={`text-xs font-medium ${ex.severity === "red" ? "text-rose-600" : "text-amber-700"}`}>{ex.issue}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{ex.type}</span>
+                    <span className="text-xs font-medium text-slate-500">{humanize(ex.type)}</span>
                     <button
                       onClick={() => setGlobalTab("workforce")}
-                      className="px-5 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[10px] font-black uppercase hover:border-indigo-600 hover:text-indigo-600 transition-all"
+                      className="btn btn-secondary btn-sm"
                     >
                       Resolve
                     </button>
@@ -411,50 +386,48 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           </section>
         </div>
 
-        <div className="space-y-8">
-          <section className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
-            <ShieldCheck className="absolute -bottom-8 -right-8 w-40 h-40 text-indigo-500/10 rotate-12" />
-            <h3 className="text-xl font-black mb-8 flex items-center gap-3 text-indigo-400">
-              <ShieldAlert size={20} /> Compliance Status
+        <div className="space-y-6">
+          <section className="card p-6 relative text-slate-900">
+            <h3 className="mb-3 text-base font-semibold">
+              Remittances due
             </h3>
-            <div className="space-y-6 mb-10">
+            <div className="mb-6 space-y-3">
               {(dashboard?.upcomingRemittances || []).length === 0 && (
-                <p className="text-xs font-bold text-slate-500">No pending remittances right now.</p>
+                <p className="text-xs font-medium text-slate-500">No pending remittances right now.</p>
               )}
               {(dashboard?.upcomingRemittances || []).map((c: any) => (
                 <div key={c.id} className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 rounded-full bg-amber-500" />
-                    <span className="text-xs font-bold text-slate-300">{c.title}</span>
+                    <span className="text-sm text-slate-700">{c.title}</span>
                   </div>
-                  <span className="text-[10px] font-black text-slate-500 uppercase">{new Date(c.dueDate).toLocaleDateString()}</span>
+                  <span className="whitespace-nowrap text-sm tabular-nums text-slate-500">{formatDate(c.dueDate)}</span>
                 </div>
               ))}
             </div>
-            <button onClick={() => setActiveTab("compliance")} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl flex items-center justify-center gap-2">
-              View Compliance
+            <button onClick={() => setActiveTab("compliance")} className="btn btn-secondary w-full">
+              View compliance
             </button>
           </section>
 
-          <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+          <div className="bg-white p-6 rounded-xl border border-slate-200">
             <div className="flex justify-between items-center mb-6">
-              <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest">Active Loans</h4>
+              <h4 className="text-sm font-semibold text-slate-900">Active Loans</h4>
               {!isViewOnly && (
                 <button
                   onClick={() => { setActiveTab("loans"); setEditingLoan(null); setShowLoanModal(true); }}
-                  className="text-[10px] font-black text-indigo-600 hover:text-indigo-700 flex items-center gap-1 uppercase tracking-wider"
+                  className="btn-link"
                 >
-                  <Plus size={14} /> New Loan
+                  <Plus size={16} /> New Loan
                 </button>
               )}
             </div>
             <div className="flex justify-between items-center text-sm">
-              <span className="font-bold text-slate-500">Employees with active loans</span>
-              <span className="font-black text-slate-800">{dashboard?.activeLoanCount ?? (loans?.filter((l: any) => l.status === "active").length || 0)}</span>
+              <span className="font-semibold text-slate-500">Employees with active loans</span>
+              <span className="font-semibold text-slate-900">{dashboard?.activeLoanCount ?? (loans?.filter((l: any) => l.status === "active").length || 0)}</span>
             </div>
-            <div className="flex justify-between items-center text-sm border-t border-slate-100 pt-4 mt-4">
-              <span className="font-bold text-slate-500">Outstanding balance</span>
-              <span className="font-black text-indigo-600">
+            <div className="flex justify-between items-center text-sm border-t border-slate-200 pt-4 mt-4">
+              <span className="font-semibold text-slate-500">Outstanding balance</span>
+              <span className="font-semibold text-indigo-600">
                 {formatCurrency(
                   dashboard?.activeLoanBalance ??
                   loans?.filter((l: any) => l.status === "active").reduce((acc: number, l: any) => acc + (Number(l.remainingBalance) || 0), 0)
@@ -463,110 +436,39 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
             </div>
             <button
               onClick={() => setActiveTab("loans")}
-              className="w-full mt-6 py-3.5 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+              className="btn btn-secondary w-full mt-6"
             >
-              <Gavel size={14} /> Manage Loans
+              <Gavel size={16} /> Manage Loans
             </button>
           </div>
         </div>
       </div>
 
-      {/* Quick Access to Administration Governance Modules */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 md:p-10 rounded-[3rem] text-white shadow-xl relative overflow-hidden">
-        <div className="relative z-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400">Payroll Governance & Setup</p>
-              <h3 className="text-2xl font-black text-white tracking-tight">Administration Modules</h3>
-            </div>
-            <p className="text-xs text-slate-300 max-w-md">
-              Configure cycle rules, statutory contribution formulas, salary component catalogs, pay grade levels, and staff loan facilities.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div
-              onClick={() => setActiveTab("loans")}
-              className="bg-white/10 hover:bg-white/15 p-6 rounded-3xl border border-white/10 backdrop-blur-sm cursor-pointer transition-all hover:scale-[1.02] group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Gavel size={20} />
-              </div>
-              <h4 className="font-black text-base text-white mb-1">Loans & Advances</h4>
-              <p className="text-[11px] text-slate-300 mb-4">Track disbursements, recovery schedules, and automated deductions.</p>
-              <span className="text-[10px] font-black uppercase text-indigo-300 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Open Loans <ChevronRight size={12} />
-              </span>
-            </div>
-
-            <div
-              onClick={() => { setActiveTab("settings"); setSettingsSection("general"); }}
-              className="bg-white/10 hover:bg-white/15 p-6 rounded-3xl border border-white/10 backdrop-blur-sm cursor-pointer transition-all hover:scale-[1.02] group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Settings size={20} />
-              </div>
-              <h4 className="font-black text-base text-white mb-1">General Configuration</h4>
-              <p className="text-[11px] text-slate-300 mb-4">Cutoff days, disbursement dates, pension, NHF, and statutory rules.</p>
-              <span className="text-[10px] font-black uppercase text-emerald-300 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Configure Rules <ChevronRight size={12} />
-              </span>
-            </div>
-
-            <div
-              onClick={() => { setActiveTab("settings"); setSettingsSection("components"); }}
-              className="bg-white/10 hover:bg-white/15 p-6 rounded-3xl border border-white/10 backdrop-blur-sm cursor-pointer transition-all hover:scale-[1.02] group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <LayoutGrid size={20} />
-              </div>
-              <h4 className="font-black text-base text-white mb-1">Salary Components</h4>
-              <p className="text-[11px] text-slate-300 mb-4">Fixed & percentage-based earnings, allowances, and tax rules.</p>
-              <span className="text-[10px] font-black uppercase text-violet-300 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Manage Components <ChevronRight size={12} />
-              </span>
-            </div>
-
-            <div
-              onClick={() => { setActiveTab("settings"); setSettingsSection("grades"); }}
-              className="bg-white/10 hover:bg-white/15 p-6 rounded-3xl border border-white/10 backdrop-blur-sm cursor-pointer transition-all hover:scale-[1.02] group"
-            >
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <TrendingUp size={20} />
-              </div>
-              <h4 className="font-black text-base text-white mb-1">Pay Grades</h4>
-              <p className="text-[11px] text-slate-300 mb-4">Salary structure hierarchy, min/max bands, and spread spreads.</p>
-              <span className="text-[10px] font-black uppercase text-amber-300 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Configure Grades <ChevronRight size={12} />
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 
   const renderWizard = () => (
-    <div className="max-w-6xl mx-auto pb-20">
+    <div className="max-w-6xl mx-auto pb-12">
       {latestRunForPeriod?.status === "rejected" && (
-        <div className="mb-6 p-6 bg-rose-50 border border-rose-100 rounded-3xl flex items-start gap-4">
-          <AlertCircle className="text-rose-500 shrink-0 mt-0.5" size={20} />
+        <div className="mb-6 p-6 bg-rose-50 border border-rose-100 rounded-xl flex items-start gap-4">
+          <AlertCircle className="text-rose-600 shrink-0 mt-1" size={20} />
           <div>
-            <p className="text-sm font-black text-rose-700">Previous run for this period was rejected</p>
-            <p className="text-xs text-rose-500 font-medium mt-1">{latestRunForPeriod.rejectedReason || "No reason provided."} You can adjust and resubmit below.</p>
+            <p className="text-sm font-semibold text-rose-700">Previous run for this period was rejected</p>
+            <p className="text-xs text-rose-600 font-medium mt-1">{latestRunForPeriod.rejectedReason || "No reason provided."} You can adjust and resubmit below.</p>
           </div>
         </div>
       )}
-      <div className="bg-white rounded-[3.5rem] shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="bg-slate-900 p-10 text-white flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="bg-white border-b border-slate-200 p-6 flex items-center justify-between text-slate-900">
           <div>
-            <h2 className="text-3xl font-black tracking-tight mb-2">Payroll Run Wizard</h2>
-            <p className="text-slate-400 text-sm font-medium">
+            <h2 className="text-xl font-semibold mb-2">Payroll Run Wizard</h2>
+            <p className="text-slate-500 text-sm font-medium">
               {periodLabel(periodMonth, periodYear)} · Step {wizardStep} of 7
             </p>
           </div>
           <div className="flex gap-2">
             {[1, 2, 3, 4, 5, 6, 7].map((s) => (
-              <div key={s} className={`w-8 h-1.5 rounded-full transition-all duration-500 ${wizardStep >= s ? "bg-indigo-500" : "bg-slate-700"}`} />
+              <div key={s} className={`w-8 h-1.5 rounded-full transition-all duration-500 ${wizardStep >= s ? "bg-indigo-500" : "bg-slate-50"}`} />
             ))}
           </div>
         </div>
@@ -584,57 +486,57 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
             <button
               key={s.id}
               onClick={() => setWizardStep(s.id)}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-5 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-400"}`}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-4 text-xs font-medium border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}
             >
               {s.icon} {s.label}
             </button>
           ))}
         </div>
 
-        <div className="p-12 min-h-[600px]">
+        <div className="p-6 min-h-[600px]">
           {isWizardLoading ? (
             <div className="flex items-center justify-center min-h-[400px]">
-              <Loader2 className="animate-spin text-indigo-600" size={48} />
+              <Loader2 className="animate-spin text-indigo-600" size={24} />
             </div>
           ) : (
           <AnimatePresence mode="wait">
             <motion.div key={wizardStep} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
               {wizardStep === 1 && (
-                <div className="space-y-8">
-                  <h3 className="text-xl font-black text-slate-800">Attendance & Time Review</h3>
-                  <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
+                <div className="space-y-6">
+                  <h3 className="text-base font-semibold text-slate-900">Attendance & Time Review</h3>
+                  <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <table className="w-full text-left">
-                      <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b">
+                      <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b">
                         <tr>
-                          <th className="px-10 py-6">Employee</th>
-                          <th className="px-8 py-6">Days Present</th>
-                          <th className="px-8 py-6">Absences</th>
-                          <th className="px-8 py-6">Overtime</th>
+                          <th className="px-6 py-3">Employee</th>
+                          <th className="px-6 py-3">Days Present</th>
+                          <th className="px-6 py-3">Absences</th>
+                          <th className="px-6 py-3">Overtime</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-slate-200">
                         {payslips.map((entry: any, idx: number) => (
                           <tr key={idx} className="hover:bg-slate-50/50">
-                            <td className="px-10 py-5">
+                            <td className="px-6 py-3">
                               <div className="flex items-center gap-4">
-                                <div className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center font-black text-xs">
+                                <div className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center font-semibold text-xs">
                                   {entry.employeeName?.[0]}
                                 </div>
                                 <div>
-                                  <span className="text-sm font-bold text-slate-800">{entry.employeeName}</span>
+                                  <span className="text-sm font-medium text-slate-900">{entry.employeeName}</span>
                                   {entry.isProrated && (
-                                    <span className="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 rounded text-[9px] font-black uppercase align-middle">Prorated</span>
+                                    <span className="ml-2 px-2 py-1 bg-amber-100 text-amber-700 rounded-sm text-xs font-medium align-middle">Prorated</span>
                                   )}
                                 </div>
                               </div>
                             </td>
-                            <td className="px-8 py-5 text-sm font-bold text-slate-600">{entry.presentDays} / {entry.workingDays}</td>
-                            <td className={`px-8 py-5 text-sm font-bold ${entry.absentDays ? "text-rose-500" : "text-slate-400"}`}>{entry.absentDays || 0} days</td>
-                            <td className="px-8 py-5 text-sm font-bold text-emerald-600">{(entry.overtimeHours || 0).toFixed(1)}h</td>
+                            <td className="px-6 py-3 text-sm font-medium text-slate-600">{entry.presentDays} / {entry.workingDays}</td>
+                            <td className={`px-6 py-3 text-sm font-medium ${entry.absentDays ? "text-rose-600" : "text-slate-500"}`}>{entry.absentDays || 0} days</td>
+                            <td className="px-6 py-3 text-sm font-medium text-emerald-700">{(entry.overtimeHours || 0).toFixed(1)}h</td>
                           </tr>
                         ))}
                         {payslips.length === 0 && (
-                          <tr><td colSpan={4} className="px-10 py-10 text-center text-sm text-slate-400 font-bold">No active employees to process.</td></tr>
+                          <tr><td colSpan={4} className="px-6 py-3 text-center text-sm text-slate-500 font-medium">No active employees to process.</td></tr>
                         )}
                       </tbody>
                     </table>
@@ -643,39 +545,39 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               )}
 
               {wizardStep === 2 && (
-                <div className="space-y-8">
+                <div className="space-y-6">
                   <div className="flex justify-between items-center">
-                    <h3 className="text-xl font-black text-slate-800">Earnings Calculation</h3>
-                    {isRunLocked && <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Locked — run already submitted</span>}
+                    <h3 className="text-base font-semibold text-slate-900">Earnings Calculation</h3>
+                    {isRunLocked && <span className="text-xs font-medium text-slate-500">Locked — run already submitted</span>}
                   </div>
                   <div className="grid grid-cols-1 gap-4">
                     {payslips.map((entry: any, idx: number) => (
-                      <div key={idx} className="bg-white rounded-[2rem] border border-slate-200 overflow-hidden group">
-                        <div className="p-8 flex items-center justify-between bg-slate-50/50">
+                      <div key={idx} className="bg-white rounded-xl border border-slate-200 overflow-hidden group">
+                        <div className="p-6 flex items-center justify-between bg-slate-50/50">
                           <div className="flex items-center gap-6">
-                            <h4 className="text-lg font-black text-slate-800">{entry.employeeName}</h4>
-                            <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-[10px] font-black uppercase text-slate-400">{entry.department}</span>
+                            <h4 className="text-base font-semibold text-slate-900">{entry.employeeName}</h4>
+                            <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-500">{entry.department}</span>
                           </div>
                           <div className="text-right">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Gross Estimate</p>
-                            <p className="text-xl font-black text-indigo-600 tabular-nums">{formatCurrency(entry.grossPay)}</p>
+                            <p className="text-xs font-medium text-slate-500 mb-1">Gross Estimate</p>
+                            <p className="text-xl font-semibold text-indigo-600 tabular-nums">{formatCurrency(entry.grossPay)}</p>
                           </div>
                         </div>
-                        <div className="p-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+                        <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
                           {[
                             { l: "Basic Salary", v: entry.basicSalary },
                             { l: "Allowances", v: entry.allowances },
                             { l: "Overtime (hrs)", v: entry.overtimeHours || 0, hrs: true },
                           ].map((item, i) => (
                             <div key={i} className="space-y-2">
-                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{item.l}</p>
-                              <div className="w-full bg-slate-50 px-4 py-2 rounded-xl text-sm font-black text-slate-500">
+                              <p className="text-xs font-medium text-slate-500">{item.l}</p>
+                              <div className="w-full bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold text-slate-500">
                                 {item.hrs ? `${item.v}h` : formatCurrency(item.v)}
                               </div>
                             </div>
                           ))}
                           <div className="space-y-2">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Bonuses</p>
+                            <p className="text-xs font-medium text-slate-500">Bonuses</p>
                             <input
                               type="number"
                               min={0}
@@ -683,52 +585,51 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                               value={overrides[entry.employeeId]?.bonuses ?? entry.bonuses ?? 0}
                               onChange={(e) => handleBonusChange(entry.employeeId, Number(e.target.value))}
                               onBlur={() => recompute(overrides)}
-                              className="w-full bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-black text-slate-700 focus:ring-2 focus:ring-indigo-500/10 outline-none disabled:bg-slate-50 disabled:text-slate-400"
+                              className="field"
                             />
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                  {recomputeMutation.isPending && <p className="text-xs text-indigo-500 font-bold flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Recalculating…</p>}
+                  {recomputeMutation.isPending && <p className="text-xs text-indigo-600 font-medium flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Recalculating…</p>}
                 </div>
               )}
 
               {wizardStep === 3 && (
-                <div className="space-y-10">
-                  <h3 className="text-xl font-black text-slate-800">Deductions Processing</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div className="space-y-6">
+                  <h3 className="text-base font-semibold text-slate-900">Deductions Processing</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <section className="space-y-6">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Statutory (Auto-Calculated)</h4>
-                      <div className="bg-slate-900 rounded-[2.5rem] p-10 text-white shadow-2xl relative overflow-hidden">
-                        <ShieldCheck className="absolute -bottom-8 -right-8 w-32 h-32 text-indigo-500/10 rotate-12" />
-                        <div className="space-y-8">
+                      <h4 className="text-sm font-semibold text-slate-500 mb-4">Statutory (Auto-Calculated)</h4>
+                      <div className="card p-6 relative text-slate-900">
+                        <div className="space-y-6">
                           <div>
-                            <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2">Total PAYE Tax</p>
-                            <p className="text-4xl font-black tabular-nums">{formatCurrency(wizardData?.totalTaxes)}</p>
+                            <p className="text-xs font-medium text-indigo-600 mb-2">Total PAYE Tax</p>
+                            <p className="text-3xl font-semibold tabular-nums">{formatCurrency(wizardData?.totalTaxes)}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-2">Total Pension</p>
-                            <p className="text-3xl font-black tabular-nums">{formatCurrency(wizardData?.totalPension)}</p>
+                            <p className="text-xs font-medium text-emerald-700 mb-2">Total Pension</p>
+                            <p className="text-xl font-semibold tabular-nums">{formatCurrency(wizardData?.totalPension)}</p>
                           </div>
                         </div>
                       </div>
                     </section>
                     <section className="space-y-6">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Active Loan Deductions</h4>
+                      <h4 className="text-sm font-semibold text-slate-500 mb-4">Active Loan Deductions</h4>
                       <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1">
                         {payslips.filter((p) => p.loanDeductions > 0).length === 0 && (
-                          <p className="text-xs text-slate-400 font-bold p-6 bg-slate-50 rounded-2xl">No employees have active loan deductions this period.</p>
+                          <p className="text-xs text-slate-500 font-medium p-6 bg-slate-50 rounded-lg">No employees have active loan deductions this period.</p>
                         )}
                         {payslips.filter((p) => p.loanDeductions > 0).map((p: any, i: number) => (
-                          <div key={i} className="p-6 bg-white border border-slate-200 rounded-[2rem] flex items-center justify-between group">
+                          <div key={i} className="p-6 bg-white border border-slate-200 rounded-xl flex items-center justify-between group">
                             <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
-                                <Gavel size={24} />
+                              <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                                <Gavel size={20} />
                               </div>
                               <div>
-                                <p className="text-sm font-black text-slate-800">{p.employeeName}</p>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Installment: {formatCurrency(p.loanDeductions)}</p>
+                                <p className="text-sm font-semibold text-slate-900">{p.employeeName}</p>
+                                <p className="text-xs font-medium text-slate-500">Installment: {formatCurrency(p.loanDeductions)}</p>
                               </div>
                             </div>
                           </div>
@@ -740,27 +641,27 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               )}
 
               {wizardStep === 4 && (
-                <div className="space-y-10">
-                  <h3 className="text-xl font-black text-slate-800">Net Pay Summary</h3>
-                  <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
+                <div className="space-y-6">
+                  <h3 className="text-base font-semibold text-slate-900">Net Pay Summary</h3>
+                  <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                     <table className="w-full text-left">
-                      <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b">
+                      <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b">
                         <tr>
-                          <th className="px-10 py-6">Employee</th>
-                          <th className="px-8 py-6">Gross Pay</th>
-                          <th className="px-8 py-6">Total Deductions</th>
-                          <th className="px-8 py-6">Net Pay</th>
+                          <th className="px-6 py-3">Employee</th>
+                          <th className="px-6 py-3">Gross Pay</th>
+                          <th className="px-6 py-3">Total Deductions</th>
+                          <th className="px-6 py-3">Net Pay</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-slate-200">
                         {payslips.map((entry: any, idx: number) => (
                           <tr key={idx} className="hover:bg-slate-50/50">
-                            <td className="px-10 py-5"><p className="text-sm font-bold text-slate-800">{entry.employeeName}</p></td>
-                            <td className="px-8 py-5 text-sm font-bold text-slate-600">{formatCurrency(entry.grossPay)}</td>
-                            <td className="px-8 py-5 text-sm font-bold text-rose-500">
+                            <td className="px-6 py-3"><p className="text-sm font-medium text-slate-900">{entry.employeeName}</p></td>
+                            <td className="px-6 py-3 text-sm font-medium text-slate-600">{formatCurrency(entry.grossPay)}</td>
+                            <td className="px-6 py-3 text-sm font-medium text-rose-600">
                               -{formatCurrency(entry.taxDeductions + entry.pensionDeductions + entry.loanDeductions + (entry.otherDeductions || 0))}
                             </td>
-                            <td className="px-8 py-5 text-sm font-black text-emerald-600">{formatCurrency(entry.netPay)}</td>
+                            <td className="px-6 py-3 text-sm font-semibold text-emerald-700">{formatCurrency(entry.netPay)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -770,52 +671,51 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               )}
 
               {wizardStep === 5 && (
-                <div className="space-y-10">
-                  <h3 className="text-xl font-black text-slate-800">Review & Approval</h3>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                    <div className="bg-slate-50 p-12 rounded-[3.5rem] space-y-6">
+                <div className="space-y-6">
+                  <h3 className="text-base font-semibold text-slate-900">Review & Approval</h3>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div className="bg-slate-50 p-6 rounded-xl space-y-6">
                       <div className="flex justify-between items-center border-b border-slate-200 pb-6">
-                        <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Employees</span>
-                        <span className="text-xl font-black text-slate-800">{wizardData?.employeeCount ?? payslips.length}</span>
+                        <span className="text-sm font-medium text-slate-500">Total Employees</span>
+                        <span className="text-xl font-semibold text-slate-900">{wizardData?.employeeCount ?? payslips.length}</span>
                       </div>
                       <div className="flex justify-between items-center border-b border-slate-200 pb-6">
-                        <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Company Gross</span>
-                        <span className="text-xl font-black text-slate-800">{formatCurrency(wizardData?.totalGross)}</span>
+                        <span className="text-sm font-medium text-slate-500">Company Gross</span>
+                        <span className="text-xl font-semibold text-slate-900">{formatCurrency(wizardData?.totalGross)}</span>
                       </div>
                       <div className="flex justify-between items-center border-b border-slate-200 pb-6">
-                        <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Tax + Pension</span>
-                        <span className="text-xl font-black text-rose-500">{formatCurrency((wizardData?.totalTaxes || 0) + (wizardData?.totalPension || 0))}</span>
+                        <span className="text-sm font-medium text-slate-500">Total Tax + Pension</span>
+                        <span className="text-xl font-semibold text-rose-600">{formatCurrency((wizardData?.totalTaxes || 0) + (wizardData?.totalPension || 0))}</span>
                       </div>
                       <div className="flex justify-between items-center pt-4">
-                        <span className="text-lg font-black text-slate-800 uppercase tracking-widest">Final Net Payout</span>
-                        <span className="text-3xl font-black text-indigo-600">{formatCurrency(wizardData?.totalNet)}</span>
+                        <span className="text-base font-medium text-slate-900">Final Net Payout</span>
+                        <span className="text-2xl font-semibold text-indigo-600">{formatCurrency(wizardData?.totalNet)}</span>
                       </div>
                     </div>
 
-                    <div className="bg-white rounded-[3.5rem] border border-slate-200 p-10 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-8 opacity-5"><ShieldCheck size={120} /></div>
-                      <h4 className="text-xl font-black text-slate-800 mb-8">Approval Workflow</h4>
-                      <div className="space-y-6 mb-10">
+                    <div className="bg-white rounded-xl border border-slate-200 p-6 relative overflow-hidden">
+                      <h4 className="text-base font-semibold text-slate-900 mb-6">Approval Workflow</h4>
+                      <div className="space-y-6 mb-6">
                         <div className="flex items-center gap-4">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-300"}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
                             <CheckCircle2 size={16} />
                           </div>
                           <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-slate-800">Submitted</p>
-                            <p className="text-[10px] text-slate-400 font-medium">
+                            <p className="text-xs font-medium text-slate-900">Submitted</p>
+                            <p className="text-xs text-slate-500 font-medium">
                               {activeRunSummary ? `${employeeName(activeRunSummary.submittedBy)} · ${new Date(activeRunSummary.submittedAt).toLocaleString()}` : "Not submitted yet"}
                             </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary?.approvedAt ? "bg-emerald-500 text-white" : activeRunSummary?.status === "rejected" ? "bg-rose-500 text-white" : "bg-slate-100 text-slate-300"}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary?.approvedAt ? "bg-emerald-500 text-white" : activeRunSummary?.status === "rejected" ? "bg-rose-500 text-white" : "bg-slate-100 text-slate-400"}`}>
                             {activeRunSummary?.status === "rejected" ? <X size={16} /> : <CheckCircle2 size={16} />}
                           </div>
                           <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-slate-800">
+                            <p className="text-xs font-medium text-slate-900">
                               {activeRunSummary?.status === "rejected" ? "Rejected" : "Approved"}
                             </p>
-                            <p className="text-[10px] text-slate-400 font-medium">
+                            <p className="text-xs text-slate-500 font-medium">
                               {activeRunSummary?.approvedAt
                                 ? `${employeeName(activeRunSummary.approvedBy)} · ${new Date(activeRunSummary.approvedAt).toLocaleString()}`
                                 : activeRunSummary?.rejectedReason || "Pending"}
@@ -823,48 +723,48 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary?.status === "paid" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-300"}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${activeRunSummary?.status === "paid" ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
                             <CheckCircle2 size={16} />
                           </div>
                           <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-slate-800">Paid</p>
-                            <p className="text-[10px] text-slate-400 font-medium">{activeRunSummary?.paidAt ? new Date(activeRunSummary.paidAt).toLocaleString() : "Pending"}</p>
+                            <p className="text-xs font-medium text-slate-900">Paid</p>
+                            <p className="text-xs text-slate-500 font-medium">{activeRunSummary?.paidAt ? new Date(activeRunSummary.paidAt).toLocaleString() : "Pending"}</p>
                           </div>
                         </div>
                       </div>
 
                       {isViewOnly ? (
-                        <p className="text-xs text-slate-400 font-bold text-center">Your role has read-only access to payroll processing.</p>
+                        <p className="text-xs text-slate-500 font-medium text-center">Your role has read-only access to payroll processing.</p>
                       ) : !activeRunSummary ? (
                         <>
                           {blockingExceptions.length > 0 && (
-                            <div className="mb-4 p-5 bg-rose-50 border border-rose-200 rounded-2xl">
-                              <p className="text-xs font-black text-rose-700 uppercase tracking-widest mb-2">
+                            <div className="mb-4 p-4 bg-rose-50 border border-rose-200 rounded-xl">
+                              <p className="text-xs font-medium text-rose-700 mb-2">
                                 {blockingExceptions.length} blocking exception{blockingExceptions.length > 1 ? "s" : ""} — resolve before submitting
                               </p>
                               <ul className="space-y-1">
                                 {blockingExceptions.slice(0, 5).map((ex: any, i: number) => (
-                                  <li key={i} className="text-[11px] text-rose-600 font-bold">{ex.employeeName}: {ex.issue}</li>
+                                  <li key={i} className="text-xs text-rose-600 font-medium">{ex.employeeName}: {ex.issue}</li>
                                 ))}
                               </ul>
                             </div>
                           )}
-                          <button onClick={handleSubmitRun} disabled={submitMutation.isPending || payslips.length === 0 || blockingExceptions.length > 0} className="w-full px-12 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-2xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all disabled:opacity-40 flex items-center justify-center gap-2">
-                            {submitMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />} Submit for Approval
+                          <button onClick={handleSubmitRun} disabled={submitMutation.isPending || payslips.length === 0 || blockingExceptions.length > 0} className="btn btn-primary w-full">
+                            {submitMutation.isPending ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />} Submit for Approval
                           </button>
                         </>
                       ) : activeRunSummary.status === "pending_approval" ? (
                         <div className="flex gap-4">
-                          <button onClick={handleReject} disabled={rejectMutation.isPending} className="flex-1 px-8 py-5 bg-white border border-rose-200 text-rose-600 rounded-[2rem] font-black text-sm uppercase tracking-widest hover:bg-rose-50 transition-all">
+                          <button onClick={handleReject} disabled={rejectMutation.isPending} className="btn btn-danger-quiet flex-1">
                             Reject
                           </button>
-                          <button onClick={handleApprove} disabled={approveMutation.isPending} className="flex-1 px-8 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-xl hover:scale-105 transition-all flex items-center justify-center gap-2">
-                            {approveMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : <Unlock size={18} />} Approve
+                          <button onClick={handleApprove} disabled={approveMutation.isPending} className="btn btn-primary flex-1">
+                            {approveMutation.isPending ? <Loader2 className="animate-spin" size={16} /> : <Unlock size={16} />} Approve
                           </button>
                         </div>
                       ) : (
-                        <button onClick={() => setWizardStep(6)} className="w-full px-12 py-5 bg-slate-900 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-xl flex items-center justify-center gap-2">
-                          <Lock size={18} /> Go to Payment
+                        <button onClick={() => setWizardStep(6)} className="btn btn-primary w-full">
+                          <Lock size={16} /> Go to Payment
                         </button>
                       )}
                     </div>
@@ -873,36 +773,35 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               )}
 
               {wizardStep === 6 && (
-                <div className="space-y-10">
-                  <h3 className="text-xl font-black text-slate-800">Payment Processing</h3>
+                <div className="space-y-6">
+                  <h3 className="text-base font-semibold text-slate-900">Payment Processing</h3>
                   {!activeRunSummary || activeRunSummary.status === "pending_approval" ? (
-                    <div className="p-12 bg-slate-50 rounded-[3rem] text-center">
-                      <Lock className="mx-auto text-slate-300 mb-4" size={40} />
-                      <p className="text-sm font-black text-slate-500">This run must be approved before payment can be processed.</p>
+                    <div className="p-6 bg-slate-50 rounded-xl text-center">
+                      <Lock className="mx-auto text-slate-400 mb-4" size={24} />
+                      <p className="text-sm font-semibold text-slate-500">This run must be approved before payment can be processed.</p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                      <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
                         <div className="flex items-center gap-6">
-                          <div className="w-16 h-16 bg-slate-900 text-white rounded-[1.5rem] flex items-center justify-center shadow-xl">
-                            <Landmark size={32} />
+                          <div className="w-16 h-16 bg-slate-900 text-white rounded-xl flex items-center justify-center">
+                            <Landmark size={24} />
                           </div>
                           <div>
-                            <h4 className="text-xl font-black text-slate-800">Bank Disbursement File</h4>
-                            <p className="text-xs text-slate-400 font-bold uppercase">CSV · Bank name, account, net pay</p>
+                            <h4 className="text-base font-semibold text-slate-900">Bank Disbursement File</h4>
+                            <p className="text-xs text-slate-500 font-medium">CSV · Bank name, account, net pay</p>
                           </div>
                         </div>
                         <button
                           onClick={() => downloadPayrollBankFile(activeRunSummary.id).catch((e) => popupAlert(e.message, "Error"))}
-                          className="w-full py-5 bg-slate-900 text-white rounded-[1.8rem] font-black text-xs uppercase tracking-widest shadow-2xl flex items-center justify-center gap-3"
+                          className="btn btn-primary w-full"
                         >
-                          <Download size={18} /> Download Bank File
+                          <Download size={16} /> Download Bank File
                         </button>
                       </div>
-                      <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden flex flex-col justify-center">
-                        <Wallet className="absolute -bottom-10 -right-10 w-48 h-48 text-white/10 rotate-12" />
-                        <h4 className="text-2xl font-black mb-2">{activeRunSummary.status === "paid" ? "Payroll Paid" : "Disbursement Options"}</h4>
-                        <p className="text-indigo-100 text-sm font-medium mb-8 leading-relaxed">
+                      <div className="card p-6 relative flex flex-col justify-center text-slate-900">
+                        <h4 className="text-base font-semibold mb-2">{activeRunSummary.status === "paid" ? "Payroll Paid" : "Disbursement Options"}</h4>
+                        <p className="text-indigo-600 text-sm font-medium mb-6">
                           {activeRunSummary.status === "paid"
                             ? `Marked paid on ${new Date(activeRunSummary.paidAt).toLocaleString()}. Payslips are now visible to employees.`
                             : "Disburse automated bank transfers directly via Monnify, or manually mark as paid once manual bank transfers are completed."}
@@ -912,16 +811,16 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                             <button
                               onClick={handleDisburseMonnify}
                               disabled={disburseMutation.isPending || markPaidMutation.isPending}
-                              className="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-white rounded-[1.8rem] font-black text-xs uppercase tracking-widest shadow-xl transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                              className="btn btn-primary w-full"
                             >
-                              {disburseMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : <Zap size={18} />} Disburse via Monnify
+                              {disburseMutation.isPending ? <Loader2 className="animate-spin" size={16} /> : <Zap size={16} />} Disburse via Monnify
                             </button>
                             <button
                               onClick={handleMarkPaid}
                               disabled={markPaidMutation.isPending || disburseMutation.isPending}
-                              className="w-full py-4 bg-white/20 hover:bg-white/30 text-white border border-white/30 rounded-[1.8rem] font-black text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+                              className="btn btn-secondary w-full"
                             >
-                              {markPaidMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />} Mark Manually as Paid
+                              {markPaidMutation.isPending ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} Mark Manually as Paid
                             </button>
                           </div>
                         )}
@@ -932,34 +831,34 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               )}
 
               {wizardStep === 7 && (
-                <div className="flex flex-col items-center justify-center py-20 text-center">
+                <div className="flex flex-col items-center justify-center py-12 text-center">
                   {activeRunSummary?.status === "paid" ? (
                     <>
-                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-32 h-32 bg-emerald-500 text-white rounded-full flex items-center justify-center mb-10 shadow-2xl shadow-emerald-500/20">
-                        <CheckCircle2 size={64} />
+                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-32 h-32 bg-emerald-500 text-white rounded-full flex items-center justify-center mb-6">
+                        <CheckCircle2 size={24} />
                       </motion.div>
-                      <h2 className="text-4xl font-black text-slate-800 mb-4">Payroll Cycle Complete!</h2>
-                      <p className="text-slate-500 max-w-lg mb-12 text-lg font-medium">
+                      <h2 className="text-xl font-semibold text-slate-900 mb-4">Payroll Cycle Complete!</h2>
+                      <p className="text-slate-500 max-w-lg mb-6 text-xl font-medium">
                         {payslips.length} payslips generated and {formatCurrency(activeRunSummary.totalNet)} disbursed for {periodLabel(periodMonth, periodYear)}.
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
                         {(complianceTasks || []).filter((t: any) => t.payrollRunId === activeRunSummary.id).map((t: any) => (
-                          <div key={t.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm text-left">
-                            <div className={`w-10 h-10 ${t.status === "completed" ? "bg-emerald-50 text-emerald-600" : "bg-amber-50 text-amber-600"} rounded-xl flex items-center justify-center mb-6`}>
+                          <div key={t.id} className="bg-white p-6 rounded-xl border border-slate-200 text-left">
+                            <div className={`w-10 h-10 ${t.status === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"} rounded-lg flex items-center justify-center mb-6`}>
                               {t.type === "tax" ? <Landmark /> : <FileCheck />}
                             </div>
-                            <h5 className="text-sm font-black text-slate-800 mb-1">{t.title}</h5>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase mb-2">Due {new Date(t.dueDate).toLocaleDateString()} · {formatCurrency(t.amount)}</p>
-                            <span className={`text-[9px] font-black uppercase px-2 py-1 rounded ${t.status === "completed" ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"}`}>{t.status}</span>
+                            <h5 className="text-sm font-semibold text-slate-900 mb-1">{t.title}</h5>
+                            <p className="text-xs font-medium text-slate-500 mb-2">Due {new Date(t.dueDate).toLocaleDateString()} · {formatCurrency(t.amount)}</p>
+                            <span className={`text-xs font-medium px-2 py-1 rounded-sm ${t.status === "completed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{humanize(t.status)}</span>
                           </div>
                         ))}
                       </div>
-                      <button onClick={() => { setActiveTab("dashboard"); setWizardStep(1); }} className="mt-16 px-12 py-5 bg-slate-900 text-white rounded-[2rem] font-black text-sm uppercase tracking-widest shadow-xl">
+                      <button onClick={() => { setActiveTab("dashboard"); setWizardStep(1); }} className="btn btn-primary mt-12">
                         Return to Dashboard
                       </button>
                     </>
                   ) : (
-                    <p className="text-sm font-black text-slate-400">This run hasn't been paid yet — complete Payment (step 6) first.</p>
+                    <p className="text-sm font-semibold text-slate-500">This run hasn't been paid yet — complete Payment (step 6) first.</p>
                   )}
                 </div>
               )}
@@ -968,12 +867,12 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           )}
         </div>
 
-        <div className="p-10 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
-          <button onClick={() => setWizardStep((prev) => Math.max(1, prev - 1))} disabled={wizardStep === 1} className="px-8 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black text-sm uppercase tracking-widest disabled:opacity-30">
+        <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-between items-center shrink-0">
+          <button onClick={() => setWizardStep((prev) => Math.max(1, prev - 1))} disabled={wizardStep === 1} className="btn btn-secondary">
             Previous
           </button>
           {wizardStep < 7 && (
-            <button onClick={() => setWizardStep((prev) => Math.min(7, prev + 1))} className="px-12 py-4 bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all">
+            <button onClick={() => setWizardStep((prev) => Math.min(7, prev + 1))} className="btn btn-primary">
               Next Step
             </button>
           )}
@@ -983,51 +882,51 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
   );
 
   const renderCompliance = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-        <section className="bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <h3 className="text-xl font-black text-slate-800 flex items-center gap-3"><ShieldCheck className="text-indigo-600" /> Tax Configuration</h3>
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-base font-semibold text-slate-900 flex items-center gap-3"><ShieldCheck className="text-indigo-600" /> Tax Configuration</h3>
             {!isViewOnly && (
-              <button onClick={() => setBracketDraft([...(brackets || []), { minIncome: 0, maxIncome: null, ratePercent: 0 }])} className="p-2 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100">
+              <button onClick={() => setBracketDraft([...(brackets || []), { minIncome: 0, maxIncome: null, ratePercent: 0 }])} className="btn btn-ghost btn-icon btn-sm">
                 <Plus size={16} />
               </button>
             )}
           </div>
           <div className="space-y-3">
             {brackets.map((b: any, i: number) => (
-              <div key={i} className="flex items-center gap-2 p-4 bg-slate-50 rounded-2xl">
-                <input type="number" value={b.minIncome} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, minIncome: Number(e.target.value) } : x))} className="w-24 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold" />
-                <span className="text-xs text-slate-400">to</span>
-                <input type="number" value={b.maxIncome ?? ""} placeholder="∞" disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, maxIncome: e.target.value === "" ? null : Number(e.target.value) } : x))} className="w-24 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold" />
-                <input type="number" value={b.ratePercent} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, ratePercent: Number(e.target.value) } : x))} className="w-16 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-black text-indigo-600 ml-auto" />
-                <span className="text-xs font-bold text-slate-400">%</span>
+              <div key={i} className="flex items-center gap-2 p-4 bg-slate-50 rounded-lg">
+                <input type="number" value={b.minIncome} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, minIncome: Number(e.target.value) } : x))} className="field w-24" />
+                <span className="text-xs text-slate-500">to</span>
+                <input type="number" value={b.maxIncome ?? ""} placeholder="∞" disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, maxIncome: e.target.value === "" ? null : Number(e.target.value) } : x))} className="field w-24" />
+                <input type="number" value={b.ratePercent} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, ratePercent: Number(e.target.value) } : x))} className="field w-16 ml-auto" />
+                <span className="text-xs font-medium text-slate-500">%</span>
                 {!isViewOnly && (
-                  <button onClick={() => setBracketDraft(brackets.filter((_, xi) => xi !== i))} className="text-slate-300 hover:text-rose-500"><Trash2 size={14} /></button>
+                  <button onClick={() => setBracketDraft(brackets.filter((_, xi) => xi !== i))} className="text-slate-400 hover:text-rose-600"><Trash2 size={16} /></button>
                 )}
               </div>
             ))}
             {!isViewOnly && (
-              <button onClick={saveBrackets} disabled={updateTaxBracketsMutation.isPending || !bracketDraft} className="w-full py-4 border-2 border-dashed border-slate-200 text-slate-400 rounded-2xl font-black text-xs uppercase tracking-widest hover:border-indigo-600 hover:text-indigo-600 transition-all disabled:opacity-40">
+              <button onClick={saveBrackets} disabled={updateTaxBracketsMutation.isPending || !bracketDraft} className="btn btn-secondary w-full">
                 {updateTaxBracketsMutation.isPending ? "Saving…" : "Save Tax Brackets"}
               </button>
             )}
           </div>
         </section>
-        <section className="bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm">
-          <h3 className="text-xl font-black text-slate-800 mb-8 flex items-center gap-3"><Landmark className="text-emerald-600" /> Remittance History</h3>
+        <section className="bg-white p-6 rounded-xl border border-slate-200">
+          <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-3"><Landmark className="text-emerald-700" /> Remittance History</h3>
           <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
-            {(!complianceTasks || complianceTasks.length === 0) && <p className="text-xs text-slate-400 font-bold">No remittance tasks yet — they're generated automatically when a run is marked paid.</p>}
+            {(!complianceTasks || complianceTasks.length === 0) && <p className="text-xs text-slate-500 font-medium">No remittance tasks yet — they're generated automatically when a run is marked paid.</p>}
             {complianceTasks?.map((r: any) => (
-              <div key={r.id} className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-center justify-between">
+              <div key={r.id} className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-black text-slate-800">{r.title}</p>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Due {new Date(r.dueDate).toLocaleDateString()}</p>
+                  <p className="text-sm font-semibold text-slate-900">{r.title}</p>
+                  <p className="text-xs font-medium text-slate-500">Due {new Date(r.dueDate).toLocaleDateString()}</p>
                 </div>
                 <div className="text-right flex items-center gap-4">
                   <div>
-                    <p className="text-sm font-black text-slate-800 tabular-nums">{formatCurrency(r.amount)}</p>
-                    <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase ${r.status === "completed" ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"}`}>{r.status}</span>
+                    <p className="text-sm font-semibold text-slate-900 tabular-nums">{formatCurrency(r.amount)}</p>
+                    <span className={`px-2 py-1 rounded-sm text-xs font-medium ${r.status === "completed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{humanize(r.status)}</span>
                   </div>
                   {r.status === "pending" && !isViewOnly && (
                     <button
@@ -1036,7 +935,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         if (reference === null) return;
                         completeComplianceMutation.mutate({ id: r.id, reference });
                       }}
-                      className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-[9px] font-black uppercase text-slate-500 hover:border-indigo-600 hover:text-indigo-600"
+                      className="btn btn-secondary btn-sm"
                     >
                       Mark Filed
                     </button>
@@ -1068,69 +967,36 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
     });
 
     return (
-      <div className="space-y-8 pb-20">
+      <div className="space-y-6 pb-12">
         {/* Loan Portfolio KPI Summary */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-              <Gavel size={20} />
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Active Loans</p>
-            <h4 className="text-2xl font-black text-slate-800">{activeLoans.length}</h4>
-            <p className="text-xs text-slate-400 mt-1">{loans?.length || 0} total records</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-              <Banknote size={20} />
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Disbursed</p>
-            <h4 className="text-2xl font-black text-slate-800 tabular-nums">{formatCurrency(totalPrincipal)}</h4>
-            <p className="text-xs text-slate-400 mt-1">Across all loan history</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-              <TrendingUp size={20} />
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Outstanding Balance</p>
-            <h4 className="text-2xl font-black text-amber-600 tabular-nums">{formatCurrency(totalOutstanding)}</h4>
-            <p className="text-xs text-slate-400 mt-1">Currently recoverable</p>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-4">
-              <DollarSign size={20} />
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Monthly Deductions</p>
-            <h4 className="text-2xl font-black text-violet-600 tabular-nums">{formatCurrency(totalMonthly)}</h4>
-            <p className="text-xs text-slate-400 mt-1">Automated per cycle</p>
-          </div>
-        </div>
+        <StatStrip
+          items={[
+            { label: "Active loans", value: activeLoans.length, hint: `${loans?.length || 0} on record` },
+            { label: "Total lent", value: formatCurrency(totalPrincipal) },
+            { label: "Still owed", value: formatCurrency(totalOutstanding) },
+            { label: "Deducted each month", value: formatCurrency(totalMonthly) },
+          ]}
+        />
 
         {/* Toolbar & Filter Bar */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-xl border border-slate-200">
           <div className="flex items-center gap-3 w-full md:w-auto">
             <div className="relative w-full md:w-80">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={16} />
               <input
                 type="text"
                 placeholder="Search staff or purpose…"
                 value={loanSearch}
                 onChange={(e) => setLoanSearch(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-indigo-600 transition-colors"
+                className="field pl-12"
               />
             </div>
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <div className="tabs">
               {(["all", "active", "paused", "completed"] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setLoanStatusFilter(st)}
-                  className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
-                    loanStatusFilter === st
-                      ? "bg-white text-indigo-600 shadow-sm font-black"
-                      : "text-slate-500 hover:text-slate-700"
-                  }`}
+                  className={`tab ${loanStatusFilter === st ? "tab-active" : ""}`}
                 >
                   {st}
                 </button>
@@ -1141,7 +1007,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           {!isViewOnly && (
             <button
               onClick={() => { setEditingLoan(null); setShowLoanModal(true); }}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
+              className="btn btn-primary"
             >
               <Plus size={16} /> New Loan Setup
             </button>
@@ -1150,11 +1016,11 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
 
         {/* Loan Cards Grid */}
         {isLoansLoading ? (
-          <div className="flex justify-center items-center py-24">
-            <Loader2 className="animate-spin text-indigo-600" size={40} />
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="animate-spin text-indigo-600" size={24} />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredLoans.map((loan: any) => {
               const empName = loan.employeeName || employeeName(loan.employeeId) || "—";
               const principal = Number(loan.principal ?? loan.amount ?? 0);
@@ -1166,29 +1032,29 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               const statusColors: Record<string, string> = {
                 active: "bg-emerald-50 text-emerald-700 border-emerald-200",
                 paused: "bg-amber-50 text-amber-700 border-amber-200",
-                completed: "bg-sky-50 text-sky-700 border-sky-200",
+                completed: "bg-indigo-50 text-indigo-700 border-indigo-200",
                 cancelled: "bg-slate-100 text-slate-500 border-slate-200",
               };
 
               return (
-                <div key={loan.id} className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden group hover:border-indigo-200 transition-all flex flex-col justify-between">
+                <div key={loan.id} className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group hover:border-indigo-200 transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex justify-between items-start mb-6">
-                      <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
-                        <Gavel size={26} />
+                      <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center transition-transform">
+                        <Gavel size={24} />
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${statusColors[loan.status] || "bg-slate-100 text-slate-600 border-slate-200"}`}>
-                          {loan.status}
+                        <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${statusColors[loan.status] || "bg-slate-100 text-slate-600 border-slate-200"}`}>
+                          {humanize(loan.status)}
                         </span>
                         {!isViewOnly && (
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => { setEditingLoan(loan); setShowLoanModal(true); }}
-                              className="p-1.5 text-slate-300 hover:text-indigo-600 rounded-lg transition-colors"
+                              className="btn btn-ghost btn-icon btn-sm"
                               title="Edit Loan"
                             >
-                              <Pencil size={15} />
+                              <Pencil size={16} />
                             </button>
                             <button
                               onClick={async () => {
@@ -1199,43 +1065,43 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                                   });
                                 }
                               }}
-                              className="p-1.5 text-slate-300 hover:text-rose-500 rounded-lg transition-colors"
+                              className="btn btn-ghost btn-icon btn-sm"
                               title="Delete Loan"
                             >
-                              <Trash2 size={15} />
+                              <Trash2 size={16} />
                             </button>
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <h3 className="text-lg font-black text-slate-800 mb-1">{empName}</h3>
+                    <h3 className="text-base font-semibold text-slate-900 mb-1">{empName}</h3>
                     {purposeText && (
-                      <p className="text-xs text-slate-500 font-medium italic mb-4">{purposeText}</p>
+                      <p className="text-xs text-slate-500 font-medium mb-4">{purposeText}</p>
                     )}
 
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-3 mb-6">
+                    <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3 mb-6">
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-slate-400 uppercase text-[10px]">Principal</span>
-                        <span className="font-black text-slate-800">{formatCurrency(principal)}</span>
+                        <span className="font-medium text-slate-500 text-xs">Principal</span>
+                        <span className="font-semibold text-slate-900">{formatCurrency(principal)}</span>
                       </div>
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-slate-400 uppercase text-[10px]">Interest Rate</span>
-                        <span className="font-bold text-slate-700">{loan.interestRatePercent || 0}%</span>
+                        <span className="font-medium text-slate-500 text-xs">Interest Rate</span>
+                        <span className="font-semibold text-slate-700">{loan.interestRatePercent || 0}%</span>
                       </div>
                       <div className="flex justify-between text-xs">
-                        <span className="font-bold text-slate-400 uppercase text-[10px]">Monthly Deduction</span>
-                        <span className="font-black text-indigo-600">{formatCurrency(monthlyInstallment)}</span>
+                        <span className="font-medium text-slate-500 text-xs">Monthly Deduction</span>
+                        <span className="font-semibold text-indigo-600">{formatCurrency(monthlyInstallment)}</span>
                       </div>
                       <div className="flex justify-between text-xs border-t border-slate-200 pt-2">
-                        <span className="font-bold text-slate-400 uppercase text-[10px]">Remaining Balance</span>
-                        <span className="font-black text-rose-600">{formatCurrency(loan.remainingBalance)}</span>
+                        <span className="font-medium text-slate-500 text-xs">Remaining Balance</span>
+                        <span className="font-semibold text-rose-600">{formatCurrency(loan.remainingBalance)}</span>
                       </div>
                     </div>
 
                     {/* Repayment Progress */}
-                    <div className="space-y-1.5 mb-6">
-                      <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <div className="space-y-2 mb-6">
+                      <div className="flex justify-between text-xs font-medium text-slate-500">
                         <span>Recovery Progress</span>
                         <span>{progressPct}% ({formatCurrency(repaidAmount)} paid)</span>
                       </div>
@@ -1244,7 +1110,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
                       <span>Term: {loan.durationMonths} months</span>
                       <span>Started: {loan.startDate || "—"}</span>
                     </div>
@@ -1252,7 +1118,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
 
                   <button
                     onClick={() => setScheduleLoanId(loan.id)}
-                    className="w-full mt-6 py-3.5 bg-slate-50 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center gap-2 group-hover:bg-indigo-50 group-hover:text-indigo-600 group-hover:hover:bg-indigo-600 group-hover:hover:text-white"
+                    className="btn btn-secondary w-full mt-6"
                   >
                     View Recovery Schedule
                   </button>
@@ -1261,10 +1127,10 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
             })}
 
             {filteredLoans.length === 0 && (
-              <div className="col-span-full text-center py-20 bg-white rounded-[3rem] border border-dashed border-slate-200">
-                <Gavel className="mx-auto text-slate-300 mb-4" size={40} />
-                <h4 className="text-base font-black text-slate-700 mb-1">No loans matching your view</h4>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto mb-6">
+              <div className="col-span-full text-center py-12 bg-white rounded-xl border border-dashed border-slate-200">
+                <Gavel className="mx-auto text-slate-400 mb-4" size={24} />
+                <h4 className="text-base font-semibold text-slate-700 mb-1">No loans matching your view</h4>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto mb-6">
                   {loanSearch || loanStatusFilter !== "all"
                     ? "Try adjusting your search keywords or status filter."
                     : "No staff loans or advances have been configured yet."}
@@ -1272,7 +1138,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                 {!isViewOnly && (
                   <button
                     onClick={() => { setEditingLoan(null); setShowLoanModal(true); }}
-                    className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg"
+                    className="btn btn-primary"
                   >
                     + Create First Loan
                   </button>
@@ -1286,37 +1152,37 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
   };
 
   const renderHistory = () => (
-    <div className="space-y-8 pb-20">
-      <h2 className="text-2xl font-black text-slate-800">Payroll Run History</h2>
-      <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-sm">
+    <div className="space-y-6 pb-12">
+      <h2 className="text-xl font-semibold text-slate-900">Payroll Run History</h2>
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <table className="w-full text-left">
-          <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b">
+          <thead className="bg-slate-50 text-xs font-medium text-slate-500 border-b">
             <tr>
-              <th className="px-10 py-6">Period</th>
-              <th className="px-8 py-6">Status</th>
-              <th className="px-8 py-6">Employees</th>
-              <th className="px-8 py-6">Gross</th>
-              <th className="px-8 py-6">Net</th>
-              <th className="px-8 py-6"></th>
+              <th className="px-6 py-3">Period</th>
+              <th className="px-6 py-3">Status</th>
+              <th className="px-6 py-3">Employees</th>
+              <th className="px-6 py-3">Gross</th>
+              <th className="px-6 py-3">Net</th>
+              <th className="px-6 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-slate-200">
             {(runs || []).map((r: any) => (
               <tr key={r.id} className="hover:bg-slate-50/50">
-                <td className="px-10 py-5 text-sm font-black text-slate-800">{periodLabel(r.periodMonth, r.periodYear)}</td>
-                <td className="px-8 py-5">
-                  <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase border ${STATUS_STYLES[r.status]}`}>{STATUS_LABELS[r.status]}</span>
+                <td className="px-6 py-3 text-sm font-semibold text-slate-900">{periodLabel(r.periodMonth, r.periodYear)}</td>
+                <td className="px-6 py-3">
+                  <span className={`px-3 py-1 rounded-lg text-xs font-medium border ${STATUS_STYLES[r.status]}`}>{STATUS_LABELS[r.status]}</span>
                 </td>
-                <td className="px-8 py-5 text-sm font-bold text-slate-600">{r.employeeCount}</td>
-                <td className="px-8 py-5 text-sm font-bold text-slate-600">{formatCurrency(r.totalGross)}</td>
-                <td className="px-8 py-5 text-sm font-black text-emerald-600">{formatCurrency(r.totalNet)}</td>
-                <td className="px-8 py-5 text-right">
-                  <button onClick={() => goToRun(r)} className="px-4 py-2 bg-white border border-slate-200 text-slate-500 rounded-lg text-[10px] font-black uppercase hover:border-indigo-600 hover:text-indigo-600">View</button>
+                <td className="px-6 py-3 text-sm font-medium text-slate-600">{r.employeeCount}</td>
+                <td className="px-6 py-3 text-sm font-medium text-slate-600">{formatCurrency(r.totalGross)}</td>
+                <td className="px-6 py-3 text-sm font-semibold text-emerald-700">{formatCurrency(r.totalNet)}</td>
+                <td className="px-6 py-3 text-right">
+                  <button onClick={() => goToRun(r)} className="btn btn-secondary btn-sm">View</button>
                 </td>
               </tr>
             ))}
             {(!runs || runs.length === 0) && (
-              <tr><td colSpan={6} className="px-10 py-16 text-center text-sm text-slate-400 font-bold">No payroll runs yet. Process your first run from the Dashboard.</td></tr>
+              <tr><td colSpan={6} className="px-6 py-12 text-center text-sm text-slate-500 font-medium">No payroll runs yet. Process your first run from the Dashboard.</td></tr>
             )}
           </tbody>
         </table>
@@ -1325,8 +1191,8 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
   );
 
   const renderSettings = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="space-y-3">
           {[
             { id: "general", label: "General Configuration", icon: <Settings size={16} /> },
@@ -1336,10 +1202,10 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
             <button
               key={item.id}
               onClick={() => setSettingsSection(item.id as any)}
-              className={`w-full text-left px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all flex items-center gap-3 ${
+              className={`w-full text-left px-6 py-4 rounded-lg font-medium text-xs transition-all flex items-center gap-3 ${
                 settingsSection === item.id
-                  ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100"
-                  : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-100"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-200"
               }`}
             >
               {item.icon} {item.label}
@@ -1347,15 +1213,15 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           ))}
         </div>
 
-        <div className="lg:col-span-3 space-y-10">
+        <div className="lg:col-span-3 space-y-6">
           {settingsSection === "general" && (
-            <section className="bg-white p-8 md:p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-8">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-6">
+            <section className="bg-white p-6 md:p-6 rounded-xl border border-slate-200 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-200 pb-6">
                 <div>
-                  <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
+                  <h3 className="text-base font-semibold text-slate-900 flex items-center gap-3">
                     <Settings className="text-indigo-600" /> General Configuration
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1 font-medium">
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
                     Statutory contribution rates, schedule cutoff timing, and compliance formulas.
                   </p>
                 </div>
@@ -1383,30 +1249,30 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       });
                       popupAlert("Reset to standard statutory rates draft. Click 'Save Settings' to apply.", "Draft Ready");
                     }}
-                    className="px-4 py-2 border border-slate-200 hover:border-slate-300 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                    className="btn btn-secondary btn-sm"
                   >
-                    <RotateCcw size={12} /> Standard Defaults
+                    <RotateCcw size={16} /> Standard Defaults
                   </button>
                 )}
               </div>
 
               {isSettingsLoading && !settings ? (
-                <div className="flex justify-center items-center py-20">
-                  <Loader2 className="animate-spin text-indigo-600" size={36} />
+                <div className="flex justify-center items-center py-12">
+                  <Loader2 className="animate-spin text-indigo-600" size={24} />
                 </div>
               ) : settings && (
-                <div className="space-y-8">
+                <div className="space-y-6">
                   {/* Category 1: Schedule & Timing */}
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Pay Schedule & Frequency</h4>
+                    <h4 className="text-sm font-semibold text-slate-500 mb-4">Pay Schedule & Frequency</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pay Cycle Frequency</label>
+                        <label className="label">Pay Cycle Frequency</label>
                         <select
                           disabled={isViewOnly}
                           value={settings.payCycle || "monthly"}
                           onChange={(e) => setSettingsDraft({ ...settings, payCycle: e.target.value })}
-                          className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-sm text-slate-700"
+                          className="field"
                         >
                           <option value="monthly">Monthly</option>
                           <option value="biweekly">Bi-weekly</option>
@@ -1419,7 +1285,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         { key: "workingDaysPerMonth", label: "Working Days / Month", type: "number" },
                       ].map((f) => (
                         <div key={f.key} className="space-y-2">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{f.label}</label>
+                          <label className="label">{f.label}</label>
                           <input
                             type="number"
                             disabled={isViewOnly}
@@ -1432,7 +1298,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                                 ...(f.key === "paymentDay" ? { disbursementDay: val } : {}),
                               });
                             }}
-                            className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-sm text-slate-700 disabled:text-slate-400"
+                            className="field"
                           />
                         </div>
                       ))}
@@ -1441,7 +1307,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
 
                   {/* Category 2: Statutory Rates */}
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Statutory Contribution Rates (%)</h4>
+                    <h4 className="text-sm font-semibold text-slate-500 mb-4">Statutory Contribution Rates (%)</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {[
                         { key: "pensionEmployeeRate", label: "Pension Rate — Employee (%)", sub: "of Basic + Housing + Transport" },
@@ -1450,17 +1316,17 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         { key: "nsitfRate", label: "NSITF Rate — Employer (%)", sub: "Employees' Comp (of Gross)" },
                         { key: "itfRate", label: "ITF Levy — Employer (%)", sub: "Industrial Training (of Gross)" },
                       ].map((f) => (
-                        <div key={f.key} className="p-5 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
-                          <label className="text-[10px] font-black text-slate-600 uppercase tracking-widest block">{f.label}</label>
+                        <div key={f.key} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                          <label className="label block">{f.label}</label>
                           <input
                             type="number"
                             step="0.1"
                             disabled={isViewOnly}
                             value={settings[f.key] ?? 0}
                             onChange={(e) => setSettingsDraft({ ...settings, [f.key]: Number(e.target.value) })}
-                            className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl outline-none font-black text-base text-indigo-600"
+                            className="field"
                           />
-                          <p className="text-[9px] text-slate-400 font-bold uppercase">{f.sub}</p>
+                          <p className="text-xs text-slate-500 font-medium">{f.sub}</p>
                         </div>
                       ))}
                     </div>
@@ -1468,32 +1334,32 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
 
                   {/* Category 3: Minimum Wage Threshold */}
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Wage Safeguards</h4>
+                    <h4 className="text-sm font-semibold text-slate-500 mb-4">Wage Safeguards</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">National Minimum Wage (Annual ₦)</label>
+                        <label className="label">National Minimum Wage (Annual ₦)</label>
                         <input
                           type="number"
                           disabled={isViewOnly}
                           value={settings.minWageAnnual ?? 840000}
                           onChange={(e) => setSettingsDraft({ ...settings, minWageAnnual: Number(e.target.value) })}
-                          className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none font-bold text-sm text-slate-700"
+                          className="field"
                         />
-                        <p className="text-xs text-indigo-600 font-bold">
+                        <p className="text-xs text-indigo-600 font-medium">
                           Equivalent to {formatCurrency(Math.round((settings.minWageAnnual || 0) / 12))}/month baseline.
                         </p>
                       </div>
-                      <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                      <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-black text-slate-800">Minimum Wage Check</p>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase">Raise exception if base pay is below threshold</p>
+                          <p className="text-sm font-semibold text-slate-900">Minimum Wage Check</p>
+                          <p className="text-xs text-slate-500 font-medium">Raise exception if base pay is below threshold</p>
                         </div>
                         <button
                           disabled={isViewOnly}
                           onClick={() => setSettingsDraft({ ...settings, minWageCheckEnabled: !settings.minWageCheckEnabled })}
                           className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${settings.minWageCheckEnabled ? "bg-indigo-600 justify-end" : "bg-slate-300 justify-start"}`}
                         >
-                          <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+                          <div className="w-4 h-4 bg-white rounded-full" />
                         </button>
                       </div>
                     </div>
@@ -1501,7 +1367,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
 
                   {/* Category 4: Statutory Logic Toggles */}
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Calculation Policy Toggles</h4>
+                    <h4 className="text-sm font-semibold text-slate-500 mb-4">Calculation Policy Toggles</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {[
                         { key: "prorationEnabled", label: "Proration Logic", sub: "Auto-calc for joiners and leavers based on attendance days" },
@@ -1510,17 +1376,17 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         { key: "nsitfEnabled", label: "NSITF Contribution", sub: "Employer-paid statutory cost, tracked for remittance" },
                         { key: "itfEnabled", label: "ITF Levy", sub: "Employer-paid statutory cost, tracked for remittance" },
                       ].map((t) => (
-                        <div key={t.key} className="p-6 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                        <div key={t.key} className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                           <div className="max-w-[80%]">
-                            <p className="text-sm font-black text-slate-800">{t.label}</p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">{t.sub}</p>
+                            <p className="text-sm font-semibold text-slate-900">{t.label}</p>
+                            <p className="text-xs text-slate-500 font-medium mt-1">{t.sub}</p>
                           </div>
                           <button
                             disabled={isViewOnly}
                             onClick={() => setSettingsDraft({ ...settings, [t.key]: !settings[t.key] })}
                             className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors shrink-0 ${settings[t.key] ? "bg-indigo-600 justify-end" : "bg-slate-300 justify-start"}`}
                           >
-                            <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+                            <div className="w-4 h-4 bg-white rounded-full" />
                           </button>
                         </div>
                       ))}
@@ -1528,7 +1394,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                   </div>
 
                   {!isViewOnly && (
-                    <div className="pt-4 border-t border-slate-100 flex items-center gap-4">
+                    <div className="pt-4 border-t border-slate-200 flex items-center gap-4">
                       <button
                         onClick={() => {
                           updateSettingsMutation.mutate(settings, {
@@ -1542,7 +1408,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                           });
                         }}
                         disabled={updateSettingsMutation.isPending || !settingsDraft}
-                        className="px-10 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 disabled:opacity-40 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                        className="btn btn-primary"
                       >
                         {updateSettingsMutation.isPending ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />}
                         {updateSettingsMutation.isPending ? "Saving Changes…" : "Save Settings"}
@@ -1550,7 +1416,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       {settingsDraft && (
                         <button
                           onClick={() => setSettingsDraft(null)}
-                          className="px-6 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all"
+                          className="btn btn-secondary"
                         >
                           Discard Draft
                         </button>
@@ -1563,20 +1429,20 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           )}
 
           {settingsSection === "components" && (
-            <section className="bg-white p-8 md:p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-8">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-6">
+            <section className="bg-white p-6 md:p-6 rounded-xl border border-slate-200 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-200 pb-6">
                 <div>
-                  <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
-                    <LayoutGrid className="text-emerald-500" /> Salary Components Catalog
+                  <h3 className="text-base font-semibold text-slate-900 flex items-center gap-3">
+                    <LayoutGrid className="text-emerald-700" /> Salary Components Catalog
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1 font-medium">
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
                     Configure allowances, regular earnings, statutory items, and payroll deductions.
                   </p>
                 </div>
                 {!isViewOnly && (
                   <button
                     onClick={() => { setEditingComponent(null); setShowComponentModal(true); }}
-                    className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-2"
+                    className="btn btn-primary"
                   >
                     <Plus size={16} /> Add Component
                   </button>
@@ -1584,16 +1450,12 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               </div>
 
               {/* Filter Pills */}
-              <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-xl w-fit">
+              <div className="tabs">
                 {(["all", "earning", "deduction"] as const).map((t) => (
                   <button
                     key={t}
                     onClick={() => setComponentTypeFilter(t)}
-                    className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
-                      componentTypeFilter === t
-                        ? "bg-white text-indigo-600 shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    }`}
+                    className={`tab ${componentTypeFilter === t ? "tab-active" : ""}`}
                   >
                     {t === "all" ? "All Components" : `${t}s`}
                   </button>
@@ -1601,8 +1463,8 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               </div>
 
               {isComponentsLoading ? (
-                <div className="flex justify-center items-center py-20">
-                  <Loader2 className="animate-spin text-emerald-600" size={36} />
+                <div className="flex justify-center items-center py-12">
+                  <Loader2 className="animate-spin text-emerald-700" size={24} />
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1619,39 +1481,39 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       return (
                         <div
                           key={c.id}
-                          className="p-6 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-indigo-200 transition-all"
+                          className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-indigo-200 transition-all"
                         >
                           <div className="flex items-start gap-4">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${
+                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs font-semibold shrink-0 ${
                               c.type === "earning" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
                             }`}>
                               {c.type === "earning" ? "+" : "−"}
                             </div>
                             <div>
-                              <p className="text-sm font-black text-slate-800 flex items-center gap-2">
+                              <p className="text-sm font-semibold text-slate-900 flex items-center gap-2">
                                 {c.name}
                                 {c.code && (
-                                  <span className="text-[10px] font-mono text-slate-400 font-bold bg-slate-100 px-1.5 py-0.5 rounded">
+                                  <span className="text-xs font-mono text-slate-500 font-medium bg-slate-100 px-2 py-1 rounded-sm">
                                     {c.code}
                                   </span>
                                 )}
                                 {(c.statutory || c.isStatutory) && (
-                                  <span className="flex items-center gap-1 text-[9px] font-black uppercase bg-slate-200 text-slate-600 px-2 py-0.5 rounded">
-                                    <Lock size={10} /> Statutory
+                                  <span className="flex items-center gap-1 text-xs font-medium bg-slate-200 text-slate-600 px-2 py-1 rounded-sm">
+                                    <Lock size={16} /> Statutory
                                   </span>
                                 )}
                               </p>
-                              <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                                <span className={`text-[9px] font-black uppercase px-2.5 py-0.5 rounded ${
+                              <div className="flex flex-wrap items-center gap-2 mt-2">
+                                <span className={`text-xs font-medium px-2 py-1 rounded-sm ${
                                   c.type === "earning" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
                                 }`}>
-                                  {c.type}
+                                  {humanize(c.type)}
                                 </span>
-                                <span className="text-[9px] font-bold text-slate-500 uppercase bg-white px-2.5 py-0.5 rounded border border-slate-200">
+                                <span className="text-xs font-medium text-slate-500 bg-white px-2 py-1 rounded-sm border border-slate-200">
                                   {c.taxable ? "Taxable (PAYE)" : "Pre-Tax / Exempt"}
                                 </span>
-                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded ${
-                                  c.active ? "text-emerald-600" : "text-slate-400"
+                                <span className={`text-xs font-medium px-2 py-1 rounded-sm ${
+                                  c.active ? "text-emerald-700" : "text-slate-500"
                                 }`}>
                                   {c.active ? "● Active" : "○ Inactive"}
                                 </span>
@@ -1660,17 +1522,17 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                           </div>
 
                           <div className="flex items-center justify-between sm:justify-end gap-6">
-                            <span className="text-sm font-bold font-mono text-slate-700 bg-white px-4 py-2 rounded-xl border border-slate-200">
+                            <span className="text-sm font-medium font-mono text-slate-700 bg-white px-4 py-2 rounded-lg border border-slate-200">
                               {formulaLabel}
                             </span>
                             {!isViewOnly && (
                               <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => { setEditingComponent(c); setShowComponentModal(true); }}
-                                  className="p-2 text-slate-400 hover:text-indigo-600 rounded-lg transition-colors"
+                                  className="btn btn-ghost btn-icon btn-sm"
                                   title="Edit Component"
                                 >
-                                  <Pencil size={15} />
+                                  <Pencil size={16} />
                                 </button>
                                 {!c.statutory && (
                                   <button
@@ -1682,10 +1544,10 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                                         });
                                       }
                                     }}
-                                    className="p-2 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
+                                    className="btn btn-ghost btn-icon btn-sm"
                                     title="Delete Component"
                                   >
-                                    <Trash2 size={15} />
+                                    <Trash2 size={16} />
                                   </button>
                                 )}
                               </div>
@@ -1696,7 +1558,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                     })}
 
                   {(!salaryComponents || salaryComponents.length === 0) && (
-                    <div className="text-center py-16 border border-dashed border-slate-200 rounded-3xl text-sm text-slate-400 font-bold">
+                    <div className="text-center py-12 border border-dashed border-slate-200 rounded-xl text-sm text-slate-500 font-medium">
                       No components found. Click "+ Add Component" to configure one.
                     </div>
                   )}
@@ -1706,20 +1568,20 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           )}
 
           {settingsSection === "grades" && (
-            <section className="bg-white p-8 md:p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-8">
-              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-100 pb-6">
+            <section className="bg-white p-6 md:p-6 rounded-xl border border-slate-200 space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-slate-200 pb-6">
                 <div>
-                  <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
-                    <TrendingUp className="text-amber-500" /> Pay Grade Structures & Salary Bands
+                  <h3 className="text-base font-semibold text-slate-900 flex items-center gap-3">
+                    <TrendingUp className="text-amber-700" /> Pay Grade Structures & Salary Bands
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1 font-medium">
+                  <p className="text-xs text-slate-500 mt-1 font-medium">
                     Manage seniority levels, salary caps, and organization pay brackets.
                   </p>
                 </div>
                 {!isViewOnly && (
                   <button
                     onClick={() => { setEditingGrade(null); setShowGradeModal(true); }}
-                    className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-2"
+                    className="btn btn-primary"
                   >
                     <Plus size={16} /> New Grade
                   </button>
@@ -1727,8 +1589,8 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
               </div>
 
               {isGradesLoading ? (
-                <div className="flex justify-center items-center py-20">
-                  <Loader2 className="animate-spin text-amber-600" size={36} />
+                <div className="flex justify-center items-center py-12">
+                  <Loader2 className="animate-spin text-amber-700" size={24} />
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1739,21 +1601,21 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                     return (
                       <div
                         key={g.id}
-                        className="p-6 border border-slate-200 rounded-3xl bg-slate-50/50 hover:bg-white hover:border-indigo-200 transition-all flex flex-col justify-between group shadow-sm"
+                        className="p-6 border border-slate-200 rounded-xl bg-slate-50/50 hover:bg-white hover:border-indigo-200 transition-all flex flex-col justify-between group"
                       >
                         <div>
                           <div className="flex justify-between items-start mb-4">
-                            <span className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-xl text-[10px] font-black uppercase tracking-wider">
+                            <span className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-medium">
                               Level {g.level || 1}
                             </span>
                             {!isViewOnly && (
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => { setEditingGrade(g); setShowGradeModal(true); }}
-                                  className="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg transition-colors"
+                                  className="btn btn-ghost btn-icon btn-sm"
                                   title="Edit Grade"
                                 >
-                                  <Pencil size={15} />
+                                  <Pencil size={16} />
                                 </button>
                                 <button
                                   onClick={async () => {
@@ -1764,34 +1626,34 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                                       });
                                     }
                                   }}
-                                  className="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition-colors"
+                                  className="btn btn-ghost btn-icon btn-sm"
                                   title="Delete Grade"
                                 >
-                                  <Trash2 size={15} />
+                                  <Trash2 size={16} />
                                 </button>
                               </div>
                             )}
                           </div>
                           <div className="flex items-center gap-2 mb-2">
-                            <h4 className="text-base font-black text-slate-800">{g.name}</h4>
+                            <h4 className="text-base font-semibold text-slate-900">{g.name}</h4>
                             {g.code && (
-                              <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">
+                              <span className="text-xs font-mono font-medium text-slate-500 bg-slate-100 px-2 py-1 rounded-sm">
                                 {g.code}
                               </span>
                             )}
                           </div>
-                          <div className="p-4 bg-white rounded-2xl border border-slate-100 space-y-2 mb-4">
+                          <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-2 mb-4">
                             <div className="flex justify-between text-xs">
-                              <span className="font-bold text-slate-400 uppercase text-[10px]">Salary Band</span>
-                              <span className="font-black text-slate-800">{formatCurrency(g.minSalary)} – {formatCurrency(g.maxSalary)}</span>
+                              <span className="font-medium text-slate-500 text-xs">Salary Band</span>
+                              <span className="font-semibold text-slate-900">{formatCurrency(g.minSalary)} – {formatCurrency(g.maxSalary)}</span>
                             </div>
                             <div className="flex justify-between text-xs">
-                              <span className="font-bold text-slate-400 uppercase text-[10px]">Midpoint</span>
-                              <span className="font-bold text-indigo-600">{formatCurrency(midpoint)}</span>
+                              <span className="font-medium text-slate-500 text-xs">Midpoint</span>
+                              <span className="font-semibold text-indigo-600">{formatCurrency(midpoint)}</span>
                             </div>
                             <div className="flex justify-between text-xs">
-                              <span className="font-bold text-slate-400 uppercase text-[10px]">Spread</span>
-                              <span className="font-bold text-slate-500">{formatCurrency(spread)}</span>
+                              <span className="font-medium text-slate-500 text-xs">Spread</span>
+                              <span className="font-semibold text-slate-500">{formatCurrency(spread)}</span>
                             </div>
                           </div>
                         </div>
@@ -1800,7 +1662,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                   })}
 
                   {(!payGrades || payGrades.length === 0) && (
-                    <div className="col-span-full text-center py-16 border border-dashed border-slate-200 rounded-3xl text-sm text-slate-400 font-bold">
+                    <div className="col-span-full text-center py-12 border border-dashed border-slate-200 rounded-xl text-sm text-slate-500 font-medium">
                       No pay grades configured yet. Click "+ New Grade" to establish salary structures.
                     </div>
                   )}
@@ -1814,25 +1676,25 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">Payroll Administration</h1>
-          <p className="text-slate-500 font-medium">Compliance, processing, and financial governance.{isViewOnly && " (Read-only access)"}</p>
+          <h1 className="text-2xl font-semibold text-slate-900">Payroll</h1>
+          <p className="mt-1 text-sm text-slate-500">Compliance, processing, and financial governance.{isViewOnly && " (Read-only access)"}</p>
         </div>
-        <div className="flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-full lg:w-auto overflow-x-auto scrollbar-hide">
+        <div className="tabs">
           {[
-            { id: "dashboard", name: "Dashboard", icon: <LayoutGrid size={18} /> },
-            { id: "wizard", name: "Processing", icon: <Calculator size={18} /> },
-            { id: "compliance", name: "Compliance", icon: <ShieldCheck size={18} /> },
-            { id: "loans", name: "Loans", icon: <Gavel size={18} /> },
-            { id: "history", name: "History", icon: <History size={18} /> },
-            ...(isViewOnly ? [] : [{ id: "settings", name: "Salary Setup", icon: <Settings size={18} /> }]),
+            { id: "dashboard", name: "Dashboard", icon: <LayoutGrid size={16} /> },
+            { id: "wizard", name: "Processing", icon: <Calculator size={16} /> },
+            { id: "compliance", name: "Compliance", icon: <ShieldCheck size={16} /> },
+            { id: "loans", name: "Loans", icon: <Gavel size={16} /> },
+            { id: "history", name: "History", icon: <History size={16} /> },
+            ...(isViewOnly ? [] : [{ id: "settings", name: "Salary Setup", icon: <Settings size={16} /> }]),
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 lg:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === tab.id ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "text-slate-500 hover:bg-slate-50"}`}
+              className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
             >
               {tab.icon} {tab.name}
             </button>
@@ -2001,23 +1863,23 @@ const LoanModal: React.FC<{
   const monthlyInstallment = Math.round(totalRepayable / durationNum);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black text-slate-800">{loan ? "Edit Loan Record" : "New Loan Setup"}</h2>
-            <p className="text-xs text-slate-400 font-medium">Configure principal, recovery period, and interest charges.</p>
+            <h2 className="text-xl font-semibold text-slate-900">{loan ? "Edit Loan Record" : "New Loan Setup"}</h2>
+            <p className="text-xs text-slate-500 font-medium">Configure principal, recovery period, and interest charges.</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
         </div>
         <div className="p-6 space-y-4 overflow-y-auto">
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Employee</label>
+            <label className="label">Employee</label>
             <select
               disabled={!!loan}
               value={form.employeeId}
               onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700 disabled:opacity-60"
+              className="field"
             >
               <option value="">Select staff member…</option>
               {employees.map((e: any) => (
@@ -2030,44 +1892,44 @@ const LoanModal: React.FC<{
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Principal (₦)</label>
+              <label className="label">Principal (₦)</label>
               <input
                 type="number"
                 placeholder="e.g. 500000"
                 value={form.principal}
                 onChange={(e) => setForm({ ...form, principal: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Interest Rate (%)</label>
+              <label className="label">Interest Rate (%)</label>
               <input
                 type="number"
                 step="0.5"
                 value={form.interestRatePercent}
                 onChange={(e) => setForm({ ...form, interestRatePercent: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Duration (months)</label>
+              <label className="label">Duration (months)</label>
               <input
                 type="number"
                 value={form.durationMonths}
                 onChange={(e) => setForm({ ...form, durationMonths: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Start Date</label>
+              <label className="label">Start Date</label>
               <input
                 type="date"
                 value={form.startDate}
                 onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
           </div>
@@ -2075,11 +1937,11 @@ const LoanModal: React.FC<{
           {loan && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</label>
+                <label className="label">Status</label>
                 <select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                  className="field"
                 >
                   <option value="active">Active</option>
                   <option value="paused">Paused</option>
@@ -2088,44 +1950,44 @@ const LoanModal: React.FC<{
                 </select>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Remaining Balance (₦)</label>
+                <label className="label">Remaining Balance (₦)</label>
                 <input
                   type="number"
                   value={form.remainingBalance}
                   onChange={(e) => setForm({ ...form, remainingBalance: e.target.value })}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                  className="field"
                 />
               </div>
             </div>
           )}
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Purpose / Reason</label>
+            <label className="label">Purpose / Reason</label>
             <input
               type="text"
               placeholder="e.g. Relocation assistance, Emergency advance"
               value={form.purpose}
               onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+              className="field"
             />
           </div>
 
           {/* Calculated Preview Box */}
-          <div className="p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100 space-y-1.5 text-xs">
-            <p className="font-black text-indigo-900 uppercase text-[10px] tracking-wider mb-2">Automated Repayment Projection</p>
-            <div className="flex justify-between font-bold text-slate-600">
+          <div className="p-4 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-2 text-xs">
+            <p className="font-medium text-indigo-900 text-xs mb-2">Automated Repayment Projection</p>
+            <div className="flex justify-between font-semibold text-slate-600">
               <span>Total Repayable (Principal + Interest):</span>
               <span className="text-slate-900">{formatCurrency(totalRepayable)}</span>
             </div>
-            <div className="flex justify-between font-bold text-slate-600">
+            <div className="flex justify-between font-semibold text-slate-600">
               <span>Monthly Deduction:</span>
-              <span className="text-indigo-600 font-black">{formatCurrency(monthlyInstallment)} / mo</span>
+              <span className="text-indigo-600 font-semibold">{formatCurrency(monthlyInstallment)} / mo</span>
             </div>
           </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
-          <button onClick={onClose} className="px-6 py-3 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-100">
+        <div className="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+          <button onClick={onClose} className="btn btn-secondary">
             Cancel
           </button>
           <button
@@ -2145,7 +2007,7 @@ const LoanModal: React.FC<{
               }
               onSubmit(payload);
             }}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-40 hover:bg-indigo-700 transition-all"
+            className="btn btn-primary"
           >
             {isPending ? "Processing…" : loan ? "Save Changes" : "Create Loan"}
           </button>
@@ -2168,45 +2030,45 @@ const RecoveryScheduleModal: React.FC<{
   const [showAddPayment, setShowAddPayment] = useState(false);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl w-full max-w-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black text-slate-800">Recovery Schedule & Log</h2>
-            <p className="text-xs text-slate-400 font-medium">
+            <h2 className="text-xl font-semibold text-slate-900">Recovery Schedule & Log</h2>
+            <p className="text-xs text-slate-500 font-medium">
               {loan?.employeeName || "Employee"} — Principal: {formatCurrency(loan?.principal)}
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Loan Summary Badge */}
-          <div className="grid grid-cols-3 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100 text-center">
+          <div className="grid grid-cols-3 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
             <div>
-              <p className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Remaining</p>
-              <p className="text-sm font-black text-rose-600 mt-0.5">{formatCurrency(loan?.remainingBalance)}</p>
+              <p className="text-xs font-medium text-slate-500">Remaining</p>
+              <p className="text-sm font-semibold text-rose-600 mt-1">{formatCurrency(loan?.remainingBalance)}</p>
             </div>
             <div>
-              <p className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Monthly</p>
-              <p className="text-sm font-black text-indigo-600 mt-0.5">{formatCurrency(loan?.monthlyInstallment)}</p>
+              <p className="text-xs font-medium text-slate-500">Monthly</p>
+              <p className="text-sm font-semibold text-indigo-600 mt-1">{formatCurrency(loan?.monthlyInstallment)}</p>
             </div>
             <div>
-              <p className="text-[9px] font-black uppercase text-slate-400 tracking-wider">Status</p>
-              <span className="text-xs font-black uppercase text-emerald-600 mt-0.5 inline-block">{loan?.status}</span>
+              <p className="text-xs font-medium text-slate-500">Status</p>
+              <span className="text-xs font-medium text-emerald-700 mt-1 inline-block">{humanize(loan?.status)}</span>
             </div>
           </div>
 
           {/* Quick Record Manual Repayment Accordion */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
+          <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
             <div className="flex justify-between items-center">
               <div>
-                <p className="text-xs font-black text-slate-800">Manual Repayment Entry</p>
-                <p className="text-[10px] text-slate-400">Record an off-cycle or direct bank transfer recovery.</p>
+                <p className="text-xs font-semibold text-slate-900">Manual Repayment Entry</p>
+                <p className="text-xs text-slate-500">Record an off-cycle or direct bank transfer recovery.</p>
               </div>
               <button
                 onClick={() => setShowAddPayment(!showAddPayment)}
-                className="px-3 py-1.5 bg-white border border-slate-200 hover:border-indigo-600 text-indigo-600 rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors"
+                className="btn btn-secondary btn-sm"
               >
                 {showAddPayment ? "Cancel" : "+ Record Payment"}
               </button>
@@ -2216,23 +2078,23 @@ const RecoveryScheduleModal: React.FC<{
               <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black text-slate-400 uppercase">Amount (₦)</label>
+                    <label className="label">Amount (₦)</label>
                     <input
                       type="number"
                       placeholder="e.g. 50000"
                       value={manualAmount}
                       onChange={(e) => setManualAmount(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
+                      className="field"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[9px] font-black text-slate-400 uppercase">Notes / Reference</label>
+                    <label className="label">Notes / Reference</label>
                     <input
                       type="text"
                       placeholder="e.g. Direct wire transfer"
                       value={manualNotes}
                       onChange={(e) => setManualNotes(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none"
+                      className="field"
                     />
                   </div>
                 </div>
@@ -2244,7 +2106,7 @@ const RecoveryScheduleModal: React.FC<{
                     setManualNotes("");
                     setShowAddPayment(false);
                   }}
-                  className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-black text-[10px] uppercase tracking-widest disabled:opacity-40 shadow-sm transition-all"
+                  className="btn btn-primary w-full"
                 >
                   {isRecording ? "Recording…" : "Confirm Repayment"}
                 </button>
@@ -2254,27 +2116,27 @@ const RecoveryScheduleModal: React.FC<{
 
           {/* Repayments Timeline List */}
           <div>
-            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Repayment History</h4>
+            <h4 className="text-sm font-semibold text-slate-500 mb-3">Repayment History</h4>
             {isLoading ? (
-              <div className="flex justify-center py-10">
-                <Loader2 className="animate-spin text-indigo-600" size={24} />
+              <div className="flex justify-center py-6">
+                <Loader2 className="animate-spin text-indigo-600" size={20} />
               </div>
             ) : repayments.length === 0 ? (
-              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs font-bold text-slate-400">
+              <div className="p-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs font-medium text-slate-500">
                 No repayments logged yet. Repayments are logged automatically when payroll runs are marked paid, or via the manual entry button above.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {repayments.map((r: any) => (
-                  <div key={r.id} className="p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-100 flex justify-between items-center transition-colors">
+                  <div key={r.id} className="p-4 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200 flex justify-between items-center transition-colors">
                     <div>
-                      <p className="text-sm font-black text-slate-800">{formatCurrency(r.amount)}</p>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">
+                      <p className="text-sm font-semibold text-slate-900">{formatCurrency(r.amount)}</p>
+                      <p className="text-xs text-slate-500 font-medium mt-1">
                         {r.paidAt ? new Date(r.paidAt).toLocaleDateString() : "—"} {r.payrollRunId ? `· Run ID: ${r.payrollRunId}` : "· Direct Recovery"}
                       </p>
                     </div>
-                    <p className="text-xs font-bold text-slate-500">
-                      Balance: <span className="font-black text-slate-700">{formatCurrency(r.balanceAfter)}</span>
+                    <p className="text-xs font-medium text-slate-500">
+                      Balance: <span className="font-semibold text-slate-700">{formatCurrency(r.balanceAfter)}</span>
                     </p>
                   </div>
                 ))}
@@ -2283,8 +2145,8 @@ const RecoveryScheduleModal: React.FC<{
           </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 flex justify-end bg-slate-50">
-          <button onClick={onClose} className="px-6 py-2.5 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-widest text-slate-600 hover:bg-slate-100">
+        <div className="p-6 border-t border-slate-200 flex justify-end bg-slate-50">
+          <button onClick={onClose} className="btn btn-secondary">
             Close
           </button>
         </div>
@@ -2310,49 +2172,49 @@ const SalaryComponentModal: React.FC<{
   });
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black text-slate-800">
+            <h2 className="text-xl font-semibold text-slate-900">
               {component ? "Edit Salary Component" : "New Salary Component"}
             </h2>
-            <p className="text-xs text-slate-400 font-medium">Define regular pay additions or payroll deductions.</p>
+            <p className="text-xs text-slate-500 font-medium">Define regular pay additions or payroll deductions.</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
         </div>
 
         <div className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Component Name</label>
+              <label className="label">Component Name</label>
               <input
                 type="text"
                 placeholder="e.g. Remote Work Stipend, Health Insurance"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Code</label>
+              <label className="label">Code</label>
               <input
                 type="text"
                 placeholder="e.g. TRANSPORT, HEALTH_INS"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700 font-mono"
+                className="field font-mono"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Classification</label>
+              <label className="label">Classification</label>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               >
                 <option value="earning">Earning (+ Addition)</option>
                 <option value="deduction">Deduction (− Deduction)</option>
@@ -2360,11 +2222,11 @@ const SalaryComponentModal: React.FC<{
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Calculation Mode</label>
+              <label className="label">Calculation Mode</label>
               <select
                 value={form.calculationType}
                 onChange={(e) => setForm({ ...form, calculationType: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               >
                 <option value="fixed">Fixed Amount (₦)</option>
                 <option value="percentage_of_basic">% of Basic Salary</option>
@@ -2374,7 +2236,7 @@ const SalaryComponentModal: React.FC<{
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <label className="label">
               {form.calculationType === "fixed" ? "Fixed Value (₦)" : "Rate Percentage (%)"}
             </label>
             <input
@@ -2382,43 +2244,43 @@ const SalaryComponentModal: React.FC<{
               step={form.calculationType === "fixed" ? "1" : "0.5"}
               value={form.value}
               onChange={(e) => setForm({ ...form, value: e.target.value })}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+              className="field"
             />
           </div>
 
-          <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-3">
+          <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-black text-slate-800">Subject to PAYE Tax</p>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">Include in taxable income computation</p>
+                <p className="text-xs font-semibold text-slate-900">Subject to PAYE Tax</p>
+                <p className="text-xs text-slate-500 font-medium">Include in taxable income computation</p>
               </div>
               <button
                 type="button"
                 onClick={() => setForm({ ...form, taxable: !form.taxable })}
                 className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${form.taxable ? "bg-indigo-600 justify-end" : "bg-slate-300 justify-start"}`}
               >
-                <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+                <div className="w-4 h-4 bg-white rounded-full" />
               </button>
             </div>
 
             <div className="flex items-center justify-between border-t border-slate-200 pt-3">
               <div>
-                <p className="text-xs font-black text-slate-800">Active Status</p>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">Apply automatically in upcoming payroll cycles</p>
+                <p className="text-xs font-semibold text-slate-900">Active Status</p>
+                <p className="text-xs text-slate-500 font-medium">Apply automatically in upcoming payroll cycles</p>
               </div>
               <button
                 type="button"
                 onClick={() => setForm({ ...form, active: !form.active })}
-                className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${form.active ? "bg-emerald-600 justify-end" : "bg-slate-300 justify-start"}`}
+                className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${form.active ? "bg-emerald-700 justify-end" : "bg-slate-300 justify-start"}`}
               >
-                <div className="w-4 h-4 bg-white rounded-full shadow-sm" />
+                <div className="w-4 h-4 bg-white rounded-full" />
               </button>
             </div>
           </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
-          <button onClick={onClose} className="px-6 py-3 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-100">
+        <div className="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+          <button onClick={onClose} className="btn btn-secondary">
             Cancel
           </button>
           <button
@@ -2432,7 +2294,7 @@ const SalaryComponentModal: React.FC<{
               taxable: form.taxable,
               active: form.active,
             })}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-40 hover:bg-indigo-700 transition-all"
+            className="btn btn-primary"
           >
             {isPending ? "Saving…" : component ? "Save Changes" : "Create Component"}
           </button>
@@ -2458,84 +2320,84 @@ const PayGradeModal: React.FC<{
   });
 
   return (
-    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black text-slate-800">
+            <h2 className="text-xl font-semibold text-slate-900">
               {grade ? "Edit Pay Grade" : "New Pay Grade"}
             </h2>
-            <p className="text-xs text-slate-400 font-medium">Establish career rank tier and salary remuneration range.</p>
+            <p className="text-xs text-slate-500 font-medium">Establish career rank tier and salary remuneration range.</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-2"><X size={20} /></button>
+          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
         </div>
 
         <div className="p-6 space-y-4 overflow-y-auto">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Grade Title / Designation</label>
+              <label className="label">Grade Title / Designation</label>
               <input
                 type="text"
                 placeholder="e.g. Senior Principal (L5), Junior Associate (L1)"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Code</label>
+              <label className="label">Code</label>
               <input
                 type="text"
                 placeholder="e.g. ENG-L1, MGT-04"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700 font-mono"
+                className="field font-mono"
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Hierarchy Rank Level (Numeric order)</label>
+            <label className="label">Hierarchy Rank Level (Numeric order)</label>
             <input
               type="number"
               min="1"
               value={form.level}
               onChange={(e) => setForm({ ...form, level: e.target.value })}
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+              className="field"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Minimum Salary (₦)</label>
+              <label className="label">Minimum Salary (₦)</label>
               <input
                 type="number"
                 value={form.minSalary}
                 onChange={(e) => setForm({ ...form, minSalary: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Maximum Salary (₦)</label>
+              <label className="label">Maximum Salary (₦)</label>
               <input
                 type="number"
                 value={form.maxSalary}
                 onChange={(e) => setForm({ ...form, maxSalary: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-sm text-slate-700"
+                className="field"
               />
             </div>
           </div>
 
-          <div className="p-4 bg-amber-50/50 rounded-2xl border border-amber-100 text-xs text-amber-900 space-y-1">
-            <p className="font-black text-[10px] uppercase tracking-wider text-amber-700">Salary Band Summary</p>
-            <p className="font-bold">
+          <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-100 text-xs text-amber-900 space-y-1">
+            <p className="font-medium text-xs text-amber-700">Salary Band Summary</p>
+            <p className="font-semibold">
               Spread: {formatCurrency(Math.max(0, (Number(form.maxSalary) || 0) - (Number(form.minSalary) || 0)))} · Midpoint: {formatCurrency(Math.round(((Number(form.minSalary) || 0) + (Number(form.maxSalary) || 0)) / 2))}
             </p>
           </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
-          <button onClick={onClose} className="px-6 py-3 bg-white border border-slate-200 rounded-xl font-black text-xs uppercase tracking-widest text-slate-500 hover:bg-slate-100">
+        <div className="p-6 border-t border-slate-200 flex justify-end gap-3 bg-slate-50">
+          <button onClick={onClose} className="btn btn-secondary">
             Cancel
           </button>
           <button
@@ -2547,7 +2409,7 @@ const PayGradeModal: React.FC<{
               minSalary: Number(form.minSalary) || 0,
               maxSalary: Number(form.maxSalary) || 0,
             })}
-            className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-40 hover:bg-indigo-700 transition-all"
+            className="btn btn-primary"
           >
             {isPending ? "Saving…" : grade ? "Save Changes" : "Create Pay Grade"}
           </button>

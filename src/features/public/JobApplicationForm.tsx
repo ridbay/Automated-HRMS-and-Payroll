@@ -52,16 +52,16 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
 
   if (submit.isSuccess) {
     return (
-      <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-6">
-        <div className="bg-white rounded-3xl p-12 max-w-md w-full text-center shadow-2xl">
-          <CheckCircle2 size={56} className="mx-auto text-emerald-500 mb-6" />
-          <h2 className="text-2xl font-black text-slate-800 mb-2">Application Received</h2>
-          <p className="text-slate-500 font-medium mb-8">
+      <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+        <div className="bg-white rounded-xl p-6 max-w-md w-full text-center shadow-xl">
+          <CheckCircle2 size={24} className="mx-auto text-emerald-700 mb-6" />
+          <h2 className="text-xl font-semibold text-slate-900 mb-2">Application Received</h2>
+          <p className="text-slate-500 font-medium mb-6">
             Thanks for applying to {position.title}. We'll be in touch if there's a match.
           </p>
           <button
             onClick={onClose}
-            className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest"
+            className="btn btn-primary"
           >
             Close
           </button>
@@ -71,20 +71,20 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
   }
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-6 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full my-10 shadow-2xl">
-        <div className="p-8 border-b border-slate-100 flex items-center justify-between">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6 overflow-y-auto">
+      <div className="bg-white rounded-xl max-w-2xl w-full my-6 shadow-xl">
+        <div className="p-6 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-black text-slate-800">Apply for {position.title}</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Apply for {position.title}</h2>
             <p className="text-sm text-slate-500 font-medium">{position.department} · {position.location}</p>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700">
-            <X size={22} />
+          <button onClick={onClose} className="btn btn-ghost btn-icon btn-sm">
+            <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-5">
-          {error && <p className="text-sm font-bold text-rose-500">{error}</p>}
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
 
           <div className="grid grid-cols-2 gap-4">
             <input
@@ -92,7 +92,7 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
               placeholder="Full name *"
               value={form.name}
               onChange={handleChange("name")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               required
@@ -100,31 +100,31 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
               placeholder="Email *"
               value={form.email}
               onChange={handleChange("email")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Phone"
               value={form.phone}
               onChange={handleChange("phone")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Location"
               value={form.location}
               onChange={handleChange("location")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Current title"
               value={form.currentTitle}
               onChange={handleChange("currentTitle")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Current employer"
               value={form.currentEmployer}
               onChange={handleChange("currentEmployer")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               type="number"
@@ -132,25 +132,25 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
               placeholder="Years of experience"
               value={form.experienceYears}
               onChange={handleChange("experienceYears")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Education"
               value={form.education}
               onChange={handleChange("education")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="LinkedIn URL"
               value={form.linkedinUrl}
               onChange={handleChange("linkedinUrl")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
             <input
               placeholder="Portfolio / GitHub URL"
               value={form.portfolioUrl}
               onChange={handleChange("portfolioUrl")}
-              className="px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400"
+              className="field w-auto"
             />
           </div>
 
@@ -159,12 +159,12 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
             value={form.coverLetter}
             onChange={handleChange("coverLetter")}
             rows={4}
-            className="w-full px-4 py-3 bg-slate-50 rounded-xl outline-none font-medium text-sm border border-transparent focus:border-indigo-400 resize-none"
+            className="field resize-none"
           />
 
-          <label className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 cursor-pointer hover:border-indigo-300">
-            <Upload size={18} className="text-slate-400" />
-            <span className="text-sm font-bold text-slate-600">
+          <label className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg border border-dashed border-slate-200 cursor-pointer hover:border-indigo-300">
+            <Upload size={16} className="text-slate-500" />
+            <span className="text-sm font-medium text-slate-600">
               {resume ? resume.name : "Attach resume (PDF, optional)"}
             </span>
             <input
@@ -178,7 +178,7 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
           <button
             type="submit"
             disabled={submit.isPending}
-            className="w-full py-4 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest disabled:opacity-50 flex items-center justify-center gap-2"
+            className="btn btn-primary w-full"
           >
             {submit.isPending ? <Loader2 size={16} className="animate-spin" /> : null}
             {submit.isPending ? "Submitting…" : "Submit Application"}

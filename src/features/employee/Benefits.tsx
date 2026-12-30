@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -14,7 +15,6 @@ import {
   User,
   X,
   LayoutGrid,
-  Rocket,
   Wallet,
   Plus,
   Trash2,
@@ -34,14 +34,15 @@ import {
   useLeaveWellnessProgram,
   useSubmitBenefitClaim,
 } from "../../api/client";
+import { CHART } from "../../utils/chart";
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
-  Shield: <Shield size={28} />,
-  Heart: <Heart size={28} />,
-  PieChart: <PieChartIcon size={28} />,
-  TrendingUp: <TrendingUp size={28} />,
-  Activity: <Activity size={28} />,
-  Coffee: <Coffee size={28} />,
+  Shield: <Shield size={24} />,
+  Heart: <Heart size={24} />,
+  PieChart: <PieChartIcon size={24} />,
+  TrendingUp: <TrendingUp size={24} />,
+  Activity: <Activity size={24} />,
+  Coffee: <Coffee size={24} />,
 };
 
 const formatCurrency = (val: number) =>
@@ -95,8 +96,8 @@ const Benefits: React.FC = () => {
 
   const compensationData = [
     { name: "Base Salary", value: baseSalary || 1, fill: "var(--brand-primary)" },
-    { name: "Benefits (Employer Paid)", value: annualEmployerBenefitValue, fill: "#10b981" },
-    { name: "Retirement Contribution", value: annualRetirementContribution, fill: "#6366f1" },
+    { name: "Benefits (Employer Paid)", value: annualEmployerBenefitValue, fill: CHART.positive },
+    { name: "Retirement Contribution", value: annualRetirementContribution, fill: CHART.primary },
   ].filter((d) => d.value > 0);
 
   const wellnessRemaining = (benefits?.wellnessBudget || 0) - (benefits?.wellnessUsed || 0);
@@ -179,24 +180,23 @@ const Benefits: React.FC = () => {
   };
 
   const renderSummary = () => (
-    <div className="space-y-8 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-2 bg-white rounded-[3rem] p-10 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-10 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-50 rounded-full -mr-32 -mt-32 blur-3xl opacity-50"></div>
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-2 bg-white rounded-xl p-6 border border-slate-200 flex flex-col md:flex-row gap-6 overflow-hidden relative">
           <div className="flex-1 space-y-6 relative z-10">
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Total Rewards Value (Annual)</p>
-              <h2 className="text-4xl font-black text-slate-800 tracking-tighter">{formatCurrency(totalRewardsValue)}</h2>
+              <p className="text-xs font-medium text-slate-500 mb-2">Total Rewards Value (Annual)</p>
+              <h2 className="text-xl font-semibold text-slate-900">{formatCurrency(totalRewardsValue)}</h2>
             </div>
             <div className="flex flex-wrap gap-4">
-              <div className="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-                <Shield size={14} /> {activeEnrollments.length} Active Plan{activeEnrollments.length === 1 ? "" : "s"}
+              <div className="px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium flex items-center gap-2">
+                <Shield size={16} /> {activeEnrollments.length} Active Plan{activeEnrollments.length === 1 ? "" : "s"}
               </div>
-              <div className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-                <Wallet size={14} /> {formatCurrency(wellnessRemaining)} Wellness Left
+              <div className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium flex items-center gap-2">
+                <Wallet size={16} /> {formatCurrency(wellnessRemaining)} Wellness Left
               </div>
             </div>
-            <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-md">
+            <p className="text-sm text-slate-500 font-medium max-w-md">
               Your total compensation includes your base salary plus the employer-paid cost of your enrolled benefits and retirement contributions.
             </p>
           </div>
@@ -211,51 +211,50 @@ const Benefits: React.FC = () => {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-slate-300 text-xs font-black uppercase tracking-widest text-center">No compensation data yet</div>
+              <div className="h-full flex items-center justify-center text-slate-400 text-xs font-medium text-center">No compensation data yet</div>
             )}
           </div>
         </motion.div>
 
-        <div className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden group">
-          <Zap className="absolute -bottom-8 -right-8 w-48 h-48 text-indigo-500/10 rotate-12" />
-          <h3 className="text-xl font-black mb-8 flex items-center gap-3"><Calendar className="text-indigo-400" /> Open Enrollment</h3>
-          <div className="space-y-6 mb-10">
+        <div className="card p-6 relative group text-slate-900">
+          <h3 className="text-base font-semibold mb-6 flex items-center gap-3"><Calendar className="text-indigo-600" /> Open Enrollment</h3>
+          <div className="space-y-6 mb-6">
             <div>
-              <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Available Plans</p>
-              <p className="text-3xl font-black">{availablePlans.filter((p: any) => !enrolledPlanIds.has(p.id)).length} to review</p>
+              <p className="text-xs font-medium text-indigo-600 mb-1">Available Plans</p>
+              <p className="text-xl font-semibold">{availablePlans.filter((p: any) => !enrolledPlanIds.has(p.id)).length} to review</p>
             </div>
-            <p className="text-xs text-indigo-100 font-medium leading-relaxed">
+            <p className="text-xs text-indigo-600 font-medium">
               Browse the plan catalog and enroll in health, retirement, and wellness benefits offered by your company.
             </p>
           </div>
-          <button onClick={() => setActiveTab("enrollment")} className="w-full py-5 bg-indigo-600 text-white rounded-[1.8rem] font-black text-sm uppercase tracking-widest shadow-xl hover:bg-indigo-700 transition-all">
+          <button onClick={() => setActiveTab("enrollment")} className="btn btn-primary w-full">
             View Enrollment
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {activeEnrollments.length === 0 ? (
-          <div className="lg:col-span-3 text-center py-16 bg-white rounded-[2.5rem] border border-dashed border-slate-200 text-slate-400 font-bold uppercase tracking-widest text-xs">
+          <div className="lg:col-span-3 text-center py-12 bg-white rounded-xl border border-dashed border-slate-200 text-slate-500 font-medium text-xs">
             You're not enrolled in any benefits yet — visit the Enrollment tab to get started.
           </div>
         ) : (
           activeEnrollments.map((e: any) => (
-            <motion.div key={e.id} whileHover={{ y: -5 }} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all relative group">
-              <div className={`w-14 h-14 bg-${e.plan?.color || "indigo"}-50 text-${e.plan?.color || "indigo"}-600 rounded-2xl flex items-center justify-center mb-6 shadow-inner group-hover:scale-110 transition-transform`}>
-                {PLAN_ICONS[e.plan?.icon] || <Shield size={28} />}
+            <motion.div key={e.id} className="bg-white p-6 rounded-xl border border-slate-200 transition-all relative group">
+              <div className={`w-14 h-14 bg-${e.plan?.color || "indigo"}-50 text-${e.plan?.color || "indigo"}-600 rounded-lg flex items-center justify-center mb-6 transition-transform`}>
+                {PLAN_ICONS[e.plan?.icon] || <Shield size={24} />}
               </div>
               <div className="flex justify-between items-start mb-2">
-                <h3 className="text-lg font-black text-slate-800">{e.plan?.name || "Plan"}</h3>
-                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-black uppercase tracking-widest">{e.status}</span>
+                <h3 className="text-base font-semibold text-slate-900">{e.plan?.name || "Plan"}</h3>
+                <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-medium">{humanize(e.status)}</span>
               </div>
-              <p className="text-sm font-bold text-slate-400 mb-6">{e.plan?.provider || "ZenHR Perk"}</p>
-              <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-500 mb-6">{e.plan?.provider || "ZenHR Perk"}</p>
+              <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Your Monthly Cost</p>
-                  <p className="text-sm font-black text-slate-800">{formatCurrency(e.plan?.employeeCost || 0)}</p>
+                  <p className="text-xs font-medium text-slate-500 mb-1">Your Monthly Cost</p>
+                  <p className="text-sm font-semibold text-slate-900">{formatCurrency(e.plan?.employeeCost || 0)}</p>
                 </div>
-                <ChevronRight size={20} className="text-slate-300" />
+                <ChevronRight size={20} className="text-slate-400" />
               </div>
             </motion.div>
           ))
@@ -268,69 +267,68 @@ const Benefits: React.FC = () => {
   const healthClaims = claims.filter((c: any) => c.kind === "health");
 
   const renderHealth = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 space-y-10">
-          <div className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-12 opacity-10"><Shield size={120} /></div>
-            <div className="flex items-center gap-4 mb-10">
-              <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-[1.5rem] flex items-center justify-center shadow-inner"><Shield size={32} /></div>
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-16 h-16 bg-emerald-50 text-emerald-700 rounded-xl flex items-center justify-center"><Shield size={24} /></div>
               <div>
-                <h2 className="text-2xl font-black text-slate-800">Health Insurance</h2>
-                <p className="text-sm text-slate-500 font-medium italic">
+                <h2 className="text-xl font-semibold text-slate-900">Health Insurance</h2>
+                <p className="text-sm text-slate-500 font-medium">
                   {healthPlan ? `${healthPlan.plan?.provider} • ${healthPlan.plan?.planTier || healthPlan.plan?.name}` : (benefits?.healthProvider ? `${benefits.healthProvider} • ${benefits.healthPlan}` : "No health plan on file")}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-              <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Coverage Level</p>
-                <p className="text-lg font-black text-slate-800">{healthPlan?.coverageLevel || benefits?.healthCoverage || "N/A"}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <p className="text-xs font-medium text-slate-500 mb-2">Coverage Level</p>
+                <p className="text-base font-semibold text-slate-900">{healthPlan?.coverageLevel || benefits?.healthCoverage || "N/A"}</p>
               </div>
-              <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Annual Limit</p>
-                <p className="text-lg font-black text-slate-800">{formatCurrency(healthPlan?.plan?.coverageLimit || 0)}</p>
+              <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <p className="text-xs font-medium text-slate-500 mb-2">Annual Limit</p>
+                <p className="text-xl font-semibold text-slate-900">{formatCurrency(healthPlan?.plan?.coverageLimit || 0)}</p>
               </div>
-              <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Monthly Premium</p>
-                <p className="text-lg font-black text-slate-800">{formatCurrency(healthPlan?.plan?.employeeCost || benefits?.healthPremium || 0)}</p>
+              <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <p className="text-xs font-medium text-slate-500 mb-2">Monthly Premium</p>
+                <p className="text-xl font-semibold text-slate-900">{formatCurrency(healthPlan?.plan?.employeeCost || benefits?.healthPremium || 0)}</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <h3 className="font-black text-slate-800 uppercase text-xs tracking-[0.2em]">Recent Claims</h3>
-              <button onClick={() => openClaimModal("health")} className="px-6 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-100 transition-all">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+              <h3 className="font-semibold text-slate-900 text-sm">Recent Claims</h3>
+              <button onClick={() => openClaimModal("health")} className="btn btn-secondary">
                 New Claim Request
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50/50 text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="px-10 py-5">Date</th>
-                    <th className="px-8 py-5">Category</th>
-                    <th className="px-8 py-5">Provider</th>
-                    <th className="px-8 py-5 text-right">Amount</th>
-                    <th className="px-8 py-5 text-center">Status</th>
+                    <th className="px-6 py-3">Date</th>
+                    <th className="px-6 py-3">Category</th>
+                    <th className="px-6 py-3">Provider</th>
+                    <th className="px-6 py-3 text-right">Amount</th>
+                    <th className="px-6 py-3 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-200">
                   {healthClaims.length === 0 ? (
-                    <tr><td colSpan={5} className="text-center py-12 text-slate-300 font-black uppercase tracking-widest text-xs">No claims submitted yet</td></tr>
+                    <tr><td colSpan={5} className="text-center py-3 text-slate-400 font-medium text-xs">No claims submitted yet</td></tr>
                   ) : healthClaims.map((claim: any) => (
                     <tr key={claim.id} className="hover:bg-slate-50/50 transition-all group">
-                      <td className="px-10 py-5"><span className="text-xs font-bold text-slate-800">{new Date(claim.submittedAt).toLocaleDateString()}</span></td>
-                      <td className="px-8 py-5"><span className="text-xs font-bold text-slate-500 uppercase">{claim.category}</span></td>
-                      <td className="px-8 py-5"><span className="text-xs font-bold text-slate-800">{claim.provider || "—"}</span></td>
-                      <td className="px-8 py-5 text-right font-mono text-sm font-black text-slate-800">{formatCurrency(claim.amount)}</td>
-                      <td className="px-8 py-5">
+                      <td className="px-6 py-3"><span className="text-xs font-medium text-slate-900">{new Date(claim.submittedAt).toLocaleDateString()}</span></td>
+                      <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500">{humanize(claim.category)}</span></td>
+                      <td className="px-6 py-3"><span className="text-xs font-medium text-slate-900">{claim.provider || "—"}</span></td>
+                      <td className="px-6 py-3 text-right font-mono text-sm font-semibold text-slate-900">{formatCurrency(claim.amount)}</td>
+                      <td className="px-6 py-3">
                         <div className="flex justify-center">
-                          <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                            claim.status === "approved" ? "bg-emerald-50 text-emerald-600" : claim.status === "rejected" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-600"
-                          }`}>{claim.status}</span>
+                          <span className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                            claim.status === "approved" ? "bg-emerald-50 text-emerald-700" : claim.status === "rejected" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-700"
+                          }`}>{humanize(claim.status)}</span>
                         </div>
                       </td>
                     </tr>
@@ -341,24 +339,24 @@ const Benefits: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-10">
-          <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-            <div className="flex items-center justify-between mb-8">
-              <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">Dependents</h3>
-              <button onClick={handleAddDependent} className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline">+ Add</button>
+        <div className="space-y-6">
+          <div className="bg-white p-6 rounded-xl border border-slate-200">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-sm font-semibold text-slate-500">Dependents</h3>
+              <button onClick={handleAddDependent} className="btn-link">+ Add</button>
             </div>
             <div className="space-y-4">
               {dependents.length === 0 ? (
-                <p className="text-xs text-slate-300 font-bold uppercase tracking-widest text-center py-6">No dependents added</p>
+                <p className="text-xs text-slate-400 font-medium text-center py-6">No dependents added</p>
               ) : dependents.map((dep: any) => (
-                <div key={dep.id} className="flex items-center gap-4 bg-slate-50 p-4 rounded-3xl border border-slate-100">
-                  <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-slate-400 shadow-sm"><User size={20} /></div>
+                <div key={dep.id} className="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-slate-500"><User size={20} /></div>
                   <div className="flex-1">
-                    <p className="text-sm font-black text-slate-800">{dep.name}</p>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{dep.relationship}{dep.dateOfBirth ? ` • ${dep.dateOfBirth}` : ""}</p>
+                    <p className="text-sm font-semibold text-slate-900">{dep.name}</p>
+                    <p className="text-xs text-slate-500 font-medium">{dep.relationship}{dep.dateOfBirth ? ` • ${dep.dateOfBirth}` : ""}</p>
                   </div>
-                  <button onClick={() => deleteDependent.mutate(dep.id)} className="w-8 h-8 bg-white text-slate-300 hover:text-rose-500 rounded-lg flex items-center justify-center transition-colors">
-                    <Trash2 size={14} />
+                  <button onClick={() => deleteDependent.mutate(dep.id)} className="btn btn-ghost btn-icon btn-sm">
+                    <Trash2 size={16} />
                   </button>
                 </div>
               ))}
@@ -366,13 +364,12 @@ const Benefits: React.FC = () => {
           </div>
 
           {healthPlan?.plan && parseHighlights(healthPlan.plan.highlights).length > 0 && (
-            <div className="bg-indigo-600 p-10 rounded-[3.5rem] text-white shadow-2xl relative overflow-hidden">
-              <Shield className="absolute -bottom-8 -right-8 w-48 h-48 text-white/10 rotate-12" />
-              <h4 className="text-xl font-black mb-8 flex items-center gap-3"><CheckCircle2 size={24} /> Plan Highlights</h4>
+            <div className="card p-6 relative text-slate-900">
+              <h4 className="text-base font-semibold mb-6 flex items-center gap-3"><CheckCircle2 size={20} /> Plan Highlights</h4>
               <div className="space-y-6">
                 {parseHighlights(healthPlan.plan.highlights).map((item, i) => (
-                  <div key={i} className="flex items-center gap-3 text-xs font-bold text-indigo-100">
-                    <CheckCircle2 size={16} className="text-emerald-400" /> {item}
+                  <div key={i} className="flex items-center gap-3 text-xs font-medium text-indigo-600">
+                    <CheckCircle2 size={16} className="text-emerald-700" /> {item}
                   </div>
                 ))}
               </div>
@@ -384,26 +381,25 @@ const Benefits: React.FC = () => {
   );
 
   const renderRetirement = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-10">
-          <div className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-12 text-indigo-100/50"><PieChartIcon size={100} /></div>
-            <h3 className="text-2xl font-black text-slate-800 mb-10 flex items-center gap-4">
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden">
+            <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-4">
               <PieChartIcon className="text-indigo-600" /> {benefits?.retirementPlan || "Pension Plan"}
             </h3>
-            <div className="grid grid-cols-2 gap-6 mb-10">
-              <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-                <div className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Current Balance</div>
-                <div className="text-3xl font-black text-slate-800">{formatCurrency(benefits?.retirementBalance || 0)}</div>
+            <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="text-xs font-medium text-slate-500 mb-2">Current Balance</div>
+                <div className="text-2xl font-semibold text-slate-900">{formatCurrency(benefits?.retirementBalance || 0)}</div>
               </div>
-              <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-                <div className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Your Contribution</div>
-                <div className="text-3xl font-black text-emerald-500">{benefits?.retirementContributionRate || 0}% <span className="text-base text-slate-400">/ paycheck</span></div>
+              <div className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="text-xs font-medium text-slate-500 mb-2">Your Contribution</div>
+                <div className="text-2xl font-semibold text-emerald-700">{benefits?.retirementContributionRate || 0}% <span className="text-base text-slate-500">/ paycheck</span></div>
               </div>
             </div>
-            <div className="p-8 bg-indigo-50 border border-indigo-100 rounded-[2.5rem]">
-              <h4 className="text-lg font-black text-slate-800 mb-2">Employer Match</h4>
+            <div className="p-6 bg-indigo-50 border border-indigo-100 rounded-xl">
+              <h4 className="text-base font-semibold text-slate-900 mb-2">Employer Match</h4>
               <p className="text-sm text-slate-600 font-medium">
                 ZenHR matches your contributions up to {benefits?.employerMatchRate || 0}% of your salary — worth an estimated {formatCurrency(annualRetirementContribution)} this year.
               </p>
@@ -411,14 +407,13 @@ const Benefits: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-10">
-          <div className="bg-slate-900 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden">
-            <TrendingUp className="absolute -bottom-8 -right-8 w-40 h-40 text-indigo-500/10 rotate-12" />
-            <h4 className="text-xl font-black mb-6">Equity</h4>
+        <div className="space-y-6">
+          <div className="card p-6 relative text-slate-900">
+            <h4 className="text-base font-semibold mb-6">Equity</h4>
             <div className="space-y-4">
-              <div className="flex justify-between text-xs font-bold text-indigo-100"><span>Granted</span><span>{(benefits?.equityGranted || 0).toLocaleString()} units</span></div>
-              <div className="flex justify-between text-xs font-bold text-indigo-100"><span>Vested</span><span>{(benefits?.equityVested || 0).toLocaleString()} units</span></div>
-              <div className="flex justify-between text-xs font-bold text-emerald-400"><span>Est. Value</span><span>{formatCurrency(benefits?.equityValue || 0)}</span></div>
+              <div className="flex justify-between text-xs font-medium text-indigo-600"><span>Granted</span><span>{(benefits?.equityGranted || 0).toLocaleString()} units</span></div>
+              <div className="flex justify-between text-xs font-medium text-indigo-600"><span>Vested</span><span>{(benefits?.equityVested || 0).toLocaleString()} units</span></div>
+              <div className="flex justify-between text-xs font-medium text-emerald-700"><span>Est. Value</span><span>{formatCurrency(benefits?.equityValue || 0)}</span></div>
             </div>
           </div>
         </div>
@@ -427,39 +422,38 @@ const Benefits: React.FC = () => {
   );
 
   const renderWellness = () => (
-    <div className="space-y-10 pb-20">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-10">
-          <div className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-12 text-indigo-100/50"><Activity size={100} /></div>
-            <h3 className="text-2xl font-black text-slate-800 mb-10 flex items-center gap-4"><Activity className="text-amber-500" /> Wellness Programs</h3>
-            <div className="space-y-8">
+    <div className="space-y-6 pb-12">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-6">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden">
+            <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-4"><Activity className="text-amber-700" /> Wellness Programs</h3>
+            <div className="space-y-6">
               {wellnessPrograms.length === 0 ? (
-                <p className="text-center py-10 text-slate-300 font-black uppercase tracking-widest text-xs">No active wellness programs right now</p>
+                <p className="text-center py-6 text-slate-400 font-medium text-xs">No active wellness programs right now</p>
               ) : wellnessPrograms.map((program: any) => {
                 const joined = program.myParticipation && program.myParticipation.status !== "dropped";
                 const progress = program.myParticipation?.progress || 0;
                 return (
-                  <div key={program.id} className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 relative group">
+                  <div key={program.id} className="p-6 bg-slate-50 rounded-xl border border-slate-200 relative group">
                     <div className="flex justify-between items-start mb-6">
                       <div>
-                        <h4 className="text-lg font-black text-slate-800 mb-1">{program.title}</h4>
-                        <p className="text-xs text-slate-500 font-medium">{program.participantCount} member{program.participantCount === 1 ? "" : "s"} • {program.category}</p>
+                        <h4 className="text-base font-semibold text-slate-900 mb-1">{program.title}</h4>
+                        <p className="text-xs text-slate-500 font-medium">{program.participantCount} member{program.participantCount === 1 ? "" : "s"} • {humanize(program.category)}</p>
                       </div>
-                      <button onClick={() => handleJoinToggle(program)} className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${joined ? "bg-emerald-50 text-emerald-600" : "bg-indigo-600 text-white shadow-lg"}`}>
+                      <button onClick={() => handleJoinToggle(program)} className={`px-4 py-2 rounded-lg text-xs font-medium transition-all ${joined ? "bg-emerald-50 text-emerald-700" : "bg-indigo-600 text-white"}`}>
                         {joined ? "Leave" : "Join Challenge"}
                       </button>
                     </div>
                     <div className="space-y-3">
-                      <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      <div className="flex justify-between items-center text-xs font-medium text-slate-500">
                         <span>Progress</span>
                         <span>{progress} / {program.goalTarget} {program.goalLabel}</span>
                       </div>
-                      <div className="w-full h-3 bg-white rounded-full overflow-hidden p-0.5">
+                      <div className="w-full h-3 bg-white rounded-full overflow-hidden p-1">
                         <motion.div initial={{ width: 0 }} animate={{ width: `${program.goalTarget ? Math.min(100, (progress / program.goalTarget) * 100) : 0}%` }} className="h-full bg-amber-500 rounded-full" />
                       </div>
                       {joined && (
-                        <button onClick={() => handleBumpProgress(program)} className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline">
+                        <button onClick={() => handleBumpProgress(program)} className="btn-link">
                           + Log Progress
                         </button>
                       )}
@@ -471,22 +465,21 @@ const Benefits: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-10">
-          <div className="bg-slate-900 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden">
-            <Rocket className="absolute -bottom-8 -right-8 w-40 h-40 text-indigo-500/10 rotate-12" />
-            <h4 className="text-xl font-black mb-8">Wellness Budget</h4>
-            <div className="bg-white p-6 rounded-[2rem] flex flex-col items-center justify-center mb-8">
-              <div className="text-xs text-slate-400 font-black uppercase tracking-widest mb-2">Available Balance</div>
-              <div className="text-4xl font-black text-slate-800 mb-4">{formatCurrency(wellnessRemaining)}</div>
-              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 mb-2">
+        <div className="space-y-6">
+          <div className="card p-6 relative text-slate-900">
+            <h4 className="text-base font-semibold mb-6">Wellness Budget</h4>
+            <div className="bg-white p-6 rounded-xl flex flex-col items-center justify-center mb-6">
+              <div className="text-xs text-slate-500 font-medium mb-2">Available Balance</div>
+              <div className="text-3xl font-semibold text-slate-500 mb-4">{formatCurrency(wellnessRemaining)}</div>
+              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-1 mb-2">
                 <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${benefits?.wellnessBudget ? Math.min(100, ((benefits.wellnessUsed || 0) / benefits.wellnessBudget) * 100) : 0}%` }}></div>
               </div>
-              <div className="text-xs font-bold text-slate-500 flex justify-between w-full">
+              <div className="text-xs font-medium text-slate-500 flex justify-between w-full">
                 <span>Used: {formatCurrency(benefits?.wellnessUsed || 0)}</span>
                 <span>Total: {formatCurrency(benefits?.wellnessBudget || 0)}</span>
               </div>
             </div>
-            <button onClick={() => openClaimModal("wellness")} className="w-full py-4 bg-indigo-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all">
+            <button onClick={() => openClaimModal("wellness")} className="btn btn-primary w-full">
               Submit Wellness Claim
             </button>
           </div>
@@ -496,36 +489,36 @@ const Benefits: React.FC = () => {
   );
 
   const renderEnrollment = () => (
-    <div className="max-w-5xl mx-auto pb-20">
-      <div className="bg-white rounded-[3.5rem] shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="bg-indigo-600 p-12 text-white">
-          <h2 className="text-3xl font-black mb-2 tracking-tighter">Benefits Enrollment</h2>
-          <p className="text-indigo-100 font-medium">Browse and enroll in the benefit plans your company offers.</p>
+    <div className="max-w-5xl mx-auto pb-12">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="bg-white border-b border-slate-200 p-6 text-slate-900">
+          <h2 className="text-xl font-semibold mb-2">Benefits Enrollment</h2>
+          <p className="text-indigo-600 font-medium">Browse and enroll in the benefit plans your company offers.</p>
         </div>
 
-        <div className="p-12">
+        <div className="p-6">
           {availablePlans.length === 0 ? (
-            <p className="text-center py-16 text-slate-300 font-black uppercase tracking-widest text-xs">No plans are open for enrollment right now</p>
+            <p className="text-center py-12 text-slate-400 font-medium text-xs">No plans are open for enrollment right now</p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {availablePlans.map((plan: any) => {
                 const enrolled = enrolledPlanIds.has(plan.id);
                 const myEnrollment = activeEnrollments.find((e: any) => e.planId === plan.id);
                 return (
-                  <div key={plan.id} className={`p-8 rounded-[2.5rem] border-4 transition-all ${enrolled ? "border-indigo-600 bg-indigo-50/20 shadow-xl shadow-indigo-100" : "border-slate-100 bg-slate-50"}`}>
+                  <div key={plan.id} className={`p-6 rounded-xl border-4 transition-all ${enrolled ? "border-indigo-600 bg-indigo-50/20" : "border-slate-200 bg-slate-50"}`}>
                     <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-10 h-10 bg-${plan.color}-100 text-${plan.color}-600 rounded-xl flex items-center justify-center`}>
+                      <div className={`w-10 h-10 bg-${plan.color}-100 text-${plan.color}-600 rounded-lg flex items-center justify-center`}>
                         {PLAN_ICONS[plan.icon] || <Shield size={20} />}
                       </div>
-                      <h4 className="text-lg font-black text-slate-800">{plan.name}</h4>
+                      <h4 className="text-base font-semibold text-slate-900">{plan.name}</h4>
                     </div>
-                    <p className="text-indigo-600 font-black mb-2 uppercase text-xs tracking-widest">{formatCurrency(plan.employeeCost)}/mo Cost</p>
+                    <p className="text-indigo-600 font-medium mb-2 text-xs">{formatCurrency(plan.employeeCost)}/mo Cost</p>
                     <p className="text-xs text-slate-500 font-medium mb-6">{plan.description || `${plan.provider || "In-house"} ${plan.planTier ? `• ${plan.planTier}` : ""}`}</p>
                     {parseHighlights(plan.highlights).length > 0 && (
-                      <ul className="space-y-3 mb-8">
+                      <ul className="space-y-3 mb-6">
                         {parseHighlights(plan.highlights).map((f: string, j: number) => (
-                          <li key={j} className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                            <CheckCircle2 size={16} className="text-emerald-500" /> {f}
+                          <li key={j} className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                            <CheckCircle2 size={16} className="text-emerald-700" /> {f}
                           </li>
                         ))}
                       </ul>
@@ -533,7 +526,7 @@ const Benefits: React.FC = () => {
                     <button
                       onClick={() => enrolled ? handleCancel(myEnrollment.id) : handleEnroll(plan.id)}
                       disabled={enrollInPlan.isPending || cancelEnrollment.isPending}
-                      className={`w-full py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all disabled:opacity-50 ${enrolled ? "bg-white text-rose-500 border-2 border-rose-100 hover:bg-rose-50" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}
+                      className={`w-full py-4 rounded-lg font-medium text-xs transition-all disabled:opacity-50 ${enrolled ? "bg-white text-rose-600 border-2 border-rose-100 hover:bg-rose-50" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}
                     >
                       {enrolled ? "Waive This Plan" : "Enroll in This Plan"}
                     </button>
@@ -548,32 +541,25 @@ const Benefits: React.FC = () => {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <div className="flex flex-col gap-6">
         <div>
-          <div className="flex items-center gap-4 mb-1">
-            <div className="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-lg">
-              <Heart size={24} fill="currentColor" />
-            </div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter">Benefits & Wellbeing</h1>
-          </div>
-          <p className="text-slate-500 font-medium">Empowering your life beyond the workplace.</p>
+          <h1 className="text-2xl font-semibold text-slate-900">Benefits</h1>
+          <p className="mt-1 text-sm text-slate-500">Your plans, pension and wellness allowance.</p>
         </div>
 
-        <div className="flex bg-white p-2 rounded-3xl border border-slate-200 shadow-sm w-max overflow-x-auto scrollbar-hide">
+        <div className="tabs">
           {[
-            { id: "summary", name: "Overview", icon: <LayoutGrid size={18} /> },
-            { id: "health", name: "Health & Life", icon: <Shield size={18} /> },
-            { id: "retirement", name: "Retirement", icon: <PieChartIcon size={18} /> },
-            { id: "wellness", name: "Wellness", icon: <Activity size={18} /> },
-            { id: "enrollment", name: "Enrollment", icon: <Zap size={18} /> },
+            { id: "summary", name: "Overview", icon: <LayoutGrid size={16} /> },
+            { id: "health", name: "Health & Life", icon: <Shield size={16} /> },
+            { id: "retirement", name: "Retirement", icon: <PieChartIcon size={16} /> },
+            { id: "wellness", name: "Wellness", icon: <Activity size={16} /> },
+            { id: "enrollment", name: "Enrollment", icon: <Zap size={16} /> },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as Tab)}
-              className={`flex-1 lg:flex-none flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap ${
-                activeTab === tab.id ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
+              className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
             >
               {tab.icon} {tab.name}
             </button>
@@ -584,7 +570,7 @@ const Benefits: React.FC = () => {
       <AnimatePresence mode="wait">
         <motion.div key={activeTab} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -15 }} transition={{ duration: 0.4, ease: "easeOut" }}>
           {isLoading ? (
-            <div className="text-center py-20 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>
+            <div className="text-center py-12 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>
           ) : (
             <>
               {activeTab === "summary" && renderSummary()}
@@ -600,36 +586,36 @@ const Benefits: React.FC = () => {
       {/* Claim modal (health or wellness) */}
       <AnimatePresence>
         {claimModal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl">
-              <div className="flex justify-between items-center mb-8">
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight">{claimModal.kind === "health" ? "New Health Claim" : "Submit Wellness Claim"}</h3>
-                <button onClick={() => setClaimModal(null)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors"><X size={20} /></button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-base font-semibold text-slate-900">{claimModal.kind === "health" ? "New Health Claim" : "Submit Wellness Claim"}</h3>
+                <button onClick={() => setClaimModal(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
               {claimModal.kind === "wellness" && (
-                <p className="text-xs font-bold text-slate-400 mb-6">Remaining budget: {formatCurrency(wellnessRemaining)}</p>
+                <p className="text-xs font-medium text-slate-500 mb-6">Remaining budget: {formatCurrency(wellnessRemaining)}</p>
               )}
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Category</label>
-                  <input value={claimForm.category} onChange={(e) => setClaimForm({ ...claimForm, category: e.target.value })} placeholder={claimModal.kind === "health" ? "e.g. Consultation, Pharmacy" : "e.g. Gym Membership, Mental Health"} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Category</label>
+                  <input value={claimForm.category} onChange={(e) => setClaimForm({ ...claimForm, category: e.target.value })} placeholder={claimModal.kind === "health" ? "e.g. Consultation, Pharmacy" : "e.g. Gym Membership, Mental Health"} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">{claimModal.kind === "health" ? "Hospital / Provider" : "Vendor (optional)"}</label>
-                  <input value={claimForm.provider} onChange={(e) => setClaimForm({ ...claimForm, provider: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">{claimModal.kind === "health" ? "Hospital / Provider" : "Vendor (optional)"}</label>
+                  <input value={claimForm.provider} onChange={(e) => setClaimForm({ ...claimForm, provider: e.target.value })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Amount (₦)</label>
-                  <input type="number" value={claimForm.amount} onChange={(e) => setClaimForm({ ...claimForm, amount: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Amount (₦)</label>
+                  <input type="number" value={claimForm.amount} onChange={(e) => setClaimForm({ ...claimForm, amount: e.target.value })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Notes (optional)</label>
-                  <textarea value={claimForm.description} onChange={(e) => setClaimForm({ ...claimForm, description: e.target.value })} rows={3} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all resize-none" />
+                  <label className="label mb-1 block">Notes (optional)</label>
+                  <textarea value={claimForm.description} onChange={(e) => setClaimForm({ ...claimForm, description: e.target.value })} rows={3} className="field resize-none" />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 mt-8">
-                <button onClick={() => setClaimModal(null)} className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-colors">Cancel</button>
-                <button onClick={handleSubmitClaim} disabled={submitClaim.isPending} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-all disabled:opacity-50 flex items-center gap-2">
+              <div className="flex justify-end gap-3 mt-6">
+                <button onClick={() => setClaimModal(null)} className="btn btn-ghost">Cancel</button>
+                <button onClick={handleSubmitClaim} disabled={submitClaim.isPending} className="btn btn-primary">
                   <Plus size={16} /> {submitClaim.isPending ? "Submitting..." : "Submit Claim"}
                 </button>
               </div>

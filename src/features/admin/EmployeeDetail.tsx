@@ -1,16 +1,13 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { humanize } from '../../utils/humanize';
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
-  Settings2,
-  Send,
   Download,
   Trash2,
   User,
   Briefcase,
-  DollarSign,
   Clock,
-  Trophy,
   FileText,
   Wallet,
   Heart,
@@ -19,23 +16,14 @@ import {
   History,
   CheckCircle2,
   MapPin,
-  Mail,
   Phone,
   Calendar,
-  Building2,
-  ExternalLink,
-  ShieldCheck,
   TrendingUp,
   Star,
-  MoreHorizontal,
   Plus,
-  Globe,
   ShieldAlert,
-  Sparkles,
-  Zap,
   Shield,
   Umbrella,
-  Users,
   Box,
   Edit2,
   Save,
@@ -52,6 +40,7 @@ import {
   ListSkeleton,
   ChartSkeleton,
 } from "../../components/Skeleton";
+import { Avatar, StatusBadge } from "../../components/ui";
 
 interface Props {
   employee: Employee;
@@ -120,34 +109,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
     }).format(val);
 
   // Profile Completion Logic
-  const completionStats = useMemo(() => {
-    const items = [
-      { label: "Middle Name", filled: !!employee.middleName },
-      { label: "Phone Number", filled: !!employee.phone },
-      { label: "Date of Birth", filled: !!employee.dob },
-      { label: "Gender", filled: !!employee.gender },
-      { label: "Nationality", filled: !!employee.nationality },
-      { label: "Marital Status", filled: !!employee.maritalStatus },
-      {
-        label: "Emergency Contacts",
-        filled: (employee.emergencyContacts?.length || 0) > 0,
-      },
-      {
-        label: "Education History",
-        filled: false, // Future feature
-      },
-      {
-        label: "Experience Records",
-        filled: false, // Future feature
-      },
-      { label: "Bank Details", filled: !!employee.accountNumber },
-    ];
-    const completed = items.filter((i) => i.filled).length;
-    const percent = Math.round((completed / items.length) * 100);
-    const nextStep = items.find((i) => !i.filled)?.label;
-
-    return { percent, nextStep };
-  }, [employee]);
+  const fullName = [employee.name, employee.lastName].filter(Boolean).join(" ");
 
   const handleResetTemporaryPassword = async () => {
     const confirmed = await confirm(
@@ -181,123 +143,44 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
   ];
 
   return (
-    <div className="space-y-10 pb-20">
+    <div className="space-y-6 pb-12">
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-slate-400 font-black text-xs uppercase tracking-widest hover:text-indigo-600 transition-colors"
+        className="btn-link"
       >
-        <ChevronLeft size={18} /> Back to Directory
+        <ChevronLeft size={16} /> All employees
       </button>
 
       {/* Profile Header */}
-      <section className="bg-white rounded-[4rem] border border-slate-200 shadow-sm overflow-hidden relative">
-        <div className="h-48 bg-gradient-to-r from-indigo-500 via-indigo-600 to-violet-600 relative">
-          <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]" />
-          <div className="absolute top-6 right-12 hidden md:flex items-center gap-6 text-white/90">
-            <div className="text-right">
-              <p className="text-[10px] font-black uppercase tracking-widest opacity-60">
-                Profile Strength
-              </p>
-              <p className="text-lg font-black">
-                {completionStats.percent}% Complete
-              </p>
+      <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <Avatar name={fullName} src={employee.avatar} size="lg" />
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-semibold text-slate-900">{fullName}</h1>
+              <StatusBadge status={employee.status} />
             </div>
-            <div className="relative w-16 h-16">
-              <svg className="w-full h-full transform -rotate-90">
-                <circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  fill="transparent"
-                  className="text-white/10"
-                />
-                <motion.circle
-                  cx="32"
-                  cy="32"
-                  r="28"
-                  stroke="currentColor"
-                  strokeWidth="6"
-                  fill="transparent"
-                  strokeDasharray={175.9}
-                  initial={{ strokeDashoffset: 175.9 }}
-                  animate={{
-                    strokeDashoffset:
-                      175.9 * (1 - completionStats.percent / 100),
-                  }}
-                  className="text-white"
-                />
-              </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Zap size={16} className="text-indigo-200" />
-              </div>
-            </div>
+            <p className="mt-1 text-sm text-slate-500">
+              {[humanize(employee.role), employee.department].filter(Boolean).join(" · ")}
+            </p>
           </div>
         </div>
-        <div className="px-12 pb-12 -mt-20 relative z-10">
-          <div className="flex flex-col md:flex-row items-end justify-between gap-8">
-            <div className="flex flex-col md:flex-row items-end gap-8">
-              <div className="relative group">
-                <img
-                  src={
-                    employee.avatar ||
-                    `https://ui-avatars.com/api/?name=${encodeURIComponent(employee.name + " " + (employee.lastName || ""))}&background=random`
-                  }
-                  className="w-44 h-44 rounded-[4rem] border-8 border-white shadow-2xl object-cover"
-                />
-                <div
-                  className={`absolute bottom-2 right-2 w-10 h-10 bg-emerald-500 border-4 border-white rounded-2xl shadow-lg flex items-center justify-center`}
-                >
-                  <ShieldCheck size={20} className="text-white" />
-                </div>
-              </div>
-              <div className="mb-4">
-                <h1 className="text-4xl font-black text-slate-800 tracking-tighter">
-                  {employee.name}
-                </h1>
-                <p className="text-xl font-bold text-slate-500 tracking-tight">
-                  {employee.role} • {employee.department}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col items-end gap-4 mb-4">
-              <div className="flex gap-3">
-                <button className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all">
-                  Manage Employee
-                </button>
-                <button
-                  onClick={handleResetTemporaryPassword}
-                  disabled={resetTemporaryPasswordMutation.isPending}
-                  title="Reset Temporary Password"
-                  className="p-4 bg-slate-50 border border-slate-100 text-slate-400 rounded-2xl hover:text-indigo-600 transition-all disabled:opacity-50"
-                >
-                  <KeyRound size={20} />
-                </button>
-                <button className="p-4 bg-slate-50 border border-slate-100 text-slate-400 rounded-2xl hover:text-indigo-600 transition-all">
-                  <MoreHorizontal size={20} />
-                </button>
-              </div>
-              {completionStats.percent < 100 && (
-                <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl border border-indigo-100 text-[10px] font-bold text-indigo-600 uppercase tracking-tight animate-pulse">
-                  <Plus size={12} /> Next Step: Add {completionStats.nextStep}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+        <button
+          onClick={handleResetTemporaryPassword}
+          disabled={resetTemporaryPasswordMutation.isPending}
+          title="Reset Temporary Password"
+          className="btn btn-secondary"
+        >
+          <KeyRound size={16} /> Reset password
+        </button>
+      </header>
 
-      <section className="bg-white p-2 rounded-[2.5rem] border border-slate-200 shadow-sm flex gap-1 overflow-x-auto scrollbar-hide">
+      <section className="tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-[1.8rem] text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
-              activeTab === tab.id
-                ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100"
-                : "text-slate-400 hover:bg-slate-50"
-            }`}
+            className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
           >
             {tab.icon} {tab.label}
           </button>
@@ -313,10 +196,10 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
           className="min-h-[500px]"
         >
           {isLoading ? (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-              <div className="lg:col-span-2 space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-6">
                 <CardSkeleton height="h-64" />
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-2 gap-6">
                   <CardSkeleton height="h-48" />
                   <CardSkeleton height="h-48" />
                 </div>
@@ -326,68 +209,62 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
           ) : (
             <>
               {activeTab === "compensation" && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                  <div className="lg:col-span-2 space-y-10">
-                    <section className="bg-slate-900 p-12 rounded-[3.5rem] text-white shadow-2xl relative overflow-hidden group">
-                      <DollarSign className="absolute -bottom-10 -right-10 w-64 h-64 text-white/5 -rotate-12 transition-transform group-hover:scale-110" />
-                      <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] mb-4">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2 space-y-6">
+                    <section className="card p-6 relative group text-slate-900">
+                      <p className="text-xs font-medium text-indigo-600 mb-4">
                         Annual Remuneration
                       </p>
-                      <h2 className="text-6xl font-black tracking-tighter tabular-nums mb-12">
+                      <h2 className="text-3xl font-semibold tabular-nums mb-6">
                         {formatCurrency(employee.salary * 12)}
                       </h2>
-                      <div className="grid grid-cols-2 gap-8 border-t border-white/10 pt-10">
+                      <div className="grid grid-cols-2 gap-6 border-t border-slate-200 pt-6">
                         <div>
-                          <p className="text-[9px] font-black text-slate-500 uppercase mb-2">
+                          <p className="text-xs font-medium text-slate-500 mb-2">
                             Monthly Gross
                           </p>
-                          <p className="text-xl font-bold">
+                          <p className="text-xl font-semibold">
                             {formatCurrency(employee.salary)}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-[9px] font-black text-slate-500 uppercase mb-2">
-                            Last Review
-                          </p>
-                          <p className="text-xl font-bold">Jan 2024</p>
-                        </div>
+                        
                       </div>
                     </section>
 
-                    <div className="grid grid-cols-2 gap-8">
-                      <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm">
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="bg-white p-6 rounded-xl border border-slate-200">
+                        <h4 className="text-sm font-semibold text-slate-500 mb-6">
                           Payroll Method
                         </h4>
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
-                            <Wallet size={24} />
+                          <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                            <Wallet size={20} />
                           </div>
                           <div>
-                            <p className="text-sm font-black text-slate-800">
+                            <p className="text-sm font-semibold text-slate-900">
                               {employee.payoutMethod || "Automated Wallet"}
                             </p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase">
+                            <p className="text-xs font-medium text-slate-500">
                               {employee.bankName || "Instant Disbursal"}
                             </p>
                           </div>
                         </div>
                       </div>
-                      <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm">
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">
+                      <div className="bg-white p-6 rounded-xl border border-slate-200">
+                        <h4 className="text-sm font-semibold text-slate-500 mb-6">
                           Tax Compliance
                         </h4>
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
-                            <Shield size={24} />
+                          <div className="w-12 h-12 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center">
+                            <Shield size={20} />
                           </div>
                           <div>
-                            <p className="text-sm font-black text-slate-800">
+                            <p className="text-sm font-semibold text-slate-900">
                               {employee.tin
                                 ? "LIRS Verified"
                                 : "Pending Verification"}
                             </p>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase">
+                            <p className="text-xs font-medium text-slate-500">
                               {employee.tin ? "TIN Registered" : "TIN Required"}
                             </p>
                           </div>
@@ -396,19 +273,19 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     </div>
                   </div>
 
-                  <div className="space-y-8">
+                  <div className="space-y-6">
                     <CardSkeleton height="h-[300px]">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">
+                      <h4 className="text-sm font-semibold text-slate-500 mb-6">
                         Allowances
                       </h4>
                       <div className="space-y-4">
                         {["Housing", "Transport", "Utilities"].map((a) => (
                           <div
                             key={a}
-                            className="flex justify-between items-center text-sm font-bold border-b border-slate-50 pb-3"
+                            className="flex justify-between items-center text-sm font-medium border-b border-slate-200 pb-3"
                           >
                             <span className="text-slate-500">{a}</span>
-                            <span className="text-slate-800">15%</span>
+                            <span className="text-slate-900">15%</span>
                           </div>
                         ))}
                       </div>
@@ -418,13 +295,13 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "personal" && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                  <div className="lg:col-span-2 space-y-10">
-                    <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-8">
-                      <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase text-xs tracking-[0.2em] text-slate-400">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2 space-y-6">
+                    <section className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
+                      <h3 className="text-base font-semibold text-slate-900 text-slate-500">
                         Identity Details
                       </h3>
-                      <div className="grid grid-cols-2 gap-8">
+                      <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         {[
                           {
                             l: "Full Legal Name",
@@ -450,12 +327,12 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                         ].map((item, i) => (
                           <div
                             key={i}
-                            className="p-6 bg-slate-50 rounded-2xl border border-slate-100 group hover:border-indigo-200 transition-all"
+                            className="min-w-0"
                           >
-                            <p className="text-[9px] font-black text-slate-400 uppercase mb-1">
+                            <p className="text-xs font-medium text-slate-500 mb-1">
                               {item.l}
                             </p>
-                            <p className="text-sm font-bold text-slate-800">
+                            <p className="text-sm font-medium text-slate-900">
                               {item.v}
                             </p>
                           </div>
@@ -463,17 +340,17 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       </div>
                     </section>
 
-                    <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-8">
+                    <section className="bg-white p-6 rounded-xl border border-slate-200">
+                      <h3 className="text-base font-semibold text-slate-900 mb-6">
                         Home Address
                       </h3>
                       <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+                        <p className="text-xs font-medium text-slate-500 mb-2">
                           Address
                         </p>
-                        <div className="flex items-start gap-4 p-6 bg-slate-50 rounded-[2rem]">
+                        <div className="flex items-start gap-4 p-6 bg-slate-50 rounded-xl">
                           <MapPin className="text-indigo-600 mt-1" size={20} />
-                          <p className="text-sm font-bold text-slate-700 leading-relaxed">
+                          <p className="text-sm font-medium text-slate-700">
                             {employee.location || "No address provided"}
                           </p>
                         </div>
@@ -481,9 +358,9 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     </section>
                   </div>
 
-                  <div className="space-y-10">
-                    <section className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm">
-                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-8">
+                  <div className="space-y-6">
+                    <section className="bg-white p-6 rounded-xl border border-slate-200">
+                      <h3 className="text-base font-semibold text-slate-900 mb-6">
                         Emergency Contacts
                       </h3>
                       <div className="space-y-4">
@@ -491,13 +368,13 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           employee.emergencyContacts?.map((contact: any, i: number) => (
                             <div
                               key={i}
-                              className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between items-center group"
+                              className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center group"
                             >
                               <div>
-                                <p className="text-xs font-black text-slate-800">
+                                <p className="text-xs font-semibold text-slate-900">
                                   {contact.name}
                                 </p>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase">
+                                <p className="text-xs font-medium text-slate-500">
                                   {contact.relationship} • {contact.phone}
                                 </p>
                               </div>
@@ -508,14 +385,14 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                                       employeeId: employee.id, contactId: contact.id });
                                   }
                                 }}
-                                className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                                className="btn btn-ghost btn-icon btn-sm opacity-0 group-hover:opacity-100"
                               >
                                 <Trash2 size={16} />
                               </button>
                             </div>
                           ))
                         ) : (
-                          <div className="p-8 border-2 border-dashed border-slate-100 rounded-2xl text-center text-slate-400 font-bold text-xs">
+                          <div className="p-6 border-2 border-dashed border-slate-200 rounded-lg text-center text-slate-500 font-medium text-xs">
                             No contacts added
                           </div>
                         )}
@@ -532,7 +409,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               data: { name, phone, relationship: relationship || "Family", isPrimary: employee.emergencyContacts?.length === 0 }
                             });
                           }}
-                          className="w-full py-3 bg-indigo-50 text-indigo-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-100 transition-all disabled:opacity-50"
+                          className="btn btn-secondary w-full"
                           disabled={addContactMutation.isPending}
                         >
                           {addContactMutation.isPending ? "Adding..." : "+ Add New Contact"}
@@ -544,45 +421,44 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "performance" && (
-                <div className="space-y-10">
-                  <div className="flex justify-between items-center bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                <div className="space-y-6">
+                  <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200">
                     <div>
-                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                      <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                         <TrendingUp className="text-indigo-600" /> Performance Reviews
                       </h3>
-                      <p className="text-xs text-slate-400 font-bold mt-1">Manage employee assessments and ratings</p>
+                      <p className="text-xs text-slate-500 font-medium mt-1">Manage employee assessments and ratings</p>
                     </div>
                     <button
                       onClick={() => {
                         setLogReviewForm({ ...emptyLogReviewForm, cycleName: activePerformanceCycle?.name || "" });
                         setShowLogReviewModal(true);
                       }}
-                      className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-600/20"
+                      className="btn btn-primary"
                     >
                       + Log Review
                     </button>
                   </div>
-                  
                   <div className="grid grid-cols-1 gap-6">
                     {(!assessmentsData || assessmentsData.length === 0) ? (
-                      <div className="text-center py-12 bg-white rounded-3xl border border-slate-100 shadow-sm">
-                        <Star className="mx-auto text-slate-300 mb-4" size={48} />
+                      <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
+                        <Star className="mx-auto text-slate-400 mb-4" size={24} />
                         <p className="text-slate-500 font-medium">No performance reviews logged yet.</p>
                       </div>
                     ) : (
                       assessmentsData.map((a: any, i: number) => (
-                        <div key={i} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative overflow-hidden group">
+                        <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group">
                           <div className="flex justify-between items-start mb-6">
                             <div>
-                              <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-1">{a.cycleName}</p>
-                              <h4 className="text-lg font-black text-slate-800">{a.managerRating}</h4>
+                              <p className="text-xs font-medium text-indigo-600 mb-1">{a.cycleName}</p>
+                              <h4 className="text-base font-semibold text-slate-900">{a.managerRating}</h4>
                             </div>
-                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase rounded-lg border border-emerald-100">
-                              {a.status}
+                            <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-lg border border-emerald-100">
+                              {humanize(a.status)}
                             </span>
                           </div>
-                          <p className="text-sm font-medium text-slate-600 mb-6 bg-slate-50 p-4 rounded-2xl">{a.managerComment}</p>
-                          <div className="flex justify-between items-center text-xs font-bold text-slate-400 uppercase">
+                          <p className="text-sm font-medium text-slate-600 mb-6 bg-slate-50 p-4 rounded-lg">{a.managerComment}</p>
+                          <div className="flex justify-between items-center text-xs font-medium text-slate-500">
                             <span>Reviewed on {new Date(a.reviewedAt || a.createdAt).toLocaleDateString()}</span>
                           </div>
                         </div>
@@ -600,33 +476,33 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       onClick={() => setShowLogReviewModal(false)}
-                      className="absolute inset-0 bg-slate-900/70 backdrop-blur-md"
+                      className="absolute inset-0 bg-slate-900/40"
                     />
                     <motion.div
                       initial={{ scale: 0.9, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.9, opacity: 0 }}
-                      className="relative bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden"
+                      className="relative bg-white w-full max-w-lg rounded-xl shadow-xl overflow-hidden"
                     >
-                      <div className="p-10 bg-indigo-600 text-white flex justify-between items-start">
+                      <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                         <div>
-                          <h2 className="text-2xl font-black mb-1">Log Performance Review</h2>
-                          <p className="text-indigo-100 text-sm font-medium">
+                          <h2 className="text-xl font-semibold mb-1">Log Performance Review</h2>
+                          <p className="text-indigo-600 text-sm font-medium">
                             {employee.name} {employee.lastName}
                           </p>
                         </div>
-                        <button onClick={() => setShowLogReviewModal(false)} className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all">
+                        <button onClick={() => setShowLogReviewModal(false)} className="btn btn-ghost btn-icon btn-sm">
                           <X size={20} />
                         </button>
                       </div>
-                      <div className="p-10 space-y-6">
+                      <div className="p-6 space-y-6">
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cycle</label>
+                          <label className="label">Cycle</label>
                           {reviewCycles.length > 0 ? (
                             <select
                               value={logReviewForm.cycleName}
                               onChange={(e) => setLogReviewForm({ ...logReviewForm, cycleName: e.target.value })}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                              className="field"
                             >
                               <option value="">Select a cycle…</option>
                               {reviewCycles.map((c: any) => (
@@ -639,16 +515,16 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               value={logReviewForm.cycleName}
                               onChange={(e) => setLogReviewForm({ ...logReviewForm, cycleName: e.target.value })}
                               placeholder="e.g. H1 2026"
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                              className="field"
                             />
                           )}
                         </div>
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Rating</label>
+                          <label className="label">Rating</label>
                           <select
                             value={logReviewForm.managerRating}
                             onChange={(e) => setLogReviewForm({ ...logReviewForm, managerRating: e.target.value })}
-                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                            className="field"
                           >
                             <option value="">Select rating…</option>
                             {ratingScale.map((r) => (
@@ -657,17 +533,17 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           </select>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Comment</label>
+                          <label className="label">Comment</label>
                           <textarea
                             rows={4}
                             value={logReviewForm.managerComment}
                             onChange={(e) => setLogReviewForm({ ...logReviewForm, managerComment: e.target.value })}
-                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl outline-none font-medium resize-none"
+                            className="field resize-none"
                           />
                         </div>
                       </div>
-                      <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end gap-4">
-                        <button onClick={() => setShowLogReviewModal(false)} className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest">
+                      <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-4">
+                        <button onClick={() => setShowLogReviewModal(false)} className="btn btn-secondary">
                           Cancel
                         </button>
                         <button
@@ -678,7 +554,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               { onSuccess: () => setShowLogReviewModal(false) }
                             );
                           }}
-                          className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-100 disabled:opacity-50"
+                          className="btn btn-primary"
                         >
                           {createAssessmentMutation.isPending ? "Logging…" : "Log Review"}
                         </button>
@@ -689,9 +565,9 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               </AnimatePresence>
 
               {activeTab === "documents" && (
-                <div className="bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm space-y-8">
+                <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-6">
                   <div className="flex justify-between items-center">
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+                    <h3 className="text-base font-semibold text-slate-900">
                       Digital Document Vault
                     </h3>
                     <div className="relative">
@@ -711,7 +587,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       />
                       <label 
                         htmlFor="document-upload"
-                        className="px-6 py-3 bg-indigo-50 text-indigo-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-100 transition-all cursor-pointer flex items-center gap-2"
+                        className="px-6 py-3 bg-indigo-50 text-indigo-600 rounded-lg font-medium text-xs hover:bg-indigo-100 transition-all cursor-pointer flex items-center gap-2"
                       >
                         {uploadDocMutation.isPending ? "Uploading..." : "+ Upload Document"}
                       </label>
@@ -719,10 +595,10 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                   </div>
                   {employee?.employeeDocuments?.length === 0 ||
                   !employee?.employeeDocuments ? (
-                    <div className="text-center py-12 bg-slate-50 rounded-3xl border border-slate-100">
+                    <div className="text-center py-12 bg-slate-50 rounded-xl border border-slate-200">
                       <FileText
-                        className="mx-auto text-slate-300 mb-4"
-                        size={48}
+                        className="mx-auto text-slate-400 mb-4"
+                        size={24}
                       />
                       <p className="text-slate-500 font-medium">
                         No documents uploaded yet.
@@ -733,23 +609,23 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       {employee?.employeeDocuments?.map((doc: any) => (
                         <div
                           key={doc.id}
-                          className="p-6 bg-slate-50 rounded-3xl border border-slate-100 hover:border-indigo-200 hover:bg-white transition-all group relative overflow-hidden"
+                          className="p-6 bg-slate-50 rounded-xl border border-slate-200 hover:border-indigo-200 hover:bg-white transition-all group relative overflow-hidden"
                         >
                           <div className="flex justify-between items-start mb-4">
-                            <div className="p-3 bg-white rounded-2xl shadow-sm text-indigo-600">
-                              <FileText size={24} />
+                            <div className="p-3 bg-white rounded-lg text-indigo-600">
+                              <FileText size={20} />
                             </div>
                             <span
-                              className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest bg-slate-200 text-slate-500`}
+                              className={`px-2 py-1 rounded-lg text-xs font-medium bg-slate-200 text-slate-500`}
                             >
-                              {doc.status}
+                              {humanize(doc.status)}
                             </span>
                           </div>
-                          <h4 className="font-bold text-slate-800 mb-1">
+                          <h4 className="font-semibold text-slate-900 mb-1">
                             {doc.name}
                           </h4>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase">
-                            {doc.type} •{" "}
+                          <p className="text-xs font-medium text-slate-500">
+                            {humanize(doc.type)} •{" "}
                             {new Date(doc.createdAt).toLocaleDateString()}
                           </p>
                           <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
@@ -759,7 +635,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                                   deleteDocMutation.mutate({ employeeId: employee.id, documentId: doc.id });
                                 }
                               }}
-                              className="p-2 bg-rose-50 text-rose-500 rounded-xl shadow-lg hover:scale-110 transition-all inline-block"
+                              className="btn btn-danger-quiet btn-icon"
                             >
                               <Trash2 size={16} />
                             </button>
@@ -773,7 +649,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                                 ),
                                 doc.name || 'document'
                               )}
-                              className="p-2 bg-slate-900 text-white rounded-xl shadow-lg hover:scale-110 transition-all inline-block cursor-pointer"
+                              className="btn btn-primary btn-icon"
                               title="Download document"
                             >
                               <Download size={16} />
@@ -787,18 +663,18 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "employment" && (
-                <div className="space-y-10">
-                  <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                    <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest mb-10 flex items-center gap-2">
+                <div className="space-y-6">
+                  <section className="bg-white p-6 rounded-xl border border-slate-200">
+                    <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">
                       <Briefcase className="text-indigo-600" /> Career Timeline
                     </h3>
-                    <div className="space-y-8 relative pl-8 border-l-2 border-slate-100">
+                    <div className="space-y-6 relative pl-6 border-l-2 border-slate-200">
                       <div className="relative">
-                        <div className="absolute -left-[41px] w-5 h-5 bg-indigo-600 rounded-full border-4 border-white shadow-md"></div>
-                        <h4 className="text-lg font-black text-slate-800">
-                          {employee.role || "Employee"}
+                        <div className="absolute -left-[41px] w-5 h-5 bg-indigo-600 rounded-full border-4 border-white"></div>
+                        <h4 className="text-base font-semibold text-slate-900">
+                          {humanize(employee.role) || "Employee"}
                         </h4>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                        <p className="text-xs font-medium text-slate-500 mb-2">
                           {employee.hireDate ? new Date(employee.hireDate).toLocaleDateString() : 'Date Unknown'} - Present
                         </p>
                         <p className="text-sm font-medium text-slate-600 max-w-xl">
@@ -808,10 +684,10 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     </div>
                   </section>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <section className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <section className="bg-white p-6 rounded-xl border border-slate-200">
                       <div className="flex justify-between items-center mb-6">
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                        <h4 className="text-sm font-semibold text-slate-500">
                           Contract Status
                         </h4>
                         <button
@@ -827,53 +703,46 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                             // I will initialize it at the top of the component.
                             updateEmployeeMutation.mutate({ id: employee.id, data: { employmentType, status, probationEnd: probationEnd || null } });
                           }}
-                          className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-indigo-100 transition-colors"
+                          className="btn btn-secondary btn-sm"
                         >
                           Edit
                         </button>
                       </div>
                       <div className="flex items-center gap-4 mb-6">
-                        <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
-                          <CheckCircle2 size={24} />
+                        <div className="p-3 bg-emerald-50 text-emerald-700 rounded-lg">
+                          <CheckCircle2 size={20} />
                         </div>
                         <div>
-                          <p className="text-sm font-black text-slate-800">
+                          <p className="text-sm font-semibold text-slate-900">
                             {employee.employmentType || "Permanent"}
                           </p>
-                          <p className="text-[10px] text-slate-400 font-bold uppercase">
-                            {employee.status || "Active"}
+                          <p className="text-xs text-slate-500 font-medium">
+                            {humanize(employee.status) || "Active"}
                           </p>
                         </div>
                       </div>
                       <div className="space-y-3">
-                        <div className="flex justify-between text-xs font-bold border-b border-slate-50 pb-2">
+                        <div className="flex justify-between text-xs font-medium border-b border-slate-200 pb-2">
                           <span className="text-slate-500">Notice Period</span>
-                          <span className="text-slate-800">Standard</span>
+                          <span className="text-slate-900">Standard</span>
                         </div>
-                        <div className="flex justify-between text-xs font-bold border-b border-slate-50 pb-2">
+                        <div className="flex justify-between text-xs font-medium border-b border-slate-200 pb-2">
                           <span className="text-slate-500">Probation Ends</span>
-                          <span className="text-slate-800">{employee.probationEnd ? new Date(employee.probationEnd).toLocaleDateString() : "N/A"}</span>
+                          <span className="text-slate-900">{employee.probationEnd ? new Date(employee.probationEnd).toLocaleDateString() : "N/A"}</span>
                         </div>
                       </div>
                     </section>
-                    <section className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-200 flex flex-col justify-center items-center text-center">
-                      <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-indigo-600 shadow-sm mb-4">
-                        <Users size={28} />
-                      </div>
-                      <h4 className="text-sm font-black text-slate-800 mb-1">
+                    <section className="bg-slate-50 p-6 rounded-xl border border-slate-200 flex flex-col justify-center items-center text-center">
+                      <h4 className="text-sm font-semibold text-slate-900 mb-1">
                         Direct Reports
                       </h4>
-                      <p className="text-3xl font-black text-indigo-600 tracking-tighter mb-4">
+                      <p className="text-xl font-semibold text-indigo-600 mb-4">
                         {directReports?.length || 0}
                       </p>
                       {directReports && directReports.length > 0 && (
                         <div className="flex -space-x-2">
                           {directReports.slice(0, 5).map((r: any, i: number) => (
-                            <img
-                              key={i}
-                              src={r.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.name)}&background=random`}
-                              className="w-8 h-8 rounded-full border-2 border-white shadow-sm"
-                            />
+                            <Avatar key={i} name={r.name} src={r.avatar} size="sm" />
                           ))}
                         </div>
                       )}
@@ -887,20 +756,20 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               const score = attendanceRecords.length > 0 ? Math.round((presentCount / attendanceRecords.length) * 100) : null;
               const fmtTime = (iso?: string | null) => iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--';
               return (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <section className="lg:col-span-2 bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                    <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2 mb-6">
-                      <Clock className="text-emerald-500" /> Timesheets and Attendance Logs
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <section className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200">
+                    <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2 mb-6">
+                      <Clock className="text-emerald-700" /> Timesheets and Attendance Logs
                     </h3>
                     {attendanceRecords.length === 0 ? (
-                      <div className="p-12 text-center text-slate-400 font-bold text-sm uppercase tracking-widest">
+                      <div className="p-6 text-center text-slate-500 font-medium text-sm">
                         No records logged for this employee yet.
                       </div>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left">
                           <thead>
-                            <tr className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                            <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
                               <th className="pb-3">Date</th>
                               <th className="pb-3">Clock In</th>
                               <th className="pb-3">Clock Out</th>
@@ -908,18 +777,18 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               <th className="pb-3">Location</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 text-xs">
+                          <tbody className="divide-y divide-slate-200 text-xs">
                             {attendanceRecords.map((r: any) => (
                               <tr key={r.id} className="hover:bg-slate-50 transition-colors">
-                                <td className="py-3 font-bold text-slate-800">{r.date}</td>
+                                <td className="py-3 font-semibold text-slate-900">{r.date}</td>
                                 <td className="py-3 font-medium text-slate-600">{fmtTime(r.clockIn)}</td>
                                 <td className="py-3 font-medium text-slate-600">{fmtTime(r.clockOut)}</td>
                                 <td className="py-3">
-                                  <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${r.status === 'present' ? 'bg-emerald-50 text-emerald-600' : r.status === 'late' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-600'}`}>
-                                    {r.status}
+                                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${r.status === 'present' ? 'bg-emerald-50 text-emerald-700' : r.status === 'late' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                                    {humanize(r.status)}
                                   </span>
                                 </td>
-                                <td className="py-3 text-slate-400">{r.locationIn || '—'}</td>
+                                <td className="py-3 text-slate-500">{r.locationIn || '—'}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -927,16 +796,16 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       </div>
                     )}
                   </section>
-                  <section className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
+                  <section className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
                     {score !== null ? (
                       <>
                         <div className="w-40 h-40 rounded-full border-[12px] border-emerald-100 flex items-center justify-center relative mb-6">
-                          <span className="text-4xl font-black text-emerald-600">
+                          <span className="text-3xl font-semibold text-emerald-700">
                             {score}%
                           </span>
                           <div className="absolute top-0 left-0 w-full h-full border-[12px] border-emerald-500 rounded-full border-t-transparent border-l-transparent rotate-45" />
                         </div>
-                        <h4 className="text-lg font-black text-slate-800">
+                        <h4 className="text-base font-semibold text-slate-900">
                           Punctuality Score
                         </h4>
                         <p className="text-xs font-medium text-slate-500 mt-2 max-w-[200px]">
@@ -945,13 +814,13 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       </>
                     ) : (
                       <>
-                        <div className="w-40 h-40 rounded-full border-[12px] border-slate-100 flex items-center justify-center relative mb-6">
-                          <span className="text-2xl font-black text-slate-300">--</span>
+                        <div className="w-40 h-40 rounded-full border-[12px] border-slate-200 flex items-center justify-center relative mb-6">
+                          <span className="text-2xl font-semibold text-slate-400">--</span>
                         </div>
-                        <h4 className="text-lg font-black text-slate-800">
+                        <h4 className="text-base font-semibold text-slate-900">
                           Punctuality Score
                         </h4>
-                        <p className="text-xs font-medium text-slate-400 mt-2 max-w-[200px]">
+                        <p className="text-xs font-medium text-slate-500 mt-2 max-w-[200px]">
                           No records for the current period.
                         </p>
                       </>
@@ -962,11 +831,11 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
             })()}
 
               {activeTab === "leave" && (
-                <div className="space-y-10">
-                  <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                    <div className="flex justify-between items-center mb-8">
-                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                        <Clock className="text-amber-500" /> Leave Balances
+                <div className="space-y-6">
+                  <section className="bg-white p-6 rounded-xl border border-slate-200">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        <Clock className="text-amber-700" /> Leave Balances
                       </h3>
                       <button
                         onClick={async () => {
@@ -986,60 +855,60 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           
                           updateLeaveBalancesMutation.mutate({ employeeId: employee.id, balances: newBalances });
                         }}
-                        className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-100 transition-colors"
+                        className="btn btn-secondary btn-sm"
                       >
                         Edit Balances
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       {(!leaveBalancesData || leaveBalancesData.length === 0) ? (
-                        <div className="col-span-3 py-8 text-center text-slate-400 text-sm font-bold uppercase">No leave balances set</div>
+                        <div className="col-span-3 py-6 text-center text-slate-500 text-sm font-medium">No leave balances set</div>
                       ) : leaveBalancesData.map((l: any, i: number) => (
                         <div
                           key={i}
-                          className="p-6 bg-slate-50 rounded-[2rem] border border-slate-100 relative overflow-hidden"
+                          className="p-6 bg-slate-50 rounded-xl border border-slate-200 relative overflow-hidden"
                         >
                           <div
                             className={`absolute top-0 left-0 h-1 w-full bg-${l.color}-600`}
                           />
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">
-                            {l.type}
+                          <p className="text-xs font-medium text-slate-500 mb-4">
+                            {humanize(l.type)}
                           </p>
                           <div className="flex items-end gap-2">
-                            <span className="text-4xl font-black text-slate-800">
+                            <span className="text-3xl font-semibold text-slate-900">
                               {l.total}
                             </span>
-                            <span className="text-xs font-bold text-slate-400 mb-1.5">
+                            <span className="text-xs font-medium text-slate-500 mb-2">
                               Days Total
                             </span>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-10">
-                      <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest mb-6">
+                    <div className="mt-6">
+                      <h4 className="text-sm font-semibold text-slate-900 mb-6">
                         Recent Activity
                       </h4>
                       <div className="space-y-4">
                         {(!leaveRequestsData || leaveRequestsData.length === 0) ? (
-                           <div className="p-4 border border-slate-100 rounded-2xl text-slate-400 font-bold text-sm text-center">No recent leave requests</div>
+                           <div className="p-4 border border-slate-200 rounded-xl text-slate-500 font-medium text-sm text-center">No recent leave requests</div>
                         ) : leaveRequestsData.slice(0, 5).map((req: any, i: number) => (
-                          <div key={i} className="flex items-center justify-between p-4 border border-slate-100 rounded-2xl">
+                          <div key={i} className="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                              <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
                                 <Calendar size={20} />
                               </div>
                               <div>
-                                <p className="text-sm font-black text-slate-800">
-                                  {req.type}
+                                <p className="text-sm font-semibold text-slate-900">
+                                  {humanize(req.type)}
                                 </p>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase">
+                                <p className="text-xs font-medium text-slate-500">
                                   {req.startDate} {req.startDate !== req.endDate ? `- ${req.endDate}` : ''} • {req.days} days
                                 </p>
                               </div>
                             </div>
-                            <span className={`text-xs font-bold px-3 py-1 rounded-lg ${req.status === 'approved' ? 'text-emerald-600 bg-emerald-50' : req.status === 'rejected' ? 'text-rose-600 bg-rose-50' : 'text-amber-600 bg-amber-50'}`}>
-                              {req.status}
+                            <span className={`text-xs font-medium px-3 py-1 rounded-lg ${req.status === 'approved' ? 'text-emerald-700 bg-emerald-50' : req.status === 'rejected' ? 'text-rose-600 bg-rose-50' : 'text-amber-700 bg-amber-50'}`}>
+                              {humanize(req.status)}
                             </span>
                           </div>
                         ))}
@@ -1050,18 +919,18 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "payroll" && (
-                <div className="space-y-10">
-                  <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                    <div className="flex items-center justify-between mb-10">
-                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                        <Wallet className="text-emerald-500" /> Payslip History
+                <div className="space-y-6">
+                  <section className="bg-white p-6 rounded-xl border border-slate-200">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                        <Wallet className="text-emerald-700" /> Payslip History
                       </h3>
-                      <button className="px-6 py-3 bg-slate-50 text-slate-600 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-100">
+                      <button className="btn btn-secondary">
                         Download YTD Statement
                       </button>
                     </div>
                     <table className="w-full text-left">
-                      <thead className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                      <thead className="text-xs font-medium text-slate-500 border-b border-slate-200">
                         <tr>
                           <th className="pb-4 pl-4">Period</th>
                           <th className="pb-4">Basic</th>
@@ -1071,31 +940,31 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           <th className="pb-4 text-right pr-4">Action</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-50">
+                      <tbody className="divide-y divide-slate-200">
                         {(!payslipsData || payslipsData.length === 0) ? (
                           <tr>
-                            <td colSpan={6} className="py-8 text-center text-slate-400 font-bold uppercase text-xs">No payslips found</td>
+                            <td colSpan={6} className="py-3 text-center text-slate-500 font-medium text-xs">No payslips found</td>
                           </tr>
                         ) : payslipsData.map((row: any) => (
                           <tr key={row.id} className="group hover:bg-slate-50/50">
-                            <td className="py-4 pl-4 font-bold text-slate-800">
+                            <td className="py-3 pl-4 font-semibold text-slate-900">
                               {new Date(row.periodYear, row.periodMonth - 1).toLocaleString('default', { month: 'short', year: 'numeric' })}
                             </td>
-                            <td className="py-4 font-medium text-slate-600">
+                            <td className="py-3 font-medium text-slate-600">
                               {formatCurrency(row.basicSalary)}
                             </td>
-                            <td className="py-4 font-medium text-emerald-600">
+                            <td className="py-3 font-medium text-emerald-700">
                               {formatCurrency(row.allowances)}
                             </td>
-                            <td className="py-4 font-medium text-rose-500">
+                            <td className="py-3 font-medium text-rose-600">
                               -{formatCurrency(row.taxDeductions + row.pensionDeductions)}
                             </td>
-                            <td className="py-4 font-black text-slate-800">
+                            <td className="py-3 font-semibold text-slate-900">
                               {formatCurrency(row.netPay)}
                             </td>
-                            <td className="py-4 text-right pr-4">
-                              <button className="p-2 bg-white border border-slate-200 text-indigo-600 rounded-lg hover:bg-indigo-50">
-                                <Download size={14} />
+                            <td className="py-3 text-right pr-4">
+                              <button className="btn btn-ghost btn-icon btn-sm">
+                                <Download size={16} />
                               </button>
                             </td>
                           </tr>
@@ -1107,7 +976,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "benefits" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[
                     {
                       name: "Health Insurance",
@@ -1136,22 +1005,22 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                   ].map((b, i) => (
                     <div
                       key={i}
-                      className={`bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm relative overflow-hidden group`}
+                      className={`bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group`}
                     >
                       <div
-                        className={`w-12 h-12 rounded-2xl mb-6 flex items-center justify-center bg-${b.color}-50 text-${b.color}-600`}
+                        className={`w-12 h-12 rounded-lg mb-6 flex items-center justify-center bg-${b.color}-50 text-${b.color}-600`}
                       >
                         {b.icon}
                       </div>
-                      <h4 className="text-lg font-black text-slate-800 mb-1">
+                      <h4 className="text-base font-semibold text-slate-900 mb-1">
                         {b.name}
                       </h4>
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-6">
+                      <p className="text-xs font-medium text-slate-500 mb-6">
                         {b.prov} • {b.plan}
                       </p>
                       <div className="flex justify-between items-center">
-                        <span className={`px-3 py-1 text-[10px] font-black uppercase rounded-lg ${b.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
-                          {b.status}
+                        <span className={`px-3 py-1 text-xs font-medium rounded-lg ${b.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                          {humanize(b.status)}
                         </span>
                       </div>
                     </div>
@@ -1164,21 +1033,21 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       if (healthPlan === null) return;
                       updateBenefitsMutation.mutate({ employeeId: employee.id, data: { healthProvider, healthPlan } });
                     }}
-                    className="h-full min-h-[200px] border-4 border-dashed border-slate-100 rounded-[2.5rem] flex flex-col items-center justify-center text-slate-300 hover:border-indigo-200 hover:text-indigo-400 transition-all font-black uppercase tracking-widest gap-2"
+                    className="h-full min-h-[200px] border-4 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:border-indigo-200 hover:text-indigo-600 transition-all font-medium gap-2"
                   >
-                    <Plus size={32} /> {updateBenefitsMutation.isPending ? "Encoding..." : "Encode Benefit"}
+                    <Plus size={24} /> {updateBenefitsMutation.isPending ? "Encoding..." : "Encode Benefit"}
                   </button>
                 </div>
               )}
 
               {activeTab === "training" && (
-                <div className="space-y-10">
-                  <div className="flex justify-between items-center bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                <div className="space-y-6">
+                  <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-slate-200">
                     <div>
-                      <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                      <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                         <BookOpen className="text-indigo-600" /> Learning Journey
                       </h3>
-                      <p className="text-xs text-slate-400 font-bold mt-1">Track assigned courses and development</p>
+                      <p className="text-xs text-slate-500 font-medium mt-1">Track assigned courses and development</p>
                     </div>
                     <button 
                       onClick={async () => {
@@ -1188,28 +1057,28 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                         if (!provider) return;
                         addTrainingMutation.mutate({ employeeId: employee.id, data: { courseName, provider, status: 'in_progress', date: new Date().toISOString().split('T')[0] } });
                       }}
-                      className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-600/20"
+                      className="btn btn-primary"
                     >
                       {addTrainingMutation.isPending ? "Assigning..." : "+ Assign Course"}
                     </button>
                   </div>
-                  <section className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
+                  <section className="bg-white p-6 rounded-xl border border-slate-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {(!trainingsData || trainingsData.length === 0) ? (
-                        <div className="col-span-2 py-12 text-center text-slate-400 font-bold uppercase text-xs">No training records found.</div>
+                        <div className="col-span-2 py-12 text-center text-slate-500 font-medium text-xs">No training records found.</div>
                       ) : trainingsData.map((c: any, i: number) => (
                         <div
                           key={i}
-                          className="flex gap-5 p-6 bg-slate-50 rounded-[2rem] border border-slate-100 items-center"
+                          className="flex gap-4 p-6 bg-slate-50 rounded-xl border border-slate-200 items-center"
                         >
-                          <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-indigo-600 shadow-sm font-black text-xl uppercase">
+                          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center text-indigo-600 font-medium text-xl">
                             {c.courseName.charAt(0)}
                           </div>
                           <div className="flex-1">
-                            <h4 className="text-sm font-black text-slate-800">
+                            <h4 className="text-sm font-semibold text-slate-900">
                               {c.courseName}
                             </h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase mb-2">
+                            <p className="text-xs font-medium text-slate-500 mb-2">
                               {c.provider} • {c.date}
                             </p>
                             <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -1226,26 +1095,26 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "disciplinary" && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                  <div className="lg:col-span-2 space-y-8">
-                    <div className="bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-300 flex items-center justify-center text-slate-400 font-bold text-sm min-h-[200px]">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2 space-y-6">
+                    <div className="bg-slate-50 p-6 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-500 font-medium text-sm min-h-[200px]">
                       No disciplinary records found.
                     </div>
                   </div>
-                  <div className="bg-amber-50 p-8 rounded-[2.5rem] border border-amber-100">
-                    <h4 className="text-xs font-black text-amber-800 uppercase tracking-widest mb-4 flex items-center gap-2">
+                  <div className="bg-amber-50 p-6 rounded-xl border border-amber-100">
+                    <h4 className="text-sm font-semibold text-amber-800 mb-4 flex items-center gap-2">
                       <ShieldAlert size={16} /> HR Private Notes
                     </h4>
                     <textarea
                       value={privateNotes}
                       onChange={(e) => setPrivateNotes(e.target.value)}
-                      className="w-full h-40 bg-white border-none rounded-xl p-4 text-xs font-medium text-slate-600 outline-none resize-none mb-4"
+                      className="field resize-none mb-4"
                       placeholder="Add private administrative notes here..."
                     />
                     <button 
                       onClick={() => updateEmployeeMutation.mutate({ id: employee.id, data: { privateNotes } })}
                       disabled={updateEmployeeMutation.isPending}
-                      className="w-full py-3 bg-amber-500 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-amber-600 disabled:opacity-50"
+                      className="btn btn-primary w-full"
                     >
                       {updateEmployeeMutation.isPending ? "Saving..." : "Save Note"}
                     </button>
@@ -1254,24 +1123,24 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "activity" && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest mb-10 flex items-center gap-2">
-                    <History className="text-slate-400" /> System Audit Trail
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                    <History className="text-slate-500" /> System Audit Trail
                   </h3>
-                  <div className="space-y-8 pl-8 border-l-2 border-slate-100">
+                  <div className="space-y-6 pl-6 border-l-2 border-slate-200">
                     {(!auditLogsData || auditLogsData.length === 0) ? (
-                      <p className="text-slate-400 font-bold text-sm">No audit logs available.</p>
+                      <p className="text-slate-500 font-medium text-sm">No audit logs available.</p>
                     ) : (
                       auditLogsData.map((log: any, i: number) => (
                         <div key={i} className="relative">
-                          <div className="absolute -left-[39px] w-4 h-4 bg-slate-200 rounded-full border-4 border-white shadow-sm" />
-                          <p className="text-sm font-black text-slate-800">
+                          <div className="absolute -left-[39px] w-4 h-4 bg-slate-200 rounded-full border-4 border-white" />
+                          <p className="text-sm font-semibold text-slate-900">
                             {log.action}
                           </p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">
+                          <p className="text-xs font-medium text-slate-500 mt-1">
                             {log.details}
                           </p>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">
+                          <p className="text-xs font-medium text-slate-500 mt-1">
                             By {log.actorName} • {new Date(log.createdAt).toLocaleString()}
                           </p>
                         </div>
@@ -1282,8 +1151,8 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               )}
 
               {activeTab === "assets" && (
-                <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
-                  <h3 className="text-xl font-black text-slate-800 uppercase tracking-widest mb-8 flex items-center gap-2">
+                <div className="bg-white p-6 rounded-xl border border-slate-200">
+                  <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">
                     <Box className="text-indigo-600" /> Assigned Assets
                   </h3>
                   <div className="space-y-6">
@@ -1291,31 +1160,31 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       assetsData.map((asset: any) => (
                         <div
                           key={asset.id}
-                          className="flex items-center gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100 relative group"
+                          className="flex items-center gap-6 p-6 bg-slate-50 rounded-xl border border-slate-200 relative group"
                         >
-                          <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center shrink-0 border border-slate-100 overflow-hidden">
+                          <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center shrink-0 border border-slate-200 overflow-hidden">
                             {asset.image ? (
                               <img
                                 src={asset.image}
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <Box className="text-slate-300" />
+                              <Box className="text-slate-400" />
                             )}
                           </div>
                           <div className="flex-1">
-                            <h4 className="text-sm font-black text-slate-800">
+                            <h4 className="text-sm font-semibold text-slate-900">
                               {asset.name}
                             </h4>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                              {asset.category} • SN: {asset.serialNumber || 'N/A'}
+                            <p className="text-xs font-medium text-slate-500">
+                              {humanize(asset.category)} • SN: {asset.serialNumber || 'N/A'}
                             </p>
                           </div>
                           <div className="text-right">
-                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-black uppercase tracking-widest">
+                            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-medium">
                               {asset.condition}
                             </span>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">
+                            <p className="text-xs font-medium text-slate-500 mt-1">
                               {asset.purchaseDate || 'No Date'}
                             </p>
                           </div>
@@ -1325,7 +1194,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                                 deleteAssetMutation.mutate({ employeeId: employee.id, assetId: asset.id });
                               }
                             }}
-                            className="absolute top-4 right-4 p-2 bg-white text-red-500 rounded-xl shadow-lg opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white transition-all"
+                            className="btn btn-ghost btn-icon btn-sm absolute top-4 right-4 opacity-0 group-hover:opacity-100"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -1334,9 +1203,9 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     ) : (
                       <div className="text-center py-12">
                         <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <Box className="text-slate-300" />
+                          <Box className="text-slate-400" />
                         </div>
-                        <p className="text-slate-400 font-bold text-sm">
+                        <p className="text-slate-500 font-medium text-sm">
                           No assets assigned to this employee.
                         </p>
                       </div>
@@ -1360,7 +1229,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           }
                         });
                       }}
-                      className="mt-4 px-6 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-100 transition-all block mx-auto"
+                      className="btn btn-secondary btn-sm mt-4 block mx-auto"
                     >
                       Assign Asset
                     </button>
@@ -1379,35 +1248,35 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-[3rem] p-10 max-w-lg w-full shadow-2xl"
+              className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl"
             >
-              <div className="w-20 h-20 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mb-6 mx-auto">
-                <KeyRound size={40} />
+              <div className="w-20 h-20 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-6 mx-auto">
+                <KeyRound size={24} />
               </div>
-              <h3 className="text-2xl font-black text-center mb-2 text-slate-800 tracking-tight">Password Reset</h3>
-              <p className="text-sm font-medium text-slate-500 text-center mb-8">
+              <h3 className="text-base font-semibold text-center mb-2 text-slate-900">Password Reset</h3>
+              <p className="text-sm font-medium text-slate-500 text-center mb-6">
                 A new temporary password has been generated for {employee.name}. Their previous password no longer works.
               </p>
 
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 mb-8 text-center space-y-4">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Temporary Password</p>
-                <p className="text-3xl font-mono font-black text-indigo-600 select-all tracking-tight">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6 text-center space-y-4">
+                <p className="text-xs font-medium text-slate-500">Temporary Password</p>
+                <p className="text-2xl font-mono font-semibold text-indigo-600 select-all">
                   {resetPassword}
                 </p>
-                <p className="text-xs font-bold text-amber-600 bg-amber-50 py-2 rounded-lg">
+                <p className="text-xs font-medium text-amber-700 bg-amber-50 py-2 rounded-lg">
                   Please securely share this with the employee. They will be forced to change it on their next login.
                 </p>
               </div>
 
               <button
                 onClick={() => setResetPassword(null)}
-                className="w-full py-4 bg-slate-900 text-white rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-slate-800 transition-colors"
+                className="btn btn-primary w-full"
               >
                 Done
               </button>
@@ -1458,15 +1327,15 @@ const EmployeeLeaveTab = ({ employeeId }: { employeeId: string }) => {
   };
 
   if (isLoading) {
-    return <div className="p-12 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>;
+    return <div className="p-6 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>;
   }
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="p-6 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-black text-slate-800">
+            <h3 className="text-base font-semibold text-slate-900">
               Leave Balances & Policies
             </h3>
             <p className="text-sm text-slate-500 mt-1">
@@ -1481,14 +1350,14 @@ const EmployeeLeaveTab = ({ employeeId }: { employeeId: string }) => {
                     setLocalBalances(JSON.parse(JSON.stringify(balances)));
                     setIsEditing(false);
                   }}
-                  className="px-4 py-2 text-slate-600 font-bold rounded-xl text-sm hover:bg-slate-100 transition-colors"
+                  className="btn btn-ghost btn-sm"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={handleSave}
                   disabled={updateBalances.isPending}
-                  className="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-sm hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-lg shadow-indigo-600/20"
+                  className="btn btn-primary btn-sm"
                 >
                   <Save size={16} /> Save Changes
                 </button>
@@ -1496,54 +1365,53 @@ const EmployeeLeaveTab = ({ employeeId }: { employeeId: string }) => {
             ) : (
               <button 
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-indigo-50 text-indigo-600 font-bold rounded-xl text-sm hover:bg-indigo-100 transition-colors flex items-center gap-2"
+                className="btn btn-secondary btn-sm"
               >
                 <Edit2 size={16} /> Edit Allowances
               </button>
             )}
           </div>
         </div>
-        
         <div className="p-6">
           <div className="space-y-4">
             {localBalances.map((balance, idx) => (
-              <div key={idx} className="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <div key={idx} className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="flex-1 grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Leave Type</label>
+                    <label className="label block mb-1">Leave Type</label>
                     {isEditing ? (
                       <input 
                         type="text" 
                         value={balance.type} 
                         onChange={(e) => handleUpdateBalance(idx, 'type', e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-indigo-500" 
+                        className="field" 
                       />
                     ) : (
-                      <div className="text-sm font-bold text-slate-800 py-2">{balance.type}</div>
+                      <div className="text-sm font-medium text-slate-900 py-2">{humanize(balance.type)}</div>
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Total Days Allowed</label>
+                    <label className="label block mb-1">Total Days Allowed</label>
                     {isEditing ? (
                       <input 
                         type="number" 
                         value={balance.total} 
                         onChange={(e) => handleUpdateBalance(idx, 'total', e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-indigo-500" 
+                        className="field" 
                       />
                     ) : (
-                      <div className="text-sm font-bold text-slate-800 py-2">{balance.total} Days</div>
+                      <div className="text-sm font-medium text-slate-900 py-2">{balance.total} Days</div>
                     )}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Days Used</label>
+                    <label className="label block mb-1">Days Used</label>
                     <div className="text-sm font-medium text-slate-500 py-2">{balance.used || 0} Days (Calculated automatically)</div>
                   </div>
                 </div>
                 {isEditing && (
                   <button 
                     onClick={() => handleRemoveLeaveType(idx)}
-                    className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg mt-5 transition-colors"
+                    className="btn btn-ghost btn-icon btn-sm mt-4"
                   >
                     <XCircle size={20} />
                   </button>
@@ -1555,7 +1423,7 @@ const EmployeeLeaveTab = ({ employeeId }: { employeeId: string }) => {
           {isEditing && (
             <button 
               onClick={handleAddLeaveType}
-              className="mt-4 px-4 py-2 border border-dashed border-indigo-300 text-indigo-600 bg-indigo-50/50 hover:bg-indigo-50 rounded-xl text-sm font-bold w-full transition-colors flex items-center justify-center gap-2"
+              className="btn btn-secondary btn-sm mt-4 w-full"
             >
               <Plus size={16} /> Add Custom Leave Type
             </button>

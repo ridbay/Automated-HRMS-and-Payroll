@@ -1,20 +1,13 @@
+import { Avatar, EmptyNote, PageHeader, Section, StatusBadge } from "../../components/ui";
+import { formatDateRange, formatDays } from '../../utils/formatDate';
+import { humanize } from '../../utils/humanize';
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar as CalendarIcon,
   Clock,
-  ChevronRight,
   Plus,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
-  X,
   ArrowLeft,
-  Users,
-  User,
-  Download,
-  Info,
-  Timer,
   Loader2,
 } from "lucide-react";
 import { useMyLeave, useApplyLeave, useDirectory, useMyProfile, useTeamLeaves } from "../../api/client";
@@ -102,283 +95,92 @@ const Leave: React.FC = () => {
   };
 
   const renderDashboard = () => (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       {isLoading ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="animate-spin text-indigo-500" />
+        <div className="flex justify-center py-12">
+          <Loader2 className="animate-spin text-indigo-600" />
         </div>
       ) : (
         <>
-          {/* 1. Balances Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {leaveData?.balances?.map((balance: any, index: number) => (
-              <div key={index} className="relative group h-full">
-                <div className={`absolute inset-0 bg-${balance.color}-500 rounded-[2.5rem] blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500`} />
-                <motion.div
-                  whileHover={{ y: -4 }}
-                  className="p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden h-full transform transition-all duration-500 hover:scale-[1.02]"
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {leaveData?.balances?.map((balance: any) => {
+              const left = balance.total - balance.used;
+              return (
+                <button
+                  key={balance.type}
+                  onClick={() => {
+                    setLeaveType(balance.type);
+                    setLocalTab("apply");
+                  }}
+                  aria-label={`Request ${balance.type}, ${formatDays(left)} left`}
+                  className="card p-4 text-left transition-colors hover:border-slate-400"
                 >
-                  <div
-                    className={`absolute top-0 right-0 p-4 opacity-10 text-${balance.color}-500 group-hover:scale-110 transition-transform`}
-                  >
-                    <CalendarIcon size={64} />
-                  </div>
-                  <div className="relative z-10">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">
-                      {balance.type}
-                    </p>
-                    <div className="flex items-baseline gap-1 mb-2">
-                      <span className="text-4xl font-black text-white tracking-tighter">
-                        {balance.total - balance.used}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase">
-                        / {balance.total} Days Left
-                      </span>
-                    </div>
-
-                    {/* Progress Bar */}
-                    <div className="w-full h-2 bg-slate-800/50 rounded-full mb-6 overflow-hidden border border-white/5">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{
-                          width: `${((balance.total - balance.used) / balance.total) * 100}%`,
-                        }}
-                        className={`h-full bg-${balance.color}-500 rounded-full shadow-[0_0_10px_rgba(255,255,255,0.3)]`}
-                      />
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        setLeaveType(balance.type);
-                        setLocalTab("apply");
-                      }}
-                      className={`text-[10px] font-black text-${balance.color}-400 uppercase tracking-widest flex items-center gap-1 hover:gap-2 transition-all`}
-                    >
-                      Request Leave <ChevronRight size={12} />
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            ))}
+                  <span className="block text-sm text-slate-500">{humanize(balance.type)}</span>
+                  <span className="mt-1 block text-xl font-semibold tabular-nums text-slate-900">
+                    {left}
+                    <span className="text-sm font-normal text-slate-500"> of {formatDays(balance.total)} left</span>
+                  </span>
+                  <span className="mt-3 block h-1 overflow-hidden rounded-full bg-slate-100">
+                    <span
+                      className="block h-full rounded-full bg-indigo-600"
+                      style={{ width: `${balance.total ? (left / balance.total) * 100 : 0}%` }}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* 2. Quick Request & Recent */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-8">
-              <section className="bg-indigo-600 p-8 rounded-[2.5rem] text-white shadow-xl shadow-indigo-200 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl" />
-                <div className="relative z-10">
-                  <h2 className="text-2xl font-black mb-2">Need a break?</h2>
-                  <p className="text-indigo-100 font-medium mb-8 max-w-md">
-                    Select a quick duration to start your leave request
-                    immediately.
-                  </p>
-
-                  <div className="flex flex-wrap gap-4">
-                    {[
-                      {
-                        label: "Half Day",
-                        icon: Clock,
-                        action: () => {
-                          setLocalTab("apply");
-                          setLeaveType("Annual Leave");
-                          setIsHalfDay(true);
-                          setRequestStep(2);
-                        },
-                      },
-                      {
-                        label: "One Day",
-                        icon: CalendarIcon,
-                        action: () => {
-                          setLocalTab("apply");
-                          setLeaveType("Annual Leave");
-                          setIsHalfDay(false);
-                          setRequestStep(2);
-                        },
-                      },
-                      {
-                        label: "Sick Leave",
-                        icon: AlertCircle,
-                        action: () => {
-                          setLocalTab("apply");
-                          setLeaveType("Sick Leave");
-                        },
-                      },
-                    ].map((item, i) => (
-                      <button
-                        key={i}
-                        onClick={item.action}
-                        className="px-6 py-4 bg-white/10 hover:bg-white/20 rounded-2xl border border-white/10 backdrop-blur-sm flex items-center gap-3 transition-all group"
-                      >
-                        <item.icon
-                          size={18}
-                          className="text-indigo-200 group-hover:text-white"
-                        />
-                        <span className="font-black text-xs uppercase tracking-widest">
-                          {item.label}
-                        </span>
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setLocalTab("apply")}
-                      className="px-6 py-4 bg-white text-indigo-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all shadow-lg"
-                    >
-                      + Custom Request
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              {/* Recent Requests */}
-              <section>
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                    <FileText size={18} className="text-indigo-600" /> Recent
-                    Requests
-                  </h3>
-                  <button
-                    onClick={() => setLocalTab("history")}
-                    className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-indigo-600"
-                  >
-                    View All
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {(!leaveData?.requests || leaveData.requests.length === 0) ? (
-                    <p className="text-xs text-slate-400 font-bold p-4 bg-slate-50 rounded-2xl text-center">
-                      No recent requests
-                    </p>
-                  ) : (
-                    leaveData?.requests?.map((req: any, i: number) => (
-                      <div
-                        key={i}
-                        className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex items-center justify-between group hover:border-indigo-100 transition-all"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div
-                            className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                              req.status === "approved"
-                                ? "bg-emerald-50 text-emerald-600"
-                                : req.status === "pending"
-                                  ? "bg-amber-50 text-amber-600"
-                                  : "bg-rose-50 text-rose-600"
-                            }`}
-                          >
-                            {req.status === "approved" ? (
-                              <CheckCircle2 size={20} />
-                            ) : req.status === "pending" ? (
-                              <Timer size={20} />
-                            ) : (
-                              <X size={20} />
-                            )}
-                          </div>
-                          <div>
-                            <h4 className="text-sm font-black text-slate-800 mb-0.5">
-                              {req.type}
-                            </h4>
-                            <p className="text-xs text-slate-500 font-medium">
-                              {req.startDate} - {req.endDate} • {req.days} Days
-                            </p>
-                          </div>
-                        </div>
-                        <span
-                          className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                            req.status === "approved"
-                              ? "bg-emerald-50 text-emerald-600"
-                              : req.status === "pending"
-                                ? "bg-amber-50 text-amber-600"
-                                : "bg-rose-50 text-rose-600"
-                          }`}
-                        >
-                          {req.status}
-                        </span>
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+            <Section title="Your requests" flush className="lg:col-span-2">
+              {!leaveData?.requests || leaveData.requests.length === 0 ? (
+                <p className="px-6 pb-6 text-sm text-slate-500">You haven’t requested any leave yet.</p>
+              ) : (
+                <ul className="divide-y divide-slate-200 border-t border-slate-200">
+                  {leaveData.requests.map((req: any, i: number) => (
+                    <li key={req.id || i} className="flex items-center justify-between gap-4 px-6 py-3">
+                      <div>
+                        <p className="text-sm font-medium text-slate-900">{humanize(req.type)}</p>
+                        <p className="text-sm text-slate-500">
+                          {formatDateRange(req.startDate, req.endDate)} · {formatDays(req.days)}
+                        </p>
                       </div>
-                    ))
-                  )}
-                </div>
-              </section>
-            </div>
-
-            {/* Right Col: Team Calendar & Policies */}
-            <div className="space-y-8">
-              <section className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest mb-6 flex items-center gap-2">
-                  <Users size={18} className="text-indigo-600" /> Team
-                  Availability
-                </h3>
-                <div className="space-y-6">
-                  {(() => {
-                    const now = new Date();
-                    const activeTeamLeaves = (teamLeavesData || []).filter((req: any) => {
-                      if (req.status !== "approved") return false;
-                      const end = new Date(req.endDate);
-                      return end >= now;
-                    });
-                    if (activeTeamLeaves.length === 0) {
-                      return (
-                        <p className="text-xs text-slate-400 font-medium">
-                          No colleagues are currently on leave.
-                        </p>
-                      );
-                    }
-                    return (
-                      <>
-                        <p className="text-xs text-slate-500 font-medium">
-                          {activeTeamLeaves.length} colleague{activeTeamLeaves.length > 1 ? "s" : ""} on leave.
-                        </p>
-                        <div className="flex -space-x-3 overflow-hidden py-2">
-                          {activeTeamLeaves.slice(0, 4).map((req: any, i: number) => (
-                            <img
-                              key={i}
-                              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(req.employeeName || "Colleague")}&background=random`}
-                              alt={req.employeeName}
-                              className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
-                            />
-                          ))}
-                          {activeTeamLeaves.length > 4 && (
-                            <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400">
-                              +{activeTeamLeaves.length - 4}
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    );
-                  })()}
-                  <button
-                    onClick={() => setLocalTab("calendar")}
-                    className="w-full py-3 bg-slate-50 text-slate-600 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-100 transition-all"
-                  >
-                    View Team Calendar
-                  </button>
-                </div>
-              </section>
-
-              <section className="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
-                <Info className="absolute -bottom-6 -right-6 w-32 h-32 text-indigo-500/20 rotate-12" />
-                <h3 className="text-lg font-black mb-4">Leave Guidelines</h3>
-                <ul className="space-y-3 mb-6">
-                  <li className="flex items-start gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5" />
-                    <span className="text-xs text-slate-300 leading-relaxed font-medium">
-                      Plan annual leave in advance with your line manager.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5" />
-                    <span className="text-xs text-slate-300 leading-relaxed font-medium">
-                      Notify your team and set up a handover contact prior to departure.
-                    </span>
-                  </li>
+                      <StatusBadge status={req.status} />
+                    </li>
+                  ))}
                 </ul>
-                <button
-                  onClick={() => setLocalTab("history")}
-                  className="text-[10px] font-black text-indigo-300 uppercase tracking-widest hover:text-white flex items-center gap-2"
-                >
-                  View Request History <ChevronRight size={12} />
+              )}
+            </Section>
+
+            <Section
+              title="Who’s away"
+              action={
+                <button onClick={() => setLocalTab("calendar")} className="btn-link">
+                  Calendar
                 </button>
-              </section>
-            </div>
+              }
+            >
+              {(() => {
+                const today = new Date().toISOString().slice(0, 10);
+                const away = (teamLeavesData || []).filter(
+                  (req: any) => req.status === "approved" && req.endDate >= today,
+                );
+                if (away.length === 0) return <EmptyNote>No colleagues are away.</EmptyNote>;
+                return (
+                  <ul className="space-y-3">
+                    {away.slice(0, 5).map((req: any, i: number) => (
+                      <li key={req.id || i} className="flex items-center gap-3">
+                        <Avatar name={req.employeeName || "Colleague"} />
+                        <div>
+                          <p className="text-sm font-medium text-slate-900">{req.employeeName || "Colleague"}</p>
+                          <p className="text-sm text-slate-500">{formatDateRange(req.startDate, req.endDate)}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
+            </Section>
           </div>
         </>
       )}
@@ -386,20 +188,19 @@ const Leave: React.FC = () => {
   );
 
   const renderApplicationForm = () => (
-    <div className="max-w-3xl mx-auto pb-20">
+    <div className="max-w-3xl mx-auto pb-12">
       <button
         onClick={() => setLocalTab("dashboard")}
-        className="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-indigo-600 mb-8 transition-colors"
+        className="btn-link mb-6"
       >
         <ArrowLeft size={16} /> Back to Dashboard
       </button>
 
-      <div className="bg-white rounded-[3rem] border border-slate-200 shadow-xl overflow-hidden">
-        <div className="bg-indigo-600 p-10 text-white flex justify-between items-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-16 -mt-16 blur-3xl opacity-50" />
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-center relative text-slate-900">
           <div className="relative z-10">
-            <h2 className="text-2xl font-black mb-1">New Leave Request</h2>
-            <p className="text-indigo-100 text-sm font-medium">
+            <h2 className="text-xl font-semibold mb-1">New Leave Request</h2>
+            <p className="text-indigo-600 text-sm font-medium">
               Step {requestStep} of 5
             </p>
           </div>
@@ -408,13 +209,13 @@ const Leave: React.FC = () => {
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className={`w-2 h-2 rounded-full ${i <= requestStep ? "bg-white" : "bg-white/30"}`}
+                className={`w-2 h-2 rounded-full ${i <= requestStep ? "bg-white" : "bg-slate-50"}`}
               />
             ))}
           </div>
         </div>
 
-        <div className="p-10">
+        <div className="p-6">
           <AnimatePresence mode="wait">
             {requestStep === 1 && (
               <motion.div
@@ -424,7 +225,7 @@ const Leave: React.FC = () => {
                 exit={{ opacity: 0, x: -20 }}
                 className="space-y-6"
               >
-                <h3 className="text-xl font-black text-slate-800">
+                <h3 className="text-base font-semibold text-slate-900">
                   Select Leave Type
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -435,20 +236,20 @@ const Leave: React.FC = () => {
                         setLeaveType(type.type);
                         setRequestStep(2);
                       }}
-                      className={`p-6 rounded-2xl border-2 text-left transition-all hover:scale-[1.02] ${
+                      className={`p-6 rounded-lg border-2 text-left transition-all ${
                         leaveType === type.type
                           ? "border-indigo-600 bg-indigo-50"
-                          : "border-slate-100 hover:border-indigo-200"
+                          : "border-slate-200 hover:border-indigo-200"
                       }`}
                     >
                       <p
-                        className={`text-sm font-black uppercase tracking-widest mb-2 ${
+                        className={`text-sm font-medium mb-2 ${
                           leaveType === type.type
                             ? "text-indigo-700"
                             : "text-slate-600"
                         }`}
                       >
-                        {type.type}
+                        {humanize(type.type)}
                       </p>
                       <p className="text-xs text-slate-500 font-medium">
                         {type.total - type.used} Days Available
@@ -465,28 +266,20 @@ const Leave: React.FC = () => {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <h3 className="text-xl font-black text-slate-800">Duration</h3>
+                <h3 className="text-base font-semibold text-slate-900">Duration</h3>
 
-                <div className="flex items-center gap-4 bg-slate-50 p-2 rounded-2xl w-fit">
+                <div className="tabs">
                   <button
                     onClick={() => setIsHalfDay(false)}
-                    className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                      !isHalfDay
-                        ? "bg-white shadow-sm text-indigo-600"
-                        : "text-slate-400"
-                    }`}
+                    className={`tab ${!isHalfDay ? "tab-active" : ""}`}
                   >
                     Full Days
                   </button>
                   <button
                     onClick={() => setIsHalfDay(true)}
-                    className={`px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                      isHalfDay
-                        ? "bg-white shadow-sm text-indigo-600"
-                        : "text-slate-400"
-                    }`}
+                    className={`tab ${isHalfDay ? "tab-active" : ""}`}
                   >
                     Half Day
                   </button>
@@ -494,34 +287,34 @@ const Leave: React.FC = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <label className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Start Date
                     </label>
                     <input
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full bg-slate-50 border-none rounded-2xl p-4 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="field"
                     />
                   </div>
                   {!isHalfDay && (
                     <div className="space-y-4">
-                      <label className="text-xs font-black text-slate-400 uppercase tracking-widest">
+                      <label className="label">
                         End Date
                       </label>
                       <input
                         type="date"
                         value={endDate}
                         onChange={(e) => setEndDate(e.target.value)}
-                        className="w-full bg-slate-50 border-none rounded-2xl p-4 font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/20"
+                        className="field"
                       />
                     </div>
                   )}
                 </div>
 
                 {calculateDays() > 0 && (
-                  <div className="p-4 bg-emerald-50 text-emerald-700 rounded-2xl text-center text-sm font-bold flex items-center justify-center gap-2">
-                    <Clock size={18} /> You are requesting {calculateDays()}{" "}
+                  <div className="p-4 bg-emerald-50 text-emerald-700 rounded-lg text-center text-sm font-medium flex items-center justify-center gap-2">
+                    <Clock size={16} /> You are requesting {calculateDays()}{" "}
                     days.
                   </div>
                 )}
@@ -529,14 +322,14 @@ const Leave: React.FC = () => {
                 <div className="flex gap-4 pt-4">
                   <button
                     onClick={() => setRequestStep(1)}
-                    className="flex-1 py-4 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-slate-600"
+                    className="btn btn-ghost flex-1"
                   >
                     Back
                   </button>
                   <button
                     disabled={calculateDays() === 0}
                     onClick={() => setRequestStep(3)}
-                    className="flex-1 py-4 bg-indigo-600 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] transition-transform"
+                    className="btn btn-primary flex-1"
                   >
                     Next Step
                   </button>
@@ -550,9 +343,9 @@ const Leave: React.FC = () => {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <h3 className="text-xl font-black text-slate-800">Reason</h3>
+                <h3 className="text-base font-semibold text-slate-900">Reason</h3>
 
                 <div className="flex gap-2 flex-wrap">
                   {[
@@ -564,7 +357,7 @@ const Leave: React.FC = () => {
                     <button
                       key={t}
                       onClick={() => setReason(t)}
-                      className="px-4 py-2 border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:border-indigo-200 hover:text-indigo-600 transition-colors"
+                      className="btn btn-secondary btn-sm"
                     >
                       {t}
                     </button>
@@ -575,20 +368,20 @@ const Leave: React.FC = () => {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Please describe why you are requesting leave..."
-                  className="w-full h-32 bg-slate-50 border-none rounded-2xl p-6 font-medium text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none leading-relaxed"
+                  className="field resize-none"
                 />
 
                 <div className="flex gap-4 pt-4">
                   <button
                     onClick={() => setRequestStep(2)}
-                    className="flex-1 py-4 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-slate-600"
+                    className="btn btn-ghost flex-1"
                   >
                     Back
                   </button>
                   <button
                     disabled={!reason}
                     onClick={() => setRequestStep(4)}
-                    className="flex-1 py-4 bg-indigo-600 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl disabled:opacity-50 hover:scale-[1.02] transition-transform"
+                    className="btn btn-primary flex-1"
                   >
                     Next Step
                   </button>
@@ -602,9 +395,9 @@ const Leave: React.FC = () => {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <h3 className="text-xl font-black text-slate-800">
+                <h3 className="text-base font-semibold text-slate-900">
                   Handover (Optional)
                 </h3>
                 <p className="text-sm text-slate-500">
@@ -616,10 +409,10 @@ const Leave: React.FC = () => {
                     <button
                       key={emp.id}
                       onClick={() => setHandoverEmployee(emp.id)}
-                      className={`p-4 rounded-2xl border flex items-center gap-4 transition-all ${
+                      className={`p-4 rounded-lg border flex items-center gap-4 transition-all ${
                         handoverEmployee === emp.id
-                          ? "border-indigo-600 bg-indigo-50 shadow-md"
-                          : "border-slate-100 bg-white hover:border-slate-200"
+                          ? "border-indigo-600 bg-indigo-50"
+                          : "border-slate-200 bg-white hover:border-slate-200"
                       }`}
                     >
                       <div
@@ -627,11 +420,11 @@ const Leave: React.FC = () => {
                         style={{ backgroundImage: `url(${emp.avatar || ''})` }}
                       />
                       <div className="text-left">
-                        <p className="text-sm font-bold text-slate-800">
+                        <p className="text-sm font-medium text-slate-900">
                           {emp.name}
                         </p>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase">
-                          {emp.role}
+                        <p className="text-xs font-medium text-slate-500">
+                          {humanize(emp.role)}
                         </p>
                       </div>
                     </button>
@@ -641,13 +434,13 @@ const Leave: React.FC = () => {
                 <div className="flex gap-4 pt-4">
                   <button
                     onClick={() => setRequestStep(3)}
-                    className="flex-1 py-4 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-slate-600"
+                    className="btn btn-ghost flex-1"
                   >
                     Back
                   </button>
                   <button
                     onClick={() => setRequestStep(5)}
-                    className="flex-1 py-4 bg-indigo-600 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl hover:scale-[1.02] transition-transform"
+                    className="btn btn-primary flex-1"
                   >
                     Skip / Next
                   </button>
@@ -661,43 +454,43 @@ const Leave: React.FC = () => {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="space-y-8"
+                className="space-y-6"
               >
-                <h3 className="text-xl font-black text-slate-800">
+                <h3 className="text-base font-semibold text-slate-900">
                   Review Request
                 </h3>
 
-                <div className="bg-slate-50 p-6 rounded-[2rem] space-y-4">
-                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-400 uppercase">
+                <div className="bg-slate-50 p-6 rounded-xl space-y-4">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span className="text-xs font-medium text-slate-500">
                       Leave Type
                     </span>
-                    <span className="text-sm font-black text-slate-800">
+                    <span className="text-sm font-semibold text-slate-900">
                       {leaveType}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-400 uppercase">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span className="text-xs font-medium text-slate-500">
                       Duration
                     </span>
-                    <span className="text-sm font-black text-slate-800">
+                    <span className="text-sm font-semibold text-slate-900">
                       {calculateDays()} Days ({startDate} -{" "}
                       {isHalfDay ? "Half Day" : endDate})
                     </span>
                   </div>
-                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-400 uppercase">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-200">
+                    <span className="text-xs font-medium text-slate-500">
                       Reason
                     </span>
-                    <span className="text-sm font-medium text-slate-800 max-w-[200px] text-right truncate">
+                    <span className="text-sm font-medium text-slate-900 max-w-[200px] text-right truncate">
                       {reason}
                     </span>
                   </div>
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-xs font-bold text-slate-400 uppercase">
+                    <span className="text-xs font-medium text-slate-500">
                       Net Balance
                     </span>
-                    <span className="text-sm font-black text-emerald-600">
+                    <span className="text-sm font-semibold text-emerald-700">
                       12 Days → {12 - calculateDays()} Days
                     </span>
                   </div>
@@ -706,14 +499,14 @@ const Leave: React.FC = () => {
                 <div className="flex gap-4 pt-4">
                   <button
                     onClick={() => setRequestStep(4)}
-                    className="flex-1 py-4 text-xs font-black text-slate-400 uppercase tracking-widest hover:text-slate-600"
+                    className="btn btn-ghost flex-1"
                   >
                     Back
                   </button>
                   <button
                     onClick={handleApply}
                     disabled={applyLeaveMutation.isPending}
-                    className="flex-1 py-4 bg-emerald-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-emerald-200 hover:scale-[1.02] transition-transform disabled:opacity-50"
+                    className="btn btn-primary flex-1"
                   >
                     {applyLeaveMutation.isPending
                       ? "Applying..."
@@ -733,24 +526,17 @@ const Leave: React.FC = () => {
       <Celebration active={showCelebration} />
 
       {/* Header */}
-      <div className="flex flex-col lg:flex-row gap-8 justify-between items-start lg:items-center mb-10">
-        <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tighter mb-2">
-            Leave Management
-          </h1>
-          <p className="text-slate-500 font-medium">
-            Balance your work and life effectively.
-          </p>
-        </div>
-
-        {(activeTab === "dashboard" || activeTab === "history") && (
-          <button
-            onClick={() => setLocalTab("apply")}
-            className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl flex items-center gap-2 hover:bg-indigo-700 transition-colors"
-          >
-            <Plus size={16} /> New Request
-          </button>
-        )}
+      <div className="mb-6">
+        <PageHeader
+          title="Leave"
+          actions={
+            (activeTab === "dashboard" || activeTab === "history") && (
+              <button onClick={() => setLocalTab("apply")} className="btn btn-primary">
+                <Plus size={16} /> Request leave
+              </button>
+            )
+          }
+        />
       </div>
 
       <AnimatePresence mode="wait">
@@ -764,30 +550,30 @@ const Leave: React.FC = () => {
           {activeTab === "dashboard" && renderDashboard()}
           {activeTab === "apply" && renderApplicationForm()}
           {activeTab === "history" && (
-            <div className="text-center py-20 bg-white rounded-[3rem] border border-slate-100">
-              <h2 className="text-2xl font-black text-slate-300 mb-4">
+            <div className="text-center py-12 bg-white rounded-xl border border-slate-200">
+              <h2 className="text-xl font-semibold text-slate-400 mb-4">
                 Leave History
               </h2>
               <button
                 onClick={() => setLocalTab("dashboard")}
-                className="text-indigo-600 font-black uppercase tracking-widest text-xs"
+                className="btn-link"
               >
                 Back to Dashboard
               </button>
             </div>
           )}
           {activeTab === "calendar" && (
-            <div className="bg-white rounded-3xl p-8 border border-slate-200">
-              <div className="flex items-center justify-between mb-8">
+            <div className="bg-white rounded-xl p-6 border border-slate-200">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h2 className="text-2xl font-black text-slate-800">
+                  <h2 className="text-xl font-semibold text-slate-900">
                     Team Calendar
                   </h2>
                   <p className="text-slate-500 mt-1">Colleagues currently on leave or scheduled soon</p>
                 </div>
                 <button
                   onClick={() => setLocalTab("dashboard")}
-                  className="px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-colors"
+                  className="btn btn-secondary btn-sm"
                 >
                   Back to Dashboard
                 </button>
@@ -796,28 +582,28 @@ const Leave: React.FC = () => {
               {teamLeavesLoading ? (
                 <div className="text-center py-12 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div></div>
               ) : !teamLeavesData || teamLeavesData.length === 0 ? (
-                <div className="text-center py-16 bg-slate-50 rounded-2xl border border-slate-100">
-                  <CalendarIcon size={48} className="mx-auto text-slate-300 mb-4" />
-                  <h3 className="text-lg font-bold text-slate-700">No leaves scheduled</h3>
+                <div className="text-center py-12 bg-slate-50 rounded-lg border border-slate-200">
+                  <CalendarIcon size={24} className="mx-auto text-slate-400 mb-4" />
+                  <h3 className="text-base font-semibold text-slate-700">No leaves scheduled</h3>
                   <p className="text-slate-500 text-sm mt-1">Your team has no upcoming approved leaves.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {teamLeavesData.map((req: any) => (
-                    <div key={req.id} className="bg-slate-50 border border-slate-100 p-6 rounded-2xl flex flex-col items-center text-center">
-                      <div className="w-16 h-16 rounded-full bg-indigo-100 border-4 border-white shadow-md overflow-hidden mb-4 flex items-center justify-center font-bold text-indigo-600 text-xl">
-                        {req.avatar ? <img src={req.avatar} alt={req.name} className="w-full h-full object-cover" /> : req.name.charAt(0)}
+                    <div key={req.id} className="bg-slate-50 border border-slate-200 p-6 rounded-xl flex flex-col items-center text-center">
+                      <div className="w-16 h-16 rounded-full bg-indigo-100 border-4 border-white overflow-hidden mb-4 flex items-center justify-center font-semibold text-indigo-600 text-xl">
+                        {req.avatar ? <Avatar name={req.name} src={req.avatar} /> : req.name.charAt(0)}
                       </div>
-                      <h3 className="font-bold text-slate-800 text-lg">{req.name} {req.lastName}</h3>
-                      <span className="px-3 py-1 bg-indigo-100 text-indigo-700 font-bold text-xs rounded-full mt-2 mb-4 uppercase tracking-wider">{req.type}</span>
+                      <h3 className="font-semibold text-slate-900 text-base">{req.name} {req.lastName}</h3>
+                      <span className="px-3 py-1 bg-indigo-100 text-indigo-700 font-medium text-xs rounded-full mt-2 mb-4">{humanize(req.type)}</span>
                       <div className="text-sm text-slate-500 w-full flex flex-col gap-2">
                         <div className="flex justify-between border-b border-slate-200 pb-2">
-                          <span className="font-medium text-slate-400">Duration</span>
-                          <span className="font-bold text-slate-700">{req.days} days</span>
+                          <span className="font-medium text-slate-500">Duration</span>
+                          <span className="font-semibold text-slate-700">{req.days} days</span>
                         </div>
                         <div className="flex justify-between pt-1">
-                          <span className="font-medium text-slate-400">Dates</span>
-                          <span className="font-bold text-slate-700 text-xs">{req.startDate} to {req.endDate}</span>
+                          <span className="font-medium text-slate-500">Dates</span>
+                          <span className="font-medium text-slate-700 text-xs">{req.startDate} to {req.endDate}</span>
                         </div>
                       </div>
                     </div>

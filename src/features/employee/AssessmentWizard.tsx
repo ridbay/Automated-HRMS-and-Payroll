@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -135,7 +136,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Key Achievements</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Key Achievements</h3>
               <p className="text-slate-500 text-sm">List your most significant accomplishments during this review period.</p>
             </div>
             <div className="space-y-4">
@@ -145,12 +146,12 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     value={achievement}
                     onChange={(e) => updateAchievement(index, e.target.value)}
                     placeholder="Describe your achievement..."
-                    className="flex-1 px-5 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-700 resize-none h-24"
+                    className="field flex-1 resize-none"
                   />
                   {assessmentData.achievements.length > 1 && (
                     <button
                       onClick={() => removeAchievement(index)}
-                      className="p-3 text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                      className="btn btn-ghost btn-icon btn-sm"
                     >
                       <X size={20} />
                     </button>
@@ -159,9 +160,9 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
               ))}
               <button
                 onClick={addAchievement}
-                className="flex items-center gap-2 text-indigo-600 font-bold text-sm hover:text-indigo-700 transition-colors"
+                className="btn-link"
               >
-                <Plus size={18} /> Add Achievement
+                <Plus size={16} /> Add Achievement
               </button>
             </div>
           </div>
@@ -171,11 +172,11 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">KPI Evidence</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">KPI Evidence</h3>
               <p className="text-slate-500 text-sm">Attach supporting documents for your achievements — your manager uses these to validate your score.</p>
             </div>
             {!existingAssessment?.id ? (
-              <div className="bg-amber-50 border border-amber-100 rounded-2xl p-6 text-center">
+              <div className="bg-amber-50 border border-amber-100 rounded-xl p-6 text-center">
                 <p className="text-sm text-amber-700 font-medium">
                   Save a draft first (button below) — evidence can be attached once your assessment exists.
                 </p>
@@ -184,21 +185,21 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
               <div className="space-y-4">
                 <div className="space-y-3">
                   {evidence.length === 0 ? (
-                    <p className="text-sm text-slate-400 font-medium">No evidence uploaded yet.</p>
+                    <p className="text-sm text-slate-500 font-medium">No evidence uploaded yet.</p>
                   ) : (
                     evidence.map((doc) => (
-                      <div key={doc.id} className="flex items-center justify-between bg-slate-50 px-5 py-4 rounded-2xl">
+                      <div key={doc.id} className="flex items-center justify-between bg-slate-50 px-4 py-4 rounded-lg">
                         <div className="flex items-center gap-3 min-w-0">
-                          <FileText size={18} className="text-indigo-500 shrink-0" />
-                          <span className="text-sm font-bold text-slate-700 truncate">{doc.name}</span>
+                          <FileText size={16} className="text-indigo-600 shrink-0" />
+                          <span className="text-sm font-medium text-slate-700 truncate">{doc.name}</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest shrink-0">{doc.type}</span>
+                        <span className="text-xs text-slate-500 font-medium shrink-0">{humanize(doc.type)}</span>
                       </div>
                     ))
                   )}
                 </div>
-                <label className="flex items-center justify-center gap-2 py-4 border-2 border-dashed border-slate-200 rounded-2xl text-indigo-600 font-bold text-sm cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/50 transition-all">
-                  <Upload size={18} />
+                <label className="flex items-center justify-center gap-2 py-4 border-2 border-dashed border-slate-200 rounded-lg text-indigo-600 font-medium text-sm cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/50 transition-all">
+                  <Upload size={16} />
                   {uploadingEvidence ? 'Uploading…' : 'Upload Evidence'}
                   <input
                     type="file"
@@ -221,7 +222,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Challenges Faced</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Challenges Faced</h3>
               <p className="text-slate-500 text-sm">What obstacles did you encounter and how did you overcome them?</p>
             </div>
             <div className="space-y-4">
@@ -231,12 +232,12 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     value={challenge}
                     onChange={(e) => updateChallenge(index, e.target.value)}
                     placeholder="Describe a challenge..."
-                    className="flex-1 px-5 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-700 resize-none h-24"
+                    className="field flex-1 resize-none"
                   />
                   {assessmentData.challenges.length > 1 && (
                     <button
                       onClick={() => removeChallenge(index)}
-                      className="p-3 text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
+                      className="btn btn-ghost btn-icon btn-sm"
                     >
                       <X size={20} />
                     </button>
@@ -245,9 +246,9 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
               ))}
               <button
                 onClick={addChallenge}
-                className="flex items-center gap-2 text-indigo-600 font-bold text-sm hover:text-indigo-700 transition-colors"
+                className="btn-link"
               >
-                <Plus size={18} /> Add Challenge
+                <Plus size={16} /> Add Challenge
               </button>
             </div>
           </div>
@@ -257,11 +258,11 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Goals Progress</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Goals Progress</h3>
               <p className="text-slate-500 text-sm">Review your active goals and document your progress this cycle.</p>
             </div>
             {assessmentData.goalsProgress.length === 0 ? (
-              <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 text-center">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 text-center">
                 <p className="text-sm text-slate-500 font-medium">
                   You don't have any goals set yet — add some from the Objectives tab first, or skip this step.
                 </p>
@@ -269,10 +270,10 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
             ) : (
               <div className="space-y-4">
                 {assessmentData.goalsProgress.map((gp: any, index: number) => (
-                  <div key={gp.goalId || index} className="bg-slate-50 p-5 rounded-2xl space-y-3">
+                  <div key={gp.goalId || index} className="bg-slate-50 p-4 rounded-lg space-y-3">
                     <div className="flex justify-between items-center">
-                      <h4 className="font-bold text-slate-800">{gp.title}</h4>
-                      <span className="text-sm font-black text-indigo-600">{gp.progress}%</span>
+                      <h4 className="font-semibold text-slate-900">{gp.title}</h4>
+                      <span className="text-sm font-semibold text-indigo-600">{gp.progress}%</span>
                     </div>
                     <input
                       type="range"
@@ -286,7 +287,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                       value={gp.comment}
                       onChange={(e) => updateGoalProgressEntry(index, 'comment', e.target.value)}
                       placeholder="Any context on this goal's progress..."
-                      className="w-full px-4 py-3 bg-white border-none rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-700 resize-none h-16 text-sm"
+                      className="field resize-none"
                     />
                   </div>
                 ))}
@@ -299,20 +300,20 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Skill Self-Ratings</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Skill Self-Ratings</h3>
               <p className="text-slate-500 text-sm">Rate your skills and provide comments.</p>
             </div>
             <div className="space-y-4">
               {assessmentData.skillRatings.map((skill, index) => (
-                <div key={index} className="bg-slate-50 p-5 rounded-2xl">
+                <div key={index} className="bg-slate-50 p-4 rounded-lg">
                   <div className="flex justify-between items-start mb-3">
-                    <h4 className="font-bold text-slate-800">{skill.skill}</h4>
+                    <h4 className="font-semibold text-slate-900">{skill.skill}</h4>
                     <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((rating) => (
                         <button
                           key={rating}
                           onClick={() => updateSkillRating(index, 'rating', rating)}
-                          className={`transition-all ${rating <= skill.rating ? 'text-amber-400' : 'text-slate-200'}`}
+                          className={`transition-all ${rating <= skill.rating ? 'text-amber-700' : 'text-slate-300'}`}
                         >
                           <Star size={20} fill={rating <= skill.rating ? 'currentColor' : 'none'} />
                         </button>
@@ -323,7 +324,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     value={skill.comment}
                     onChange={(e) => updateSkillRating(index, 'comment', e.target.value)}
                     placeholder="Add a comment about this skill..."
-                    className="w-full px-4 py-3 bg-white border-none rounded-xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-700 resize-none h-20 text-sm"
+                    className="field resize-none"
                   />
                 </div>
               ))}
@@ -335,18 +336,18 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Overall Self-Assessment</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Overall Self-Assessment</h3>
               <p className="text-slate-500 text-sm">Provide your overall rating and comments.</p>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">
+                <label className="label mb-1 block">
                   Overall Rating
                 </label>
                 <select
                   value={assessmentData.selfRating}
                   onChange={(e) => setAssessmentData(prev => ({ ...prev, selfRating: e.target.value }))}
-                  className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-700"
+                  className="field"
                 >
                   <option value="">Select rating...</option>
                   <option value="exceptional">Exceptional</option>
@@ -356,14 +357,14 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                 </select>
               </div>
               <div>
-                <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block">
+                <label className="label mb-1 block">
                   Self-Comment
                 </label>
                 <textarea
                   value={assessmentData.selfComment}
                   onChange={(e) => setAssessmentData(prev => ({ ...prev, selfComment: e.target.value }))}
                   placeholder="Share your overall thoughts about your performance..."
-                  className="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-slate-700 resize-none h-32"
+                  className="field resize-none"
                 />
               </div>
             </div>
@@ -374,26 +375,26 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800 mb-2">Development Goals</h3>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">Development Goals</h3>
               <p className="text-slate-500 text-sm">Set your goals for the next review period.</p>
             </div>
             <div className="space-y-4">
               {assessmentData.developmentGoals.map((goal, index) => (
-                <div key={index} className="bg-slate-50 p-5 rounded-2xl space-y-3">
+                <div key={index} className="bg-slate-50 p-4 rounded-lg space-y-3">
                   <div className="flex gap-3">
                     <input
                       type="text"
                       value={goal.title}
                       onChange={(e) => updateDevelopmentGoal(index, 'title', e.target.value)}
                       placeholder="Goal title..."
-                      className="flex-1 px-4 py-3 bg-white border-none rounded-xl outline-none font-bold text-slate-700"
+                      className="field flex-1"
                     />
                     {assessmentData.developmentGoals.length > 1 && (
                       <button
                         onClick={() => removeDevelopmentGoal(index)}
-                        className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-all"
+                        className="btn btn-ghost btn-icon btn-sm"
                       >
-                        <X size={18} />
+                        <X size={16} />
                       </button>
                     )}
                   </div>
@@ -401,7 +402,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     <select
                       value={goal.category}
                       onChange={(e) => updateDevelopmentGoal(index, 'category', e.target.value)}
-                      className="px-4 py-3 bg-white border-none rounded-xl outline-none font-bold text-slate-600 text-sm"
+                      className="field w-auto"
                     >
                       <option value="Technical">Technical</option>
                       <option value="Leadership">Leadership</option>
@@ -412,16 +413,16 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                       type="date"
                       value={goal.targetDate}
                       onChange={(e) => updateDevelopmentGoal(index, 'targetDate', e.target.value)}
-                      className="px-4 py-3 bg-white border-none rounded-xl outline-none font-bold text-slate-600 text-sm"
+                      className="field w-auto"
                     />
                   </div>
                 </div>
               ))}
               <button
                 onClick={addDevelopmentGoal}
-                className="flex items-center gap-2 text-indigo-600 font-bold text-sm hover:text-indigo-700 transition-colors"
+                className="btn-link"
               >
-                <Plus size={18} /> Add Development Goal
+                <Plus size={16} /> Add Development Goal
               </button>
             </div>
           </div>
@@ -442,33 +443,33 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+          className="absolute inset-0 bg-slate-900/40"
         />
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="relative bg-white w-full max-w-3xl rounded-[3rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative bg-white w-full max-w-3xl rounded-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
         >
-          <div className="p-8 bg-indigo-600 text-white flex justify-between items-start shrink-0">
+          <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
             <div>
-              <h2 className="text-2xl font-black mb-1">
+              <h2 className="text-xl font-semibold mb-1">
                 Self-Assessment: {cycleName}
               </h2>
-              <p className="text-indigo-100 text-sm font-medium">
+              <p className="text-indigo-600 text-sm font-medium">
                 Step {currentStep + 1} of {steps.length}
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+              className="btn btn-ghost btn-icon btn-sm"
             >
               <X size={20} />
             </button>
           </div>
 
           {/* Progress Steps */}
-          <div className="px-8 py-4 bg-slate-50 border-b border-slate-100 shrink-0">
+          <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 shrink-0">
             <div className="flex items-center justify-between">
               {steps.map((step, index) => (
                 <div
@@ -479,14 +480,14 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                       index <= currentStep
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-200 text-slate-400'
+                        : 'bg-slate-200 text-slate-500'
                     }`}
                   >
-                    {index < currentStep ? <CheckCircle2 size={18} /> : step.icon}
+                    {index < currentStep ? <CheckCircle2 size={16} /> : step.icon}
                   </div>
                   <span
-                    className={`text-xs font-black uppercase tracking-widest ${
-                      index <= currentStep ? 'text-indigo-600' : 'text-slate-400'
+                    className={`text-xs font-medium ${
+                      index <= currentStep ? 'text-indigo-600' : 'text-slate-500'
                     }`}
                   >
                     {step.title}
@@ -504,7 +505,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           </div>
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto p-8 scrollbar-hide">
+          <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
             <motion.div
               key={currentStep}
               initial={{ opacity: 0, x: 20 }}
@@ -517,34 +518,34 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="p-6 bg-slate-50 border-t border-slate-100 shrink-0 flex justify-between items-center">
+          <div className="p-6 bg-slate-50 border-t border-slate-200 shrink-0 flex justify-between items-center">
             <button
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
-              className="flex items-center gap-2 px-6 py-3 bg-white text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-secondary"
             >
-              <ChevronLeft size={18} /> Back
+              <ChevronLeft size={16} /> Back
             </button>
             <div className="flex gap-3">
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-50 transition-all"
+                className="btn btn-secondary"
               >
-                <Save size={18} /> Save Draft
+                <Save size={16} /> Save Draft
               </button>
               {currentStep === steps.length - 1 ? (
                 <button
                   onClick={handleSubmit}
-                  className="flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100"
+                  className="btn btn-primary"
                 >
-                  <Send size={18} /> Submit
+                  <Send size={16} /> Submit
                 </button>
               ) : (
                 <button
                   onClick={() => setCurrentStep(Math.min(steps.length - 1, currentStep + 1))}
-                  className="flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100"
+                  className="btn btn-primary"
                 >
-                  Next <ChevronRight size={18} />
+                  Next <ChevronRight size={16} />
                 </button>
               )}
             </div>

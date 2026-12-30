@@ -35,7 +35,7 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
   if (listLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader2 className="animate-spin text-indigo-600" size={40} />
+        <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
   }
@@ -44,8 +44,8 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-center p-6">
         <div>
-          <h1 className="text-2xl font-black text-slate-800 mb-2">Careers page not found</h1>
-          <p className="text-slate-500 font-medium">This company doesn't have a public careers page, or the link is incorrect.</p>
+          <h1 className="text-2xl font-semibold text-slate-900 mb-2">Careers page not found</h1>
+          <p className="mt-1 text-sm text-slate-500">This company doesn't have a public careers page, or the link is incorrect.</p>
         </div>
       </div>
     );
@@ -56,18 +56,18 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-100">
-        <div className="max-w-5xl mx-auto px-6 py-10 flex items-center gap-5">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-5xl mx-auto px-6 py-6 flex items-center gap-4">
           {logoUrl ? (
-            <img src={logoUrl} alt={company.name} className="w-14 h-14 rounded-2xl object-cover shadow-sm" />
+            <img src={logoUrl} alt={company.name} className="w-14 h-14 rounded-lg object-cover" />
           ) : (
-            <div className="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-              <Briefcase size={24} />
+            <div className="w-14 h-14 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+              <Briefcase size={20} />
             </div>
           )}
           <div>
-            <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Careers at</p>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter">{company.name}</h1>
+            <p className="text-xs font-medium text-indigo-600">Careers at</p>
+            <h1 className="text-2xl font-semibold text-slate-900">{company.name}</h1>
           </div>
         </div>
       </header>
@@ -77,46 +77,46 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
           <div>
             <button
               onClick={() => setSelectedId(null)}
-              className="flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-indigo-600 mb-8"
+              className="btn-link mb-6"
             >
               <ArrowLeft size={16} /> Back to all roles
             </button>
 
             {detailLoading ? (
-              <Loader2 className="animate-spin text-indigo-600" size={32} />
+              <Loader2 className="animate-spin text-indigo-600" size={24} />
             ) : (
-              <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-10">
-                <h2 className="text-3xl font-black text-slate-800 mb-3">{detailData.position.title}</h2>
-                <div className="flex flex-wrap gap-3 mb-8">
-                  <span className="px-4 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs font-black uppercase tracking-widest flex items-center gap-1">
-                    <Briefcase size={12} /> {detailData.position.department}
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
+                <h2 className="text-xl font-semibold text-slate-900 mb-3">{detailData.position.title}</h2>
+                <div className="flex flex-wrap gap-3 mb-6">
+                  <span className="px-4 py-2 bg-slate-50 text-slate-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                    <Briefcase size={16} /> {detailData.position.department}
                   </span>
-                  <span className="px-4 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs font-black uppercase tracking-widest flex items-center gap-1">
-                    <MapPin size={12} /> {detailData.position.location}
+                  <span className="px-4 py-2 bg-slate-50 text-slate-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                    <MapPin size={16} /> {detailData.position.location}
                   </span>
                   {detailData.position.employmentType && (
-                    <span className="px-4 py-1.5 bg-slate-50 text-slate-600 rounded-lg text-xs font-black uppercase tracking-widest">
+                    <span className="px-4 py-2 bg-slate-50 text-slate-600 rounded-lg text-xs font-medium">
                       {detailData.position.employmentType}
                     </span>
                   )}
                 </div>
 
                 {detailData.position.description ? (
-                  <p className="text-slate-600 leading-relaxed whitespace-pre-line mb-8">{detailData.position.description}</p>
+                  <p className="text-slate-600 whitespace-pre-line mb-6">{detailData.position.description}</p>
                 ) : (
-                  <p className="text-slate-400 italic mb-8">No description provided for this role yet.</p>
+                  <p className="text-slate-500 mb-6">No description provided for this role yet.</p>
                 )}
 
                 {detailData.position.requirements && (
                   <>
-                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Requirements</h3>
-                    <p className="text-slate-600 leading-relaxed whitespace-pre-line mb-10">{detailData.position.requirements}</p>
+                    <h3 className="text-sm font-semibold text-slate-500 mb-3">Requirements</h3>
+                    <p className="text-slate-600 whitespace-pre-line mb-6">{detailData.position.requirements}</p>
                   </>
                 )}
 
                 <button
                   onClick={() => setShowApply(true)}
-                  className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2"
+                  className="btn btn-primary"
                 >
                   Apply for this role <ArrowRight size={16} />
                 </button>
@@ -133,27 +133,26 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
           </div>
         ) : (
           <>
-            <h2 className="text-xl font-black text-slate-800 mb-8">
+            <h2 className="text-xl font-semibold text-slate-900 mb-6">
               {positions.length} Open Position{positions.length === 1 ? "" : "s"}
             </h2>
             {positions.length === 0 ? (
-              <p className="text-slate-400 font-medium">No open positions right now — check back soon.</p>
+              <p className="text-slate-500 font-medium">No open positions right now — check back soon.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {positions.map((p) => (
                   <motion.button
                     key={p.id}
-                    whileHover={{ y: -3 }}
                     onClick={() => setSelectedId(p.id)}
-                    className="text-left bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:border-indigo-300 transition-all"
+                    className="text-left bg-white p-6 rounded-xl border border-slate-200 hover:border-indigo-300 transition-all"
                   >
-                    <h3 className="text-lg font-black text-slate-800 mb-2">{p.title}</h3>
-                    <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
-                      <span className="flex items-center gap-1"><Briefcase size={12} /> {p.department}</span>
-                      <span className="flex items-center gap-1"><MapPin size={12} /> {p.location}</span>
+                    <h3 className="text-base font-semibold text-slate-900 mb-2">{p.title}</h3>
+                    <div className="flex flex-wrap gap-2 text-xs font-medium text-slate-500 mb-4">
+                      <span className="flex items-center gap-1"><Briefcase size={16} /> {p.department}</span>
+                      <span className="flex items-center gap-1"><MapPin size={16} /> {p.location}</span>
                     </div>
-                    <span className="text-indigo-600 text-xs font-black uppercase tracking-widest flex items-center gap-1">
-                      View role <ArrowRight size={14} />
+                    <span className="text-indigo-600 text-xs font-medium flex items-center gap-1">
+                      View role <ArrowRight size={16} />
                     </span>
                   </motion.button>
                 ))}

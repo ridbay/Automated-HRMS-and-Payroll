@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -6,11 +7,9 @@ import {
   Search,
   Plus,
   Briefcase,
-  ExternalLink,
   Calendar,
   Users,
   Clock,
-  Filter,
   ChevronRight,
   X,
   CheckCircle2,
@@ -21,8 +20,6 @@ import {
   MapPin,
   Send,
   AlertCircle,
-  PieChart as PieIcon,
-  BarChart as BarIcon,
   TrendingUp,
   ChevronLeft,
   ArrowRight,
@@ -32,35 +29,19 @@ import {
   Globe,
   Github,
   Linkedin,
-  MessageSquare,
   Trash2,
   List,
   LayoutGrid,
-  Check,
   History,
-  Share2,
   Zap,
   Rocket,
-  Building2,
-  Sparkles,
   Settings,
   User,
-  GripVertical,
-  CheckSquare,
   FilePlus,
-  UserCheck,
   ShieldCheck,
-  Timer,
-  BarChart3,
   Edit3,
-  ClipboardList,
   Trash,
-  BriefcaseBusiness,
-  FileUp,
-  FilterX,
-  Eye,
   Megaphone,
-  UserPlus,
   Wallet,
   LayoutTemplate,
 } from "lucide-react";
@@ -75,10 +56,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
 } from "recharts";
 import { Candidate, JobRequisition, Interview } from "../../types/index";
 import { useAuth } from "../../context/AuthContext";
@@ -110,6 +87,8 @@ import {
   useRecruitmentReport,
 } from "../../api/client";
 import { RecruitmentAnalyticsBody } from "./RecruitmentAnalytics";
+import { CHART_SERIES, CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { Avatar, StatStrip } from "../../components/ui";
 
 const daysAgoLabel = (dateStr?: string) => {
   if (!dateStr) return "Applied recently";
@@ -126,15 +105,10 @@ const openExternalUrl = (url?: string) => {
   window.open(href, "_blank", "noopener,noreferrer");
 };
 
-const Recruitment: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<
-    | "dashboard"
-    | "requisitions"
-    | "pipeline"
-    | "interviews"
-    | "offers"
-    | "analytics"
-  >("dashboard");
+type RecruitmentTab = "dashboard" | "requisitions" | "pipeline" | "interviews" | "offers" | "analytics";
+
+const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "dashboard" }) => {
+  const [activeTab, setActiveTab] = useState<RecruitmentTab>(initialTab);
   const [viewMode, setViewMode] = useState<"grid" | "list" | "kanban">("grid");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(
     null,
@@ -421,11 +395,11 @@ const Recruitment: React.FC = () => {
 
   const funnelData = useMemo(() => {
     const stages: { key: Candidate["status"]; name: string; fill: string }[] = [
-      { key: "applied", name: "Applied", fill: "#6366f1" },
-      { key: "screening", name: "Screening", fill: "#818cf8" },
-      { key: "interview", name: "Interview", fill: "#f59e0b" },
-      { key: "offer", name: "Offer", fill: "#10b981" },
-      { key: "hired", name: "Hired", fill: "#8b5cf6" },
+      { key: "applied", name: "Applied", fill: CHART.primary },
+      { key: "screening", name: "Screening", fill: CHART.primary },
+      { key: "interview", name: "Interview", fill: CHART.warning },
+      { key: "offer", name: "Offer", fill: CHART.positive },
+      { key: "hired", name: "Hired", fill: CHART.primary },
     ];
     return stages.map((s) => ({
       name: s.name,
@@ -694,16 +668,14 @@ const Recruitment: React.FC = () => {
   };
 
   const renderDashboard = () => (
-    <div className="space-y-10 pb-20">
+    <div className="space-y-6 pb-12">
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
-        {[
+      <StatStrip
+        items={[
           {
             label: "Open Positions",
             val: String(dashboardStats.openPositions),
             sub: `${dashboardStats.urgentOpen} Urgent`,
-            icon: <Briefcase />,
-            color: "indigo",
           },
           {
             label: "Total Applicants",
@@ -712,15 +684,11 @@ const Recruitment: React.FC = () => {
               dashboardStats.appliedThisMonth > 0
                 ? `+${dashboardStats.appliedThisMonth} this mo`
                 : "No new applicants",
-            icon: <Users />,
-            color: "emerald",
           },
           {
             label: "Interviews",
             val: String(dashboardStats.interviewsTotal),
             sub: `Today: ${dashboardStats.interviewsToday}`,
-            icon: <Calendar />,
-            color: "amber",
           },
           {
             label: "Offers Pending",
@@ -729,8 +697,6 @@ const Recruitment: React.FC = () => {
               dashboardStats.expiringSoon > 0
                 ? `${dashboardStats.expiringSoon} Expiring`
                 : "None expiring",
-            icon: <Zap />,
-            color: "rose",
           },
           {
             label: "Time to Hire",
@@ -742,58 +708,28 @@ const Recruitment: React.FC = () => {
               recruitmentReport?.summary?.avgDaysOpen != null
                 ? `Open Avg: ${recruitmentReport.summary.avgDaysOpen}d`
                 : "—",
-            icon: <Clock />,
-            color: "violet",
           },
           {
             label: "Conv. Rate",
             val: `${dashboardStats.conversionRate}%`,
             sub: `${dashboardStats.hiredCount} Hired`,
-            icon: <TrendingUp />,
-            color: "sky",
           },
-        ].map((m, i) => (
-          <motion.div
-            whileHover={{ y: -5 }}
-            key={i}
-            className="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm group"
-          >
-            <div
-              className={`w-10 h-10 bg-${m.color}-50 text-${m.color}-600 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
-            >
-              {m.icon}
-            </div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
-              {m.label}
-            </p>
-            <h4 className="text-2xl font-black text-slate-800 tracking-tighter tabular-nums">
-              {m.val}
-            </h4>
-            <p className="text-[10px] font-bold text-slate-400 mt-2">{m.sub}</p>
-          </motion.div>
-        ))}
-      </div>
+        ].map((s) => ({ label: s.label, value: s.val, hint: s.sub }))}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Analytics Funnel */}
-        <section className="lg:col-span-2 bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between mb-10">
+        <section className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-xl font-black text-slate-800">
-                Hiring Velocity Funnel
+              <h3 className="text-base font-semibold text-slate-900">
+                Candidates by stage
               </h3>
-              <p className="text-sm text-slate-400 font-medium">
-                Current candidate distribution by pipeline stage.
+              <p className="text-sm text-slate-500 font-medium">
+                Where candidates are now.
               </p>
             </div>
-            <div className="flex gap-2">
-              <button className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-[10px] font-black uppercase">
-                LinkedIn Source
-              </button>
-              <button className="px-4 py-2 bg-slate-50 text-slate-600 rounded-xl text-[10px] font-black uppercase">
-                Referrals
-              </button>
-            </div>
+            
           </div>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
@@ -805,7 +741,7 @@ const Recruitment: React.FC = () => {
                 <CartesianGrid
                   strokeDasharray="3 3"
                   horizontal={false}
-                  stroke="#f1f5f9"
+                  stroke={CHART.grid}
                 />
                 <XAxis type="number" hide />
                 <YAxis
@@ -813,17 +749,13 @@ const Recruitment: React.FC = () => {
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fontSize: 11, fontWeight: 800, fill: "#64748b" }}
+                  tick={axisTick}
                 />
                 <Tooltip
                   cursor={{ fill: "#f8fafc" }}
-                  contentStyle={{
-                    borderRadius: "16px",
-                    border: "none",
-                    boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
-                  }}
+                  contentStyle={tooltipStyle}
                 />
-                <Bar dataKey="value" radius={[0, 10, 10, 0]} barSize={40}>
+                <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>
                   {funnelData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.fill} />
                   ))}
@@ -834,13 +766,13 @@ const Recruitment: React.FC = () => {
         </section>
 
         {/* Source Breakdown */}
-        <section className="bg-white p-10 rounded-[3.5rem] border border-slate-200 shadow-sm flex flex-col">
-          <h3 className="text-xl font-black text-slate-800 mb-10">
-            Sourcing Effectiveness
+        <section className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col">
+          <h3 className="text-base font-semibold text-slate-900 mb-6">
+            Where candidates come from
           </h3>
           {sourceData.length === 0 ? (
             <div className="flex-1 flex items-center justify-center min-h-[250px] text-center">
-              <p className="text-xs font-black text-slate-300 uppercase tracking-widest">
+              <p className="text-xs font-medium text-slate-400">
                 No candidates yet
               </p>
             </div>
@@ -859,12 +791,12 @@ const Recruitment: React.FC = () => {
                       <Cell
                         key={`cell-${index}`}
                         fill={
-                          ["#6366f1", "#10b981", "#f59e0b", "#ef4444"][index % 4]
+                          CHART_SERIES[index % CHART_SERIES.length]
                         }
                       />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip contentStyle={tooltipStyle} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -876,19 +808,14 @@ const Recruitment: React.FC = () => {
                   <div
                     className="w-2 h-2 rounded-full"
                     style={{
-                      backgroundColor: [
-                        "#6366f1",
-                        "#10b981",
-                        "#f59e0b",
-                        "#ef4444",
-                      ][i],
+                      backgroundColor: CHART_SERIES[i % CHART_SERIES.length],
                     }}
                   />
-                  <span className="text-[11px] font-black text-slate-500 uppercase">
+                  <span className="text-xs font-medium text-slate-500">
                     {s.name}
                   </span>
                 </div>
-                <span className="text-sm font-black text-slate-800">
+                <span className="text-sm font-semibold text-slate-900">
                   {s.value}%
                 </span>
               </div>
@@ -914,39 +841,39 @@ const Recruitment: React.FC = () => {
   });
 
   const renderRequisitions = () => (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-6 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="flex gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex gap-1 bg-white p-1 rounded-xl border border-slate-200">
           <button
             onClick={() => setViewMode("grid")}
-            className={`p-2.5 rounded-xl transition-all ${viewMode === "grid" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-50"}`}
+            className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
-            <LayoutGrid size={18} />
+            <LayoutGrid size={16} />
           </button>
           <button
             onClick={() => setViewMode("list")}
-            className={`p-2.5 rounded-xl transition-all ${viewMode === "list" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-50"}`}
+            className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
-            <List size={18} />
+            <List size={16} />
           </button>
           <button
             onClick={() => setViewMode("kanban")}
-            className={`p-2.5 rounded-xl transition-all ${viewMode === "kanban" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:bg-slate-50"}`}
+            className={`p-2 rounded-lg transition-all ${viewMode === "kanban" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
-            <LayoutTemplate size={18} />
+            <LayoutTemplate size={16} />
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative group">
             <Search
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition-colors"
-              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-indigo-600 transition-colors"
+              size={16}
             />
             <input
               type="text"
               placeholder="Search REQs..."
-              className="pl-12 pr-6 py-3.5 bg-white border border-slate-200 rounded-[1.5rem] outline-none text-sm font-bold w-48 focus:w-64 focus:ring-4 focus:ring-indigo-500/10 transition-all shadow-sm"
+              className="field pl-12 w-48"
             />
           </div>
 
@@ -955,7 +882,7 @@ const Recruitment: React.FC = () => {
             onChange={(e) =>
               setReqFilters({ ...reqFilters, dept: e.target.value })
             }
-            className="pl-4 pr-10 py-3.5 bg-white border border-slate-200 rounded-[1.5rem] text-xs font-black uppercase tracking-widest text-slate-600 outline-none hover:border-indigo-300 transition-all shadow-sm cursor-pointer appearance-none"
+            className="field pr-12 w-auto"
             style={{ backgroundImage: "none" }}
           >
             <option value="All">All Depts</option>
@@ -971,7 +898,7 @@ const Recruitment: React.FC = () => {
             onChange={(e) =>
               setReqFilters({ ...reqFilters, prio: e.target.value })
             }
-            className="pl-4 pr-10 py-3.5 bg-white border border-slate-200 rounded-[1.5rem] text-xs font-black uppercase tracking-widest text-slate-600 outline-none hover:border-indigo-300 transition-all shadow-sm cursor-pointer appearance-none"
+            className="field pr-12 w-auto"
           >
             <option value="All">All Priority</option>
             <option value="High">High</option>
@@ -982,9 +909,9 @@ const Recruitment: React.FC = () => {
           {canManageRequisitions && (
             <button
               onClick={() => setShowJobPostingModal(true)}
-              className="px-6 py-3.5 bg-indigo-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2 hover:scale-105 active:scale-95 transition-all"
+              className="btn btn-primary"
             >
-              <FilePlus size={18} />{" "}
+              <FilePlus size={16} />{" "}
               <span className="hidden sm:inline">New Req</span>
             </button>
           )}
@@ -992,13 +919,13 @@ const Recruitment: React.FC = () => {
       </div>
 
       {requisitionsLoading ? (
-        <div className="p-20 text-center bg-white rounded-[3rem] border border-dashed border-slate-200">
-          <p className="text-xs font-black text-slate-400 uppercase tracking-widest">
+        <div className="p-6 text-center bg-white rounded-xl border border-dashed border-slate-200">
+          <p className="text-xs font-medium text-slate-500">
             Loading requisitions…
           </p>
         </div>
       ) : viewMode === "kanban" ? (
-        <div className="flex gap-6 overflow-x-auto pb-10 scrollbar-hide px-2">
+        <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide px-2">
           {["Pending Approval", "Open", "On Hold", "Filled", "Cancelled", "Rejected"].map((status) => {
             const statusColor =
               status === "Open"
@@ -1023,44 +950,43 @@ const Recruitment: React.FC = () => {
                     <span
                       className={`w-2 h-2 rounded-full bg-${statusColor}-500`}
                     />
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">
+                    <h3 className="text-sm font-semibold text-slate-900">
                       {status}
                     </h3>
                   </div>
-                  <span className="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black">
+                  <span className="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-semibold">
                     {items.length}
                   </span>
                 </div>
 
-                <div className="flex-1 space-y-4 min-h-[500px] p-2 bg-slate-50/50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                <div className="flex-1 space-y-4 min-h-[500px] p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
                   {items.map((req) => (
                     <motion.div
                       layoutId={req.id}
                       key={req.id}
-                      whileHover={{ y: -4 }}
-                      className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm group hover:border-indigo-400 transition-all relative overflow-hidden"
+                      className="bg-white p-6 rounded-xl border border-slate-200 group hover:border-indigo-400 transition-all relative overflow-hidden"
                     >
                       <div className="flex justify-between items-start mb-4">
                         <span
-                          className={`px-2 py-1 rounded-lg text-[8px] font-black uppercase ${req.priority === "High" ? "bg-rose-50 text-rose-600" : "bg-slate-50 text-slate-500"}`}
+                          className={`px-2 py-1 rounded-lg text-xs font-medium ${req.priority === "High" ? "bg-rose-50 text-rose-600" : "bg-slate-50 text-slate-500"}`}
                         >
-                          {req.priority}
+                          {humanize(req.priority)}
                         </span>
                         <button
                           onClick={() => {
                             setActiveJobId(req.id);
                             setActiveTab("pipeline");
                           }}
-                          className="text-slate-300 hover:text-indigo-600"
+                          className="text-slate-400 hover:text-indigo-600"
                           title="View pipeline"
                         >
                           <MoreHorizontal size={16} />
                         </button>
                       </div>
-                      <h4 className="text-sm font-black text-slate-800 mb-1">
+                      <h4 className="text-sm font-semibold text-slate-900 mb-1">
                         {req.title}
                       </h4>
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-6">
+                      <p className="text-xs font-medium text-slate-500 mb-6">
                         {req.department}
                       </p>
 
@@ -1073,7 +999,7 @@ const Recruitment: React.FC = () => {
                             />
                           ))}
                         </div>
-                        <span className="text-[9px] font-bold text-slate-400">
+                        <span className="text-xs font-medium text-slate-500">
                           +{" "}
                           {req.applicantsByStage.applied +
                             req.applicantsByStage.screening +
@@ -1082,39 +1008,36 @@ const Recruitment: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between pt-4 border-t border-slate-50">
+                      <div className="flex items-center justify-between pt-4 border-t border-slate-200">
                         <div className="flex items-center gap-2">
-                          <img
-                            src={req.managerAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(req.hiringManager || "Hiring Manager")}&background=6366f1&color=fff`}
-                            className="w-6 h-6 rounded-lg object-cover"
-                          />
-                          <span className="text-[9px] font-black text-slate-500">
+                          <Avatar name={req.hiringManager || "Hiring Manager"} src={req.managerAvatar} size="sm" />
+                          <span className="text-xs font-semibold text-slate-500">
                             {req.hiringManager.split(" ")[0]}
                           </span>
                         </div>
                         <span
-                          className={`text-[9px] font-black ${req.daysOpen > 30 ? "text-rose-500" : "text-emerald-500"}`}
+                          className={`text-xs font-semibold ${req.daysOpen > 30 ? "text-rose-600" : "text-emerald-700"}`}
                         >
                           {req.daysOpen}d
                         </span>
                       </div>
 
                       {status === "Pending Approval" && canManageRequisitions && (
-                        <div className="flex gap-2 mt-4 pt-4 border-t border-slate-50">
+                        <div className="flex gap-2 mt-4 pt-4 border-t border-slate-200">
                           <button
                             disabled={rejectRequisition.isPending}
                             onClick={() => {
                               const reason = window.prompt("Reason for rejecting this requisition? (optional)") || undefined;
                               rejectRequisition.mutate({ id: req.id, reason });
                             }}
-                            className="flex-1 py-2.5 bg-white border border-slate-200 text-rose-500 rounded-xl text-[9px] font-black uppercase tracking-widest hover:bg-rose-50 transition-colors disabled:opacity-50"
+                            className="btn btn-secondary flex-1"
                           >
                             Reject
                           </button>
                           <button
                             disabled={approveRequisition.isPending}
                             onClick={() => approveRequisition.mutate(req.id)}
-                            className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-[9px] font-black uppercase tracking-widest shadow-md hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                            className="btn btn-primary flex-1"
                           >
                             Approve
                           </button>
@@ -1122,14 +1045,14 @@ const Recruitment: React.FC = () => {
                       )}
 
                       {req.status === "Rejected" && req.rejectionReason && (
-                        <p className="mt-4 pt-4 border-t border-slate-50 text-[9px] font-bold text-rose-500 italic leading-relaxed">
+                        <p className="mt-4 pt-4 border-t border-slate-200 text-xs font-medium text-rose-600">
                           "{req.rejectionReason}"
                         </p>
                       )}
                     </motion.div>
                   ))}
                   {items.length === 0 && (
-                    <p className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest py-10">
+                    <p className="text-center text-xs font-medium text-slate-400 py-6">
                       Nothing here
                     </p>
                   )}
@@ -1139,64 +1062,58 @@ const Recruitment: React.FC = () => {
           })}
         </div>
       ) : viewMode === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredRequisitions.map((req) => (
             <motion.div
               key={req.id}
               layout
-              whileHover={{ y: -8 }}
-              className="bg-white rounded-[3.5rem] p-10 border border-slate-200 shadow-sm relative group overflow-hidden"
+              className="bg-white rounded-xl p-6 border border-slate-200 relative group overflow-hidden"
             >
-              <div
-                className={`absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity`}
-              >
-                <Briefcase size={120} strokeWidth={1} />
-              </div>
-              <div className="flex justify-between items-start mb-8">
+              <div className="flex justify-between items-start mb-6">
                 <span
-                  className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest ${
+                  className={`px-4 py-2 rounded-lg text-xs font-medium ${
                     req.priority === "High"
                       ? "bg-rose-50 text-rose-600"
                       : "bg-slate-50 text-slate-500"
                   }`}
                 >
-                  {req.priority} Priority
+                  {humanize(req.priority)} Priority
                 </span>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] font-black uppercase tracking-widest ${
+                    className={`text-xs font-medium ${
                       req.status === "Open"
-                        ? "text-emerald-500"
+                        ? "text-emerald-700"
                         : req.status === "Pending Approval"
-                          ? "text-sky-500"
+                          ? "text-indigo-600"
                           : req.status === "Rejected"
-                            ? "text-rose-500"
-                            : "text-amber-500"
+                            ? "text-rose-600"
+                            : "text-amber-700"
                     }`}
                   >
-                    {req.status}
+                    {humanize(req.status)}
                   </span>
                   <button
                     onClick={() => {
                       setActiveJobId(req.id);
                       setActiveTab("pipeline");
                     }}
-                    className="p-2 text-slate-300 hover:text-indigo-600 transition-colors"
+                    className="btn btn-ghost btn-icon btn-sm"
                     title="View pipeline"
                   >
                     <MoreHorizontal size={20} />
                   </button>
                 </div>
               </div>
-              <h3 className="text-2xl font-black text-slate-800 leading-tight mb-2 group-hover:text-indigo-600 transition-colors">
+              <h3 className="text-base font-semibold text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">
                 {req.title}
               </h3>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-10">
+              <p className="text-xs font-medium text-slate-500 mb-6">
                 {req.department} • {req.location}
               </p>
 
               {/* Pipeline Breakdown */}
-              <div className="grid grid-cols-5 gap-1.5 mb-10">
+              <div className="grid grid-cols-5 gap-2 mb-6">
                 {[
                   { l: "App", v: req.applicantsByStage.applied, c: "indigo" },
                   { l: "Scr", v: req.applicantsByStage.screening, c: "sky" },
@@ -1206,36 +1123,31 @@ const Recruitment: React.FC = () => {
                 ].map((s, i) => (
                   <div
                     key={i}
-                    className={`py-4 bg-${s.c}-50 rounded-2xl text-center border border-${s.c}-100/50`}
+                    className={`py-4 bg-${s.c}-50 rounded-lg text-center border border-${s.c}-100/50`}
                   >
-                    <p className="text-[8px] font-black text-slate-400 uppercase tracking-tighter mb-1">
+                    <p className="text-xs font-medium text-slate-500 mb-1">
                       {s.l}
                     </p>
-                    <p className={`text-lg font-black text-${s.c}-600`}>
+                    <p className={`text-base font-semibold text-${s.c}-600`}>
                       {s.v}
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="flex items-center justify-between pt-8 border-t border-slate-100">
+              <div className="flex items-center justify-between pt-6 border-t border-slate-200">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <img
-                      src={
-                        req.managerAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(req.hiringManager || "Hiring Manager")}&background=6366f1&color=fff`
-                      }
-                      className="w-8 h-8 rounded-lg object-cover shadow-md"
-                    />
-                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white shadow-sm" />
+                    <Avatar name={req.hiringManager || "Hiring Manager"} src={req.managerAvatar} size="sm" />
+                    <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" />
                   </div>
-                  <span className="text-[10px] font-black text-slate-600 uppercase">
+                  <span className="text-xs font-medium text-slate-600">
                     HM: {req.hiringManager}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] font-black uppercase ${req.daysOpen > 45 ? "text-rose-500" : "text-slate-400"}`}
+                    className={`text-xs font-medium ${req.daysOpen > 45 ? "text-rose-600" : "text-slate-500"}`}
                   >
                     {req.daysOpen}d Open
                   </span>
@@ -1244,140 +1156,135 @@ const Recruitment: React.FC = () => {
                       setActiveJobId(req.id);
                       setActiveTab("pipeline");
                     }}
-                    className="p-3 bg-slate-900 text-white rounded-xl shadow-xl hover:bg-indigo-600 transition-all"
+                    className="btn btn-primary btn-icon"
                   >
-                    <ChevronRight size={18} />
+                    <ChevronRight size={16} />
                   </button>
                 </div>
               </div>
 
               {req.status === "Pending Approval" && canManageRequisitions && (
-                <div className="flex gap-3 mt-6 pt-6 border-t border-slate-100">
+                <div className="flex gap-3 mt-6 pt-6 border-t border-slate-200">
                   <button
                     disabled={rejectRequisition.isPending}
                     onClick={() => {
                       const reason = window.prompt("Reason for rejecting this requisition? (optional)") || undefined;
                       rejectRequisition.mutate({ id: req.id, reason });
                     }}
-                    className="flex-1 py-3 bg-white border border-slate-200 text-rose-500 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-rose-50 transition-colors disabled:opacity-50"
+                    className="btn btn-secondary flex-1"
                   >
                     Reject
                   </button>
                   <button
                     disabled={approveRequisition.isPending}
                     onClick={() => approveRequisition.mutate(req.id)}
-                    className="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                    className="btn btn-primary flex-1"
                   >
                     Approve
                   </button>
                 </div>
               )}
               {req.status === "Rejected" && req.rejectionReason && (
-                <p className="mt-6 pt-6 border-t border-slate-100 text-xs font-bold text-rose-500 italic leading-relaxed">
+                <p className="mt-6 pt-6 border-t border-slate-200 text-xs font-medium text-rose-600">
                   "{req.rejectionReason}"
                 </p>
               )}
             </motion.div>
           ))}
           {filteredRequisitions.length === 0 && (
-            <div className="col-span-full p-16 text-center bg-white rounded-[3rem] border border-dashed border-slate-200">
-              <Briefcase className="mx-auto w-14 h-14 text-slate-300 mb-4" />
-              <h4 className="text-slate-400 font-bold uppercase tracking-widest text-sm">
+            <div className="col-span-full p-6 text-center bg-white rounded-xl border border-dashed border-slate-200">
+              <Briefcase className="mx-auto w-14 h-14 text-slate-400 mb-4" />
+              <h4 className="text-slate-500 font-semibold text-sm">
                 No requisitions yet
               </h4>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-[3rem] border border-slate-200 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <table className="w-full text-left">
-            <thead className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest border-b">
+            <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b">
               <tr>
-                <th className="px-10 py-6 w-12">
-                  <div className="w-4 h-4 border-2 border-slate-200 rounded" />
+                <th className="px-6 py-3 w-12">
+                  <div className="w-4 h-4 border-2 border-slate-200 rounded-sm" />
                 </th>
-                <th className="px-10 py-6">Requisition Info</th>
-                <th className="px-8 py-6">Manager</th>
-                <th className="px-8 py-6">Status</th>
-                <th className="px-8 py-6 text-center">Pipeline (Total)</th>
-                <th className="px-8 py-6">Priority</th>
-                <th className="px-8 py-6">Time Open</th>
-                <th className="px-10 py-6 text-right">Actions</th>
+                <th className="px-6 py-3">Requisition Info</th>
+                <th className="px-6 py-3">Manager</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3 text-center">Pipeline (Total)</th>
+                <th className="px-6 py-3">Priority</th>
+                <th className="px-6 py-3">Time Open</th>
+                <th className="px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-slate-200">
               {filteredRequisitions.map((req) => (
                 <tr
                   key={req.id}
                   className="group hover:bg-slate-50/30 transition-all"
                 >
-                  <td className="px-10 py-5">
-                    <div className="w-4 h-4 border-2 border-slate-200 rounded group-hover:border-indigo-400" />
+                  <td className="px-6 py-3">
+                    <div className="w-4 h-4 border-2 border-slate-200 rounded-sm group-hover:border-indigo-400" />
                   </td>
-                  <td className="px-10 py-5">
+                  <td className="px-6 py-3">
                     <div>
-                      <p className="text-sm font-black text-slate-800 uppercase tracking-tight">
+                      <p className="text-sm font-medium text-slate-900">
                         {req.title}
                       </p>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                      <p className="text-xs text-slate-500 font-medium">
                         {req.id} • {req.location}
                       </p>
                     </div>
                   </td>
-                  <td className="px-8 py-5">
+                  <td className="px-6 py-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={
-                          req.managerAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(req.hiringManager || "Hiring Manager")}&background=6366f1&color=fff`
-                        }
-                        className="w-8 h-8 rounded-lg"
-                      />
-                      <span className="text-xs font-bold text-slate-700">
+                      <Avatar name={req.hiringManager || "Hiring Manager"} src={req.managerAvatar} size="sm" />
+                      <span className="text-xs font-medium text-slate-700">
                         {req.hiringManager}
                       </span>
                     </div>
                   </td>
-                  <td className="px-8 py-5">
+                  <td className="px-6 py-3">
                     <span
-                      className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase ${
+                      className={`px-3 py-1 rounded-lg text-xs font-medium ${
                         req.status === "Open"
-                          ? "bg-emerald-50 text-emerald-600"
+                          ? "bg-emerald-50 text-emerald-700"
                           : req.status === "Pending Approval"
-                            ? "bg-sky-50 text-sky-600"
+                            ? "bg-indigo-50 text-indigo-600"
                             : req.status === "Rejected"
                               ? "bg-rose-50 text-rose-600"
-                              : "bg-amber-50 text-amber-600"
+                              : "bg-amber-50 text-amber-700"
                       }`}
                     >
-                      {req.status}
+                      {humanize(req.status)}
                     </span>
                   </td>
-                  <td className="px-8 py-5 text-center">
+                  <td className="px-6 py-3 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      <span className="text-sm font-black text-indigo-600">
+                      <span className="text-sm font-semibold text-indigo-600">
                         {req.applicantsByStage.applied +
                           req.applicantsByStage.screening +
                           req.applicantsByStage.interview +
                           req.applicantsByStage.offer}
                       </span>
-                      <Users size={12} className="text-slate-300" />
+                      <Users size={16} className="text-slate-400" />
                     </div>
                   </td>
-                  <td className="px-8 py-5">
+                  <td className="px-6 py-3">
                     <span
-                      className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase ${req.priority === "High" ? "bg-rose-50 text-rose-600" : "bg-slate-100 text-slate-500"}`}
+                      className={`px-3 py-1 rounded-lg text-xs font-medium ${req.priority === "High" ? "bg-rose-50 text-rose-600" : "bg-slate-100 text-slate-500"}`}
                     >
-                      {req.priority}
+                      {humanize(req.priority)}
                     </span>
                   </td>
-                  <td className="px-8 py-5">
+                  <td className="px-6 py-3">
                     <span
-                      className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase ${req.daysOpen > 30 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"}`}
+                      className={`px-3 py-1 rounded-lg text-xs font-medium ${req.daysOpen > 30 ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-700"}`}
                     >
                       {req.daysOpen} Days
                     </span>
                   </td>
-                  <td className="px-10 py-5 text-right">
+                  <td className="px-6 py-3 text-right">
                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
                       {req.status === "Pending Approval" && canManageRequisitions && (
                         <>
@@ -1387,14 +1294,14 @@ const Recruitment: React.FC = () => {
                               const reason = window.prompt("Reason for rejecting this requisition? (optional)") || undefined;
                               rejectRequisition.mutate({ id: req.id, reason });
                             }}
-                            className="px-3 py-3 bg-white border rounded-xl text-rose-500 hover:bg-rose-50 shadow-sm text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                            className="btn btn-danger-quiet"
                           >
                             Reject
                           </button>
                           <button
                             disabled={approveRequisition.isPending}
                             onClick={() => approveRequisition.mutate(req.id)}
-                            className="px-3 py-3 bg-indigo-600 text-white rounded-xl shadow-sm text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                            className="btn btn-primary"
                           >
                             Approve
                           </button>
@@ -1407,7 +1314,7 @@ const Recruitment: React.FC = () => {
                               deleteRequisitionMutation.mutate(req.id);
                             }
                           }}
-                          className="p-3 bg-white border rounded-xl text-slate-400 hover:text-rose-600 shadow-sm"
+                          className="btn btn-ghost btn-icon btn-sm"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -1417,7 +1324,7 @@ const Recruitment: React.FC = () => {
                           setActiveJobId(req.id);
                           setActiveTab("pipeline");
                         }}
-                        className="p-3 bg-white border rounded-xl text-slate-400 hover:text-indigo-600 shadow-sm"
+                        className="btn btn-ghost btn-icon btn-sm"
                       >
                         <ChevronRight size={16} />
                       </button>
@@ -1427,7 +1334,7 @@ const Recruitment: React.FC = () => {
               ))}
               {filteredRequisitions.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-10 py-16 text-center text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                  <td colSpan={7} className="px-6 py-12 text-center text-xs font-medium text-slate-400">
                     No requisitions yet
                   </td>
                 </tr>
@@ -1450,24 +1357,24 @@ const Recruitment: React.FC = () => {
     ];
 
     return (
-      <div className="space-y-10 pb-20 overflow-x-hidden">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-8 rounded-[3.5rem] border border-slate-200 shadow-sm">
+      <div className="space-y-6 pb-12 overflow-x-hidden">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-6 rounded-xl border border-slate-200">
           <div className="flex items-center gap-6">
-            <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-[1.8rem] flex items-center justify-center shadow-inner">
-              <Briefcase size={28} />
+            <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+              <Briefcase size={24} />
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
+              <p className="text-xs font-medium text-slate-500 mb-1">
                 Active Pipeline
               </p>
               <div className="flex items-center gap-3">
                 <select
                   value={currentJob?.id || ""}
                   onChange={(e) => setActiveJobId(e.target.value)}
-                  className="text-2xl font-black text-slate-800 bg-transparent border-none p-0 focus:ring-0 cursor-pointer"
+                  className="text-2xl font-semibold text-slate-900 bg-transparent border-none p-0 cursor-pointer"
                 >
                   {requisitions.map((r) => (
-                    <option key={r.id} value={r.id} className="text-sm font-bold">
+                    <option key={r.id} value={r.id} className="text-sm font-medium">
                       {r.title}
                     </option>
                   ))}
@@ -1478,14 +1385,10 @@ const Recruitment: React.FC = () => {
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
               {teamMembers.map((m) => (
-                <img
-                  key={m.id}
-                  src={m.avatar}
-                  className="w-10 h-10 rounded-2xl border-4 border-white shadow-md ring-1 ring-slate-100"
-                />
+                <Avatar key={m.id} name={m.name} src={m.avatar} />
               ))}
               {directory.length > teamMembers.length && (
-                <div className="w-10 h-10 bg-indigo-600 rounded-2xl border-4 border-white shadow-md flex items-center justify-center text-white text-[10px] font-black">
+                <div className="w-10 h-10 bg-indigo-600 rounded-lg border-4 border-white flex items-center justify-center text-white text-xs font-semibold">
                   +{directory.length - teamMembers.length}
                 </div>
               )}
@@ -1498,7 +1401,7 @@ const Recruitment: React.FC = () => {
             ? candidates.filter((c: Candidate) => c.requisitionId === currentJob.id)
             : candidates;
           return (
-            <div className="flex gap-6 overflow-x-auto pb-10 scrollbar-hide px-2">
+            <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide px-2">
               {columns.map((col) => (
                 <div key={col.id} className="shrink-0 w-80 flex flex-col gap-6">
                   <div className="flex justify-between items-center px-4">
@@ -1506,16 +1409,16 @@ const Recruitment: React.FC = () => {
                       <span
                         className={`w-2 h-2 rounded-full bg-${col.color}-500`}
                       />
-                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">
+                      <h3 className="text-sm font-semibold text-slate-900">
                         {col.label}
                       </h3>
                     </div>
-                    <span className="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-black">
+                    <span className="px-2 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-semibold">
                       {pipelineCandidates.filter((c: Candidate) => c.status === col.id).length}
                     </span>
                   </div>
 
-                  <div className="flex-1 space-y-4 min-h-[600px] p-2 bg-slate-50/50 rounded-[2.5rem] border-2 border-dashed border-slate-100">
+                  <div className="flex-1 space-y-4 min-h-[600px] p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
                     {pipelineCandidates
                       .filter((c: Candidate) => c.status === col.id)
                       .map((cand: Candidate) => (
@@ -1551,47 +1454,41 @@ const Recruitment: React.FC = () => {
                       boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.25)",
                     }}
                     onClick={() => setSelectedCandidate(cand)}
-                    className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm cursor-grab active:cursor-grabbing group hover:border-indigo-400 transition-all relative overflow-hidden"
+                    className="bg-white p-6 rounded-xl border border-slate-200 cursor-grab active:cursor-grabbing group hover:border-indigo-400 transition-all relative overflow-hidden"
                   >
                     <div
-                      className={`absolute top-0 right-0 w-12 h-12 bg-${col.color}-50 rounded-bl-3xl -mr-6 -mt-6 group-hover:scale-150 transition-transform`}
+                      className={`absolute top-0 right-0 w-12 h-12 bg-${col.color}-50 rounded-bl-xl -mr-6 -mt-6 transition-transform`}
                     />
                     <div className="flex items-center gap-4 mb-6">
                       <div className="relative">
-                        <img
-                          src={
-                            cand.avatar ||
-                            `https://ui-avatars.com/api/?name=${cand.name}`
-                          }
-                          className="w-12 h-12 rounded-xl object-cover shadow-lg pointer-events-none"
-                        />
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-lg flex items-center justify-center shadow-md">
+                        <Avatar name={cand.name} src={cand.avatar} />
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-lg flex items-center justify-center">
                           <Star
-                            size={10}
-                            fill="#f59e0b"
-                            className="text-amber-500"
+                            size={16}
+                            fill={CHART.warning}
+                            className="text-amber-700"
                           />
                         </div>
                       </div>
                       <div>
-                        <h4 className="text-sm font-black text-slate-800 leading-none group-hover:text-indigo-600 transition-colors pointer-events-none">
+                        <h4 className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors pointer-events-none">
                           {cand.name}
                         </h4>
-                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1 pointer-events-none">
+                        <p className="text-xs text-slate-500 font-medium mt-1 pointer-events-none">
                           {daysAgoLabel(cand.appliedDate)}
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-4 pointer-events-none">
-                      <p className="text-xs font-bold text-slate-600 truncate">
+                      <p className="text-xs font-medium text-slate-600 truncate">
                         {cand.currentTitle}
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {cand.skills.slice(0, 3).map((s) => (
                           <span
                             key={s}
-                            className="px-2 py-0.5 bg-slate-50 text-slate-400 text-[8px] font-black uppercase rounded tracking-tighter"
+                            className="px-2 py-1 bg-slate-50 text-slate-500 text-xs font-medium rounded-sm"
                           >
                             {s}
                           </span>
@@ -1599,12 +1496,12 @@ const Recruitment: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-6 mt-6 border-t border-slate-50">
-                      <div className="flex items-center gap-1.5 pointer-events-none">
+                    <div className="flex items-center justify-between pt-6 mt-6 border-t border-slate-200">
+                      <div className="flex items-center gap-2 pointer-events-none">
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${(cand.experienceYears || 0) > 5 ? "bg-indigo-500" : "bg-slate-300"}`}
                         />
-                        <span className="text-[9px] font-black text-slate-400 uppercase">
+                        <span className="text-xs font-medium text-slate-500">
                           {cand.source}
                         </span>
                       </div>
@@ -1616,18 +1513,18 @@ const Recruitment: React.FC = () => {
                           onClick={() => {
                             window.location.href = `mailto:${cand.email}`;
                           }}
-                          className="p-2 bg-slate-50 text-slate-300 group-hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-all"
+                          className="btn btn-ghost btn-icon btn-sm"
                           title={`Email ${cand.name}`}
                         >
-                          <Mail size={12} />
+                          <Mail size={16} />
                         </button>
                         <button
                           onClick={() => advanceCandidateStage(cand)}
                           disabled={cand.status === "hired" || cand.status === "rejected"}
-                          className="p-2 bg-slate-50 text-slate-300 group-hover:text-amber-500 rounded-lg hover:bg-amber-50 transition-all disabled:opacity-30 disabled:pointer-events-none"
+                          className="btn btn-ghost btn-icon btn-sm"
                           title="Advance to next stage"
                         >
-                          <ArrowRight size={12} />
+                          <ArrowRight size={16} />
                         </button>
                       </div>
                     </div>
@@ -1636,11 +1533,11 @@ const Recruitment: React.FC = () => {
                 {col.id === "applied" && (
                   <button
                     onClick={openAddCandidateModal}
-                    className="w-full py-6 border-2 border-dashed border-slate-200 text-slate-300 hover:border-indigo-200 hover:text-indigo-600 rounded-[2rem] font-black text-[10px] uppercase tracking-widest transition-all flex flex-col items-center justify-center gap-2 group"
+                    className="w-full py-6 border-2 border-dashed border-slate-200 text-slate-400 hover:border-indigo-200 hover:text-indigo-600 rounded-xl font-medium text-xs transition-all flex flex-col items-center justify-center gap-2 group"
                   >
                     <Plus
                       size={20}
-                      className="group-hover:scale-110 transition-transform"
+                      className="transition-transform"
                     />
                     Add Candidate
                   </button>
@@ -1656,30 +1553,30 @@ const Recruitment: React.FC = () => {
   };
 
   const renderOffers = () => (
-    <div className="space-y-10 pb-20">
+    <div className="space-y-6 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tighter uppercase">
+          <h2 className="text-xl font-semibold text-slate-900">
             Offer Ledger
           </h2>
-          <p className="text-sm text-slate-500 font-medium italic">
+          <p className="text-sm text-slate-500 font-medium">
             Tracking extensions, negotiations, and formal sign-offs.
           </p>
         </div>
         <button
           onClick={openOfferModal}
-          className="px-8 py-3.5 bg-indigo-600 text-white rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 flex items-center gap-2"
+          className="btn btn-primary"
         >
-          <Plus size={18} /> Generate Offer Letter
+          <Plus size={16} /> Generate Offer Letter
         </button>
       </div>
 
       {offers.length === 0 ? (
-        <div className="py-24 text-center text-slate-400 font-bold text-sm">
+        <div className="py-12 text-center text-slate-500 font-medium text-sm">
           No offers yet. Move a candidate to the pipeline and generate one.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {offers.map((offer: any) => {
             const candidate = candidatesById.get(offer.candidateId);
             const color =
@@ -1687,50 +1584,49 @@ const Recruitment: React.FC = () => {
             return (
               <motion.div
                 key={offer.id}
-                whileHover={{ y: -5 }}
-                className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden group"
+                className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group"
               >
                 <div
-                  className={`absolute top-0 right-0 w-16 h-16 bg-${color}-50 rounded-full -mr-6 -mt-6 group-hover:scale-110 transition-transform`}
+                  className={`absolute top-0 right-0 w-16 h-16 bg-${color}-50 rounded-full -mr-6 -mt-6 transition-transform`}
                 />
-                <div className="flex justify-between items-start mb-8">
-                  <div className="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner">
-                    <Zap size={28} className={`text-${color}-500`} fill="currentColor" />
+                <div className="flex justify-between items-start mb-6">
+                  <div className="w-14 h-14 bg-slate-50 rounded-lg flex items-center justify-center">
+                    <Zap size={24} className={`text-${color}-500`} fill="currentColor" />
                   </div>
                   <span
-                    className={`px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border ${
+                    className={`px-4 py-2 rounded-lg text-xs font-medium border ${
                       offer.status === "accepted"
-                        ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                        : "bg-slate-50 text-slate-500 border-slate-100"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        : "bg-slate-50 text-slate-500 border-slate-200"
                     }`}
                   >
-                    {offer.status.replace("_", " ")}
+                    {humanize(offer.status)}
                   </span>
                 </div>
-                <h3 className="text-xl font-black text-slate-800 mb-1">{candidate?.name || "Unknown candidate"}</h3>
-                <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-6">{offer.title}</p>
+                <h3 className="text-base font-semibold text-slate-900 mb-1">{candidate?.name || "Unknown candidate"}</h3>
+                <p className="text-xs font-medium text-indigo-600 mb-6">{offer.title}</p>
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center text-xs font-bold">
-                    <span className="text-slate-400 uppercase">Annual Package</span>
-                    <span className="text-slate-800">{formatCurrency(offer.salary)}</span>
+                  <div className="flex justify-between items-center text-xs font-medium">
+                    <span className="text-slate-500">Annual Package</span>
+                    <span className="text-slate-900">{formatCurrency(offer.salary)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-xs font-bold">
-                    <span className="text-slate-400 uppercase">Expires</span>
-                    <span className="font-black text-slate-800">{offer.expiryDate || "—"}</span>
+                  <div className="flex justify-between items-center text-xs font-medium">
+                    <span className="text-slate-500">Expires</span>
+                    <span className="font-semibold text-slate-900">{offer.expiryDate || "—"}</span>
                   </div>
                 </div>
-                <div className="flex gap-2 mt-10">
+                <div className="flex gap-2 mt-6">
                   {offer.status === "sent" ? (
                     <>
                       <button
                         onClick={() => respondToOffer.mutate({ id: offer.id, decision: "accepted" })}
-                        className="flex-1 py-4 bg-emerald-50 text-emerald-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-emerald-600 hover:text-white transition-all shadow-sm"
+                        className="btn btn-secondary flex-1"
                       >
                         Mark Accepted
                       </button>
                       <button
                         onClick={() => respondToOffer.mutate({ id: offer.id, decision: "declined" })}
-                        className="flex-1 py-4 bg-slate-50 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all shadow-sm"
+                        className="btn btn-secondary flex-1"
                       >
                         Mark Declined
                       </button>
@@ -1738,7 +1634,7 @@ const Recruitment: React.FC = () => {
                   ) : (
                     <button
                       onClick={() => candidate && setSelectedCandidate(candidate)}
-                      className="flex-1 py-4 bg-slate-50 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-600 hover:text-white transition-all shadow-sm"
+                      className="btn btn-secondary flex-1"
                     >
                       View Candidate
                     </button>
@@ -1753,70 +1649,51 @@ const Recruitment: React.FC = () => {
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {/* Recruiter Master Header */}
-      <div className="flex flex-col lg:flex-row gap-8 justify-between items-start lg:items-center">
+      <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
         <div className="flex items-center gap-6">
-          <div className="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center shadow-2xl shadow-indigo-100 group">
-            <Rocket
-              size={28}
-              fill="currentColor"
-              className="group-hover:scale-110 transition-transform"
-            />
-          </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter uppercase">
-              Recruitment OS
+            <h1 className="text-2xl font-semibold text-slate-900">
+              Recruitment
             </h1>
-            <p className="text-slate-500 font-medium">
-              {dashboardStats.totalApplicants > 0 ? (
-                <>
-                  Candidate conversion rate is currently at{" "}
-                  <b className="text-emerald-500">
-                    {dashboardStats.conversionRate}%
-                  </b>
-                  .
-                </>
-              ) : (
-                "No candidate pipeline activity yet."
-              )}
+            <p className="mt-1 text-sm text-slate-500">
+              {dashboardStats.totalApplicants > 0
+                ? `${dashboardStats.totalApplicants} applicants, ${dashboardStats.hiredCount} hired`
+                : "No applicants yet."}
             </p>
           </div>
         </div>
 
-        <div className="flex bg-white p-2 rounded-[2.5rem] border border-slate-200 shadow-sm w-full lg:w-auto overflow-x-auto scrollbar-hide">
+        <div className="tabs">
           {[
             {
               id: "dashboard",
-              name: "Dashboard",
-              icon: <LayoutPanelLeft size={18} />,
+              name: "Overview",
+              icon: <LayoutPanelLeft size={16} />,
             },
             {
               id: "requisitions",
-              name: "Open Jobs",
-              icon: <Briefcase size={18} />,
+              name: "Open positions",
+              icon: <Briefcase size={16} />,
             },
-            { id: "pipeline", name: "Kanban", icon: <LayoutGrid size={18} /> },
+            { id: "pipeline", name: "Pipeline", icon: <LayoutGrid size={16} /> },
             {
               id: "interviews",
               name: "Interviews",
-              icon: <Calendar size={18} />,
+              icon: <Calendar size={16} />,
             },
-            { id: "offers", name: "Offers", icon: <Award size={18} /> },
+            { id: "offers", name: "Offers", icon: <Award size={16} /> },
             {
               id: "analytics",
-              name: "Intelligence",
-              icon: <TrendingUp size={18} />,
+              name: "Analytics",
+              icon: <TrendingUp size={16} />,
             },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 lg:flex-none flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100"
-                  : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-              }`}
+              className={`tab ${activeTab === tab.id ? "tab-active" : ""}`}
             >
               {tab.icon} {tab.name}
             </button>
@@ -1838,25 +1715,25 @@ const Recruitment: React.FC = () => {
           {activeTab === "offers" && renderOffers()}
           {activeTab === "analytics" && <RecruitmentAnalyticsBody />}
           {activeTab === "interviews" && (
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
-              <div className="lg:col-span-3 bg-white p-12 rounded-[4rem] border border-slate-200 shadow-sm">
-                <div className="flex items-center justify-between mb-12">
-                  <h3 className="text-2xl font-black text-slate-800">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              <div className="lg:col-span-3 bg-white p-6 rounded-xl border border-slate-200">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-base font-semibold text-slate-900">
                     Global Interview Calendar
                   </h3>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
-                      className="p-3 bg-slate-50 text-slate-400 rounded-xl hover:bg-slate-100 transition-colors"
+                      className="btn btn-ghost btn-icon btn-sm"
                     >
                       <ChevronLeft size={20} />
                     </button>
-                    <span className="px-8 py-3 bg-slate-900 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg">
+                    <span className="px-6 py-3 bg-slate-900 text-white rounded-lg font-medium text-xs">
                       {calendarCursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                     </span>
                     <button
                       onClick={() => setCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
-                      className="p-3 bg-slate-50 text-slate-400 rounded-xl hover:bg-slate-100 transition-colors"
+                      className="btn btn-ghost btn-icon btn-sm"
                     >
                       <ChevronRight size={20} />
                     </button>
@@ -1867,7 +1744,7 @@ const Recruitment: React.FC = () => {
                     (d) => (
                       <div
                         key={d}
-                        className="text-center text-[10px] font-black text-slate-300 uppercase tracking-widest pb-4"
+                        className="text-center text-xs font-medium text-slate-400 pb-4"
                       >
                         {d}
                       </div>
@@ -1880,24 +1757,24 @@ const Recruitment: React.FC = () => {
                       <div
                         key={i}
                         onClick={() => day.iso && setSelectedCalendarDay(isSelected ? null : day.iso)}
-                        className={`h-24 rounded-2xl border flex flex-col p-3 transition-all relative group ${
+                        className={`h-24 rounded-xl border flex flex-col p-3 transition-all relative group ${
                           !day.iso
                             ? "border-transparent"
                             : isSelected
-                              ? "border-indigo-600 bg-indigo-50 ring-4 ring-indigo-500/10 shadow-xl cursor-pointer"
+                              ? "border-indigo-600 bg-indigo-50 ring-4 ring-indigo-500/10 cursor-pointer"
                               : isToday
-                                ? "border-indigo-600 bg-indigo-50/20 ring-4 ring-indigo-500/5 shadow-xl cursor-pointer"
-                                : "border-slate-100 hover:bg-slate-50 cursor-pointer"
+                                ? "border-indigo-600 bg-indigo-50/20 ring-4 ring-indigo-500/5 cursor-pointer"
+                                : "border-slate-200 hover:bg-slate-50 cursor-pointer"
                         }`}
                       >
                         {day.date && (
                           <>
-                            <span className="text-xs font-black text-slate-400">
+                            <span className="text-xs font-semibold text-slate-500">
                               {day.date.getDate()}
                             </span>
                             {day.interviewCount > 0 && (
                               <div className="mt-auto space-y-1">
-                                <div className="px-2 py-1 bg-indigo-600 text-white rounded-lg text-[8px] font-black uppercase truncate shadow-sm">
+                                <div className="px-2 py-1 bg-indigo-600 text-white rounded-lg text-xs font-medium truncate">
                                   Interview ({day.interviewCount})
                                 </div>
                               </div>
@@ -1909,10 +1786,9 @@ const Recruitment: React.FC = () => {
                   })}
                 </div>
               </div>
-              <div className="space-y-10">
-                <section className="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl relative overflow-hidden">
-                  <Clock className="absolute -bottom-8 -right-8 w-40 h-40 text-indigo-500/10 rotate-12" />
-                  <h4 className="text-xl font-black mb-8 text-indigo-400 flex items-center gap-3">
+              <div className="space-y-6">
+                <section className="card p-6 relative text-slate-900">
+                  <h4 className="text-base font-semibold mb-6 text-indigo-600 flex items-center gap-3">
                     <Video size={20} />{" "}
                     {selectedCalendarDay
                       ? new Date(selectedCalendarDay).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -1920,34 +1796,34 @@ const Recruitment: React.FC = () => {
                   </h4>
                   <div className="space-y-6">
                     {calendarPanelInterviews.length === 0 && (
-                      <p className="text-xs text-white/40 font-bold">
+                      <p className="text-xs text-slate-500 font-medium">
                         {selectedCalendarDay ? "No interviews on this day." : "No interviews scheduled yet."}
                       </p>
                     )}
                     {calendarPanelInterviews.map((it: Interview) => (
                       <div
                         key={it.id}
-                        className="p-6 bg-white/5 border border-white/10 rounded-3xl backdrop-blur-sm group hover:bg-white/10 transition-all cursor-pointer"
+                        className="p-6 bg-slate-50 border border-slate-200 rounded-xl group hover:bg-slate-50 transition-all cursor-pointer"
                         onClick={() => {
                           const c = candidatesById.get(it.candidateId);
                           if (c) setSelectedCandidate(c);
                         }}
                       >
-                        <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">
-                          {it.stage} Round
+                        <p className="text-xs font-medium text-indigo-600 mb-1">
+                          {humanize(it.stage)} Round
                         </p>
-                        <p className="text-sm font-black mb-6">
+                        <p className="text-sm font-semibold mb-6">
                           {candidatesById.get(it.candidateId)?.name || "Candidate"}
                         </p>
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <Clock size={12} className="text-slate-400" />
-                            <span className="text-[10px] font-bold text-slate-400 uppercase">
+                            <Clock size={16} className="text-slate-500" />
+                            <span className="text-xs font-medium text-slate-500">
                               {it.dateTime ? new Date(it.dateTime).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : "TBD"}
                             </span>
                           </div>
-                          <button className="p-2 bg-indigo-600 text-white rounded-lg group-hover:scale-110 transition-transform">
-                            <ArrowRight size={14} />
+                          <button className="btn btn-primary btn-icon">
+                            <ArrowRight size={16} />
                           </button>
                         </div>
                       </div>
@@ -1955,7 +1831,7 @@ const Recruitment: React.FC = () => {
                   </div>
                   <button
                     onClick={openScheduleModal}
-                    className="w-full mt-10 py-5 bg-indigo-600 text-white rounded-[1.8rem] font-black text-[10px] uppercase tracking-widest shadow-xl flex items-center justify-center gap-3 hover:scale-105 active:scale-95 transition-all"
+                    className="btn btn-primary w-full mt-6"
                   >
                     <Plus size={16} /> New Interview
                   </button>
@@ -1975,44 +1851,38 @@ const Recruitment: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedCandidate(null)}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 200 }}
-              className="absolute right-0 top-0 h-full w-full max-w-4xl bg-white shadow-2xl flex flex-col"
+              className="absolute right-0 top-0 h-full w-full max-w-4xl bg-white shadow-xl flex flex-col"
             >
-              <div className="p-10 bg-slate-50 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-6">
                   <div className="relative">
-                    <img
-                      src={
-                        candidateDetail.avatar ||
-                        `https://ui-avatars.com/api/?name=${candidateDetail.name}`
-                      }
-                      className="w-24 h-24 rounded-[2.5rem] object-cover border-8 border-white shadow-2xl"
-                    />
-                    <div className="absolute -bottom-1 -right-1 w-10 h-10 bg-white rounded-2xl flex items-center justify-center shadow-lg border-2 border-indigo-50 ring-4 ring-white">
-                      <span className="text-[10px] font-black text-indigo-600">
+                    <Avatar name={candidateDetail.name} src={candidateDetail.avatar} size="lg" />
+                    <div className="absolute -bottom-1 -right-1 w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-lg border-2 border-indigo-50 ring-4 ring-white">
+                      <span className="text-xs font-semibold text-indigo-600">
                         {candidateDetail.rating}
                       </span>
                     </div>
                   </div>
                   <div>
-                    <h2 className="text-3xl font-black text-slate-800 tracking-tighter">
+                    <h2 className="text-xl font-semibold text-slate-900">
                       {candidateDetail.name}
                     </h2>
-                    <p className="text-sm font-black text-indigo-600 uppercase tracking-[0.2em]">
+                    <p className="text-sm font-medium text-indigo-600">
                       {candidateDetail.currentTitle} •{" "}
                       {candidateDetail.experienceYears || 0}y Experience
                     </p>
                     <div className="flex items-center gap-3 mt-4">
-                      <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[9px] font-black uppercase tracking-widest">
-                        {candidateDetail.status}
+                      <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-medium">
+                        {humanize(candidateDetail.status)}
                       </span>
-                      <span className="px-3 py-1 bg-slate-100 text-slate-400 rounded-lg text-[9px] font-black uppercase tracking-widest">
+                      <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-medium">
                         {candidateDetail.source}
                       </span>
                     </div>
@@ -2027,7 +1897,7 @@ const Recruitment: React.FC = () => {
                           `${candidateDetail.name.replace(/\s+/g, "_")}_Resume`,
                         )
                       }
-                      className="p-4 bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 rounded-2xl transition-all shadow-sm"
+                      className="btn btn-ghost btn-icon btn-sm"
                       title="Download resume"
                     >
                       <Download size={20} />
@@ -2035,45 +1905,45 @@ const Recruitment: React.FC = () => {
                   )}
                   <button
                     onClick={() => setSelectedCandidate(null)}
-                    className="p-4 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm"
+                    className="btn btn-ghost btn-icon btn-sm"
                   >
-                    <X size={24} />
+                    <X size={20} />
                   </button>
                 </div>
               </div>
 
-              <div className="px-10 border-b border-slate-100 flex gap-12 shrink-0">
+              <div className="px-6 border-b border-slate-200 flex gap-6 shrink-0">
                 {[
                   {
                     id: "profile",
                     label: "Full Profile",
-                    icon: <User size={14} />,
+                    icon: <User size={16} />,
                   },
                   {
                     id: "evaluation",
                     label: "Evaluation",
-                    icon: <Target size={14} />,
+                    icon: <Target size={16} />,
                   },
                   {
                     id: "interviews",
                     label: "Interviews",
-                    icon: <Calendar size={14} />,
+                    icon: <Calendar size={16} />,
                   },
                   {
                     id: "timeline",
                     label: "Timeline",
-                    icon: <History size={14} />,
+                    icon: <History size={16} />,
                   },
                   {
                     id: "message",
                     label: "Comm Thread",
-                    icon: <Mail size={14} />,
+                    icon: <Mail size={16} />,
                   },
                 ].map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setCandidateDetailTab(tab.id as any)}
-                    className={`py-6 text-[10px] font-black uppercase tracking-[0.2em] relative flex items-center gap-2 transition-all ${candidateDetailTab === tab.id ? "text-indigo-600" : "text-slate-400 hover:text-slate-600"}`}
+                    className={`py-6 text-xs font-medium relative flex items-center gap-2 transition-all ${candidateDetailTab === tab.id ? "text-indigo-600" : "text-slate-500 hover:text-slate-600"}`}
                   >
                     {tab.icon} {tab.label}
                     {candidateDetailTab === tab.id && (
@@ -2086,7 +1956,7 @@ const Recruitment: React.FC = () => {
                 ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={candidateDetailTab}
@@ -2095,80 +1965,80 @@ const Recruitment: React.FC = () => {
                     exit={{ opacity: 0, y: -10 }}
                   >
                     {candidateDetailTab === "profile" && (
-                      <div className="space-y-12">
-                        <section className="grid grid-cols-2 gap-12">
-                          <div className="space-y-8">
-                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                      <div className="space-y-6">
+                        <section className="grid grid-cols-2 gap-6">
+                          <div className="space-y-6">
+                            <h3 className="text-sm font-semibold text-slate-500">
                               Contact Information
                             </h3>
                             <div className="space-y-6">
-                              <div className="flex items-center gap-5">
-                                <div className="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center">
                                   <Mail size={20} />
                                 </div>
-                                <span className="text-sm font-bold text-slate-700">
+                                <span className="text-sm font-medium text-slate-700">
                                   {candidateDetail.email}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-5">
-                                <div className="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center">
                                   <Phone size={20} />
                                 </div>
-                                <span className="text-sm font-bold text-slate-700">
+                                <span className="text-sm font-medium text-slate-700">
                                   {candidateDetail.phone}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-5">
-                                <div className="w-12 h-12 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center">
                                   <MapPin size={20} />
                                 </div>
-                                <span className="text-sm font-bold text-slate-700">
+                                <span className="text-sm font-medium text-slate-700">
                                   {candidateDetail.location}
                                 </span>
                               </div>
                             </div>
                           </div>
-                          <div className="space-y-8">
-                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                          <div className="space-y-6">
+                            <h3 className="text-sm font-semibold text-slate-500">
                               Social Footprint
                             </h3>
                             <div className="grid grid-cols-3 gap-4">
                               <button
                                 onClick={() => openExternalUrl(candidateDetail.linkedinUrl)}
                                 disabled={!candidateDetail.linkedinUrl}
-                                className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem] hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
+                                className="p-6 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
                               >
                                 <Linkedin
-                                  size={28}
-                                  className="mx-auto mb-3 text-slate-300 group-hover:text-indigo-600"
+                                  size={24}
+                                  className="mx-auto mb-3 text-slate-400 group-hover:text-indigo-600"
                                 />
-                                <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                                <span className="text-xs font-medium text-slate-500">
                                   LinkedIn
                                 </span>
                               </button>
                               <button
                                 onClick={() => openExternalUrl(candidateDetail.githubUrl)}
                                 disabled={!candidateDetail.githubUrl}
-                                className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem] hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
+                                className="p-6 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
                               >
                                 <Github
-                                  size={28}
-                                  className="mx-auto mb-3 text-slate-300 group-hover:text-slate-900"
+                                  size={24}
+                                  className="mx-auto mb-3 text-slate-400 group-hover:text-slate-900"
                                 />
-                                <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                                <span className="text-xs font-medium text-slate-500">
                                   GitHub
                                 </span>
                               </button>
                               <button
                                 onClick={() => openExternalUrl(candidateDetail.portfolioUrl)}
                                 disabled={!candidateDetail.portfolioUrl}
-                                className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem] hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
+                                className="p-6 bg-slate-50 border border-slate-200 rounded-xl hover:border-indigo-200 transition-all group text-center disabled:opacity-30 disabled:pointer-events-none"
                               >
                                 <Globe
-                                  size={28}
-                                  className="mx-auto mb-3 text-slate-300 group-hover:text-emerald-500"
+                                  size={24}
+                                  className="mx-auto mb-3 text-slate-400 group-hover:text-emerald-700"
                                 />
-                                <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">
+                                <span className="text-xs font-medium text-slate-500">
                                   Web
                                 </span>
                               </button>
@@ -2176,54 +2046,54 @@ const Recruitment: React.FC = () => {
                           </div>
                         </section>
 
-                        <section className="bg-indigo-600 rounded-[3.5rem] p-12 text-white relative overflow-hidden shadow-2xl shadow-indigo-100">
-                          <div className="absolute top-0 right-0 p-12 text-white/5 rotate-12">
-                            <Rocket size={150} />
+                        <section className="card p-6 relative text-slate-900">
+                          <div className="absolute top-0 right-0 p-6 text-slate-500 rotate-12">
+                            <Rocket size={24} />
                           </div>
-                          <h3 className="text-sm font-black text-indigo-200 uppercase tracking-[0.2em] mb-10">
+                          <h3 className="text-sm font-semibold text-indigo-600 mb-6">
                             Technical Skill Match
                           </h3>
                           <div className="flex flex-wrap gap-4 relative z-10">
                             {candidateDetail.skills.map((s) => (
                               <span
                                 key={s}
-                                className="px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl"
+                                className="px-6 py-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium"
                               >
                                 {s}
                               </span>
                             ))}
-                            <button className="w-12 h-12 bg-white/20 hover:bg-white/30 rounded-2xl flex items-center justify-center transition-all">
+                            <button className="btn btn-ghost btn-icon btn-sm">
                               <Plus size={20} />
                             </button>
                           </div>
                         </section>
 
-                        <section className="space-y-8">
+                        <section className="space-y-6">
                           <div className="flex justify-between items-center">
-                            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                            <h3 className="text-sm font-semibold text-slate-500">
                               Resume
                             </h3>
                             {candidateDetail.resumeFileKey && (
                               <button
                                 type="button"
                                 onClick={() => downloadAuthenticatedBlob(candidateResumeUrl(candidateDetail.id), `${candidateDetail.name.replace(/\s+/g, '_')}_Resume`)}
-                                className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline flex items-center gap-1 cursor-pointer"
+                                className="btn-link"
                               >
-                                <Download size={14} /> Download Document
+                                <Download size={16} /> Download Document
                               </button>
                             )}
                           </div>
-                          <div className="bg-slate-50 p-10 rounded-[3rem] border border-slate-100 min-h-[200px] relative flex items-center justify-center">
+                          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 min-h-[200px] relative flex items-center justify-center">
                             {candidateDetail.resumeFileKey ? (
                               <button
                                 type="button"
                                 onClick={() => downloadAuthenticatedBlob(candidateResumeUrl(candidateDetail.id), `${candidateDetail.name.replace(/\s+/g, '_')}_Resume`)}
-                                className="px-10 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-2xl shadow-indigo-200 hover:scale-105 transition-all cursor-pointer flex items-center gap-2"
+                                className="btn btn-primary"
                               >
                                 <Download size={16} /> Download Resume
                               </button>
                             ) : (
-                              <p className="text-sm font-bold text-slate-400">No resume on file for this candidate.</p>
+                              <p className="text-sm font-medium text-slate-500">No resume on file for this candidate.</p>
                             )}
                           </div>
                         </section>
@@ -2231,43 +2101,43 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {candidateDetailTab === "evaluation" && (
-                      <div className="space-y-12">
-                        <section className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm overflow-hidden relative">
-                          <div className="flex items-center justify-between mb-12">
-                            <h3 className="text-xl font-black text-slate-800">
+                      <div className="space-y-6">
+                        <section className="bg-white p-6 rounded-xl border border-slate-200 overflow-hidden relative">
+                          <div className="flex items-center justify-between mb-6">
+                            <h3 className="text-base font-semibold text-slate-900">
                               Interview Scorecard
                             </h3>
                             <button
                               onClick={() => setCandidateDetailTab("interviews")}
-                              className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl hover:bg-indigo-100 transition-all"
+                              className="btn btn-ghost btn-icon btn-sm"
                               title="Log feedback for an interview"
                             >
                               <Edit3 size={20} />
                             </button>
                           </div>
                           {scorecardSummary.count === 0 ? (
-                            <p className="text-sm text-slate-400 font-bold">
+                            <p className="text-sm text-slate-500 font-medium">
                               No scorecards submitted yet. Log feedback from the Interviews tab once a round is complete.
                             </p>
                           ) : (
-                            <div className="space-y-10">
+                            <div className="space-y-6">
                               {[
                                 { l: "Technical", v: scorecardSummary.technical, c: "indigo" },
                                 { l: "Communication", v: scorecardSummary.communication, c: "emerald" },
                                 { l: "Cultural Fit", v: scorecardSummary.cultural, c: "violet" },
                               ].map((m, i) => (
                                 <div key={i} className="space-y-4">
-                                  <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-[0.2em]">
-                                    <span className="text-slate-400">{m.l}</span>
+                                  <div className="flex justify-between items-center text-xs font-medium">
+                                    <span className="text-slate-500">{m.l}</span>
                                     <span className={`text-${m.c}-600 font-mono`}>
                                       {m.v != null ? `${m.v.toFixed(1)} / 5.0` : "No ratings yet"}
                                     </span>
                                   </div>
-                                  <div className="h-3 bg-slate-50 rounded-full overflow-hidden p-0.5">
+                                  <div className="h-3 bg-slate-50 rounded-full overflow-hidden p-1">
                                     <motion.div
                                       initial={{ width: 0 }}
                                       animate={{ width: `${((m.v || 0) / 5) * 100}%` }}
-                                      className={`h-full rounded-full bg-${m.c}-500 shadow-sm`}
+                                      className={`h-full rounded-full bg-${m.c}-500 `}
                                     />
                                   </div>
                                 </div>
@@ -2278,26 +2148,26 @@ const Recruitment: React.FC = () => {
 
                         {scorecardSummary.count > 0 && (
                           <section className="space-y-6">
-                            <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                            <h4 className="text-sm font-semibold text-slate-500">
                               Interviewer Feedback
                             </h4>
                             {scorecardSummary.entries.map((sc: any) => (
                               <div
                                 key={sc.id}
-                                className="p-8 bg-white rounded-[2.5rem] border border-slate-200 shadow-sm space-y-3"
+                                className="p-6 bg-white rounded-xl border border-slate-200 space-y-3"
                               >
                                 <div className="flex justify-between items-center">
-                                  <span className="text-sm font-black text-slate-800">
+                                  <span className="text-sm font-semibold text-slate-900">
                                     {sc.interviewerName || "Unknown interviewer"}
                                   </span>
                                   {sc.recommendation && (
                                     <span
-                                      className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
+                                      className={`px-3 py-1 rounded-lg text-xs font-medium ${
                                         sc.recommendation === "Hire"
-                                          ? "bg-emerald-50 text-emerald-600"
+                                          ? "bg-emerald-50 text-emerald-700"
                                           : sc.recommendation === "No Hire"
                                             ? "bg-rose-50 text-rose-600"
-                                            : "bg-amber-50 text-amber-600"
+                                            : "bg-amber-50 text-amber-700"
                                       }`}
                                     >
                                       {sc.recommendation}
@@ -2305,7 +2175,7 @@ const Recruitment: React.FC = () => {
                                   )}
                                 </div>
                                 {sc.notes && (
-                                  <p className="text-xs text-slate-500 font-medium italic leading-relaxed">
+                                  <p className="text-xs text-slate-500 font-medium">
                                     "{sc.notes}"
                                   </p>
                                 )}
@@ -2314,17 +2184,17 @@ const Recruitment: React.FC = () => {
                           </section>
                         )}
 
-                        <div className="bg-slate-900 p-12 rounded-[4rem] text-white shadow-2xl text-center relative overflow-hidden group">
+                        <div className="card p-6 text-center relative group text-slate-900">
                           <Award
-                            size={64}
-                            className="mx-auto mb-6 text-amber-400"
+                            size={24}
+                            className="mx-auto mb-6 text-amber-700"
                           />
-                          <h3 className="text-2xl font-black mb-2 tracking-tighter">
+                          <h3 className="text-base font-semibold mb-2">
                             {scorecardSummary.overallRecommendation
                               ? `Recommendation: ${scorecardSummary.overallRecommendation}`
                               : "No recommendation yet"}
                           </h3>
-                          <p className="text-indigo-200 text-sm font-medium mb-12 max-w-sm mx-auto leading-relaxed">
+                          <p className="text-indigo-600 text-sm font-medium mb-6 max-w-sm mx-auto">
                             {scorecardSummary.count > 0
                               ? `Based on ${scorecardSummary.count} interviewer scorecard${scorecardSummary.count === 1 ? "" : "s"}.`
                               : "Log interview feedback to build a recommendation."}
@@ -2332,13 +2202,13 @@ const Recruitment: React.FC = () => {
                           <div className="flex gap-4 max-w-md mx-auto">
                             <button
                               onClick={openOfferModal}
-                              className="flex-1 py-5 bg-white text-slate-900 rounded-[1.8rem] font-black text-xs uppercase tracking-widest shadow-xl group-hover:scale-105 transition-all"
+                              className="btn btn-primary flex-1"
                             >
                               Extend Offer (₦)
                             </button>
                             <button
                               onClick={() => setSelectedCandidate(null)}
-                              className="flex-1 py-5 bg-white/10 border border-white/20 text-white rounded-[1.8rem] font-black text-xs uppercase tracking-widest hover:bg-white/20"
+                              className="btn btn-secondary flex-1"
                             >
                               Keep in Pool
                             </button>
@@ -2348,19 +2218,19 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {candidateDetailTab === "message" && (
-                      <div className="space-y-8">
-                        <div className="bg-white rounded-[3.5rem] border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[550px]">
-                          <div className="p-8 bg-slate-50 border-b border-slate-100">
-                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+                      <div className="space-y-6">
+                        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col h-[550px]">
+                          <div className="p-6 bg-slate-50 border-b border-slate-200">
+                            <h3 className="text-sm font-semibold text-slate-500">
                               Email Log
                             </h3>
-                            <p className="text-[10px] text-slate-400 font-bold mt-1">
+                            <p className="text-xs text-slate-500 font-medium mt-1">
                               Outbound only — sent via {candidateDetail.email}'s inbox has no reply channel here yet.
                             </p>
                           </div>
-                          <div className="flex-1 p-10 space-y-6 overflow-y-auto scrollbar-hide">
+                          <div className="flex-1 p-6 space-y-6 overflow-y-auto scrollbar-hide">
                             {(candidateDetail.timeline || []).filter((t) => t.event.startsWith("Email sent:")).length === 0 && (
-                              <p className="text-sm text-slate-400 font-bold text-center py-10">
+                              <p className="text-sm text-slate-500 font-medium text-center py-6">
                                 No emails sent to this candidate yet.
                               </p>
                             )}
@@ -2369,33 +2239,33 @@ const Recruitment: React.FC = () => {
                               .map((t, i) => (
                                 <div
                                   key={t.id || i}
-                                  className="bg-slate-50 border border-slate-100 p-8 rounded-[2.5rem]"
+                                  className="bg-slate-50 border border-slate-200 p-6 rounded-xl"
                                 >
-                                  <p className="text-sm font-black text-slate-800 mb-2">
+                                  <p className="text-sm font-semibold text-slate-900 mb-2">
                                     {t.event.replace(/^Email sent:\s*/, "").replace(/^"|"$/g, "")}
                                   </p>
                                   {t.note && (
-                                    <p className="text-sm font-medium text-slate-600 leading-relaxed whitespace-pre-wrap">
+                                    <p className="text-sm font-medium text-slate-600 whitespace-pre-wrap">
                                       {t.note}
                                     </p>
                                   )}
-                                  <p className="text-[9px] font-black uppercase text-slate-400 mt-4 pt-4 border-t border-slate-200">
+                                  <p className="text-xs font-medium text-slate-500 mt-4 pt-4 border-t border-slate-200">
                                     {t.actorName || "System"} •{" "}
                                     {t.createdAt ? new Date(t.createdAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : ""}
                                   </p>
                                 </div>
                               ))}
                           </div>
-                          <div className="p-8 bg-slate-50 border-t border-slate-100 space-y-3">
+                          <div className="p-6 bg-slate-50 border-t border-slate-200 space-y-3">
                             {messageError && (
-                              <p className="text-xs font-bold text-rose-500">{messageError}</p>
+                              <p className="text-xs font-medium text-rose-600">{messageError}</p>
                             )}
                             <input
                               type="text"
                               value={messageSubject}
                               onChange={(e) => setMessageSubject(e.target.value)}
                               placeholder="Subject"
-                              className="w-full px-6 py-3 bg-white border-none rounded-2xl outline-none focus:ring-4 focus:ring-indigo-500/10 font-bold text-sm shadow-inner"
+                              className="field"
                             />
                             <div className="flex gap-4">
                               <textarea
@@ -2403,14 +2273,14 @@ const Recruitment: React.FC = () => {
                                 value={messageBody}
                                 onChange={(e) => setMessageBody(e.target.value)}
                                 placeholder="Write your message…"
-                                className="flex-1 px-6 py-4 bg-white border-none rounded-[1.5rem] outline-none focus:ring-4 focus:ring-indigo-500/10 font-medium text-sm shadow-inner resize-none"
+                                className="field flex-1 resize-none"
                               />
                               <button
                                 onClick={handleSendMessage}
                                 disabled={sendCandidateMessage.isPending}
-                                className="p-5 bg-indigo-600 text-white rounded-[1.8rem] shadow-2xl shadow-indigo-100 hover:scale-110 active:scale-95 transition-all disabled:opacity-50"
+                                className="btn btn-primary btn-icon"
                               >
-                                <Send size={24} fill="currentColor" />
+                                <Send size={20} fill="currentColor" />
                               </button>
                             </div>
                           </div>
@@ -2419,9 +2289,9 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {candidateDetailTab === "timeline" && (
-                      <div className="space-y-10 relative">
+                      <div className="space-y-6 relative">
                         {(candidateDetail.timeline || []).length === 0 && (
-                          <p className="text-sm text-slate-400 font-bold">No activity logged yet.</p>
+                          <p className="text-sm text-slate-500 font-medium">No activity logged yet.</p>
                         )}
                         <div className="absolute left-10 top-0 bottom-0 w-1 bg-slate-50" />
                         {(candidateDetail.timeline || []).map((item, i) => (
@@ -2430,30 +2300,30 @@ const Recruitment: React.FC = () => {
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: i * 0.1 }}
-                            className="relative pl-24"
+                            className="relative pl-12"
                           >
-                            <div className="absolute left-4 top-1 w-12 h-12 bg-white rounded-2xl border-4 border-slate-50 shadow-xl flex items-center justify-center z-10 group hover:border-indigo-100 transition-all">
+                            <div className="absolute left-4 top-1 w-12 h-12 bg-white rounded-lg border-4 border-slate-200 shadow-lg flex items-center justify-center z-10 group hover:border-indigo-100 transition-all">
                               <Zap
-                                size={24}
-                                className="text-indigo-400 group-hover:animate-pulse"
+                                size={20}
+                                className="text-indigo-600 group-hover:animate-pulse"
                               />
                             </div>
-                            <div className="bg-slate-50/50 p-8 rounded-[2.5rem] border border-slate-100 group hover:border-indigo-100 hover:bg-white transition-all">
+                            <div className="bg-slate-50/50 p-6 rounded-xl border border-slate-200 group hover:border-indigo-100 hover:bg-white transition-all">
                               <div className="flex justify-between items-center mb-2">
-                                <h4 className="text-lg font-black text-slate-800">
+                                <h4 className="text-base font-semibold text-slate-900">
                                   {item.event}
                                 </h4>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                <p className="text-xs font-medium text-slate-500">
                                   {item.createdAt ? new Date(item.createdAt).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : ""}
                                 </p>
                               </div>
                               {item.note && (
-                                <p className="text-sm text-slate-500 font-medium italic leading-relaxed">
+                                <p className="text-sm text-slate-500 font-medium">
                                   "{item.note}"
                                 </p>
                               )}
                               {item.actorName && (
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-3">
+                                <p className="text-xs font-medium text-slate-500 mt-3">
                                   — {item.actorName}
                                 </p>
                               )}
@@ -2464,65 +2334,65 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {candidateDetailTab === "interviews" && (
-                      <div className="space-y-10">
-                        <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                      <div className="space-y-6">
+                        <h3 className="text-sm font-semibold text-slate-500">
                           Interview History
                         </h3>
                         <div className="space-y-6">
                           {(candidateDetail.interviews || []).length === 0 && (
-                            <p className="text-sm text-slate-400 font-bold">No interviews logged yet.</p>
+                            <p className="text-sm text-slate-500 font-medium">No interviews logged yet.</p>
                           )}
                           {(candidateDetail.interviews || []).map((it: Interview) => (
                             <div
                               key={it.id}
-                              className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm"
+                              className="bg-white p-6 rounded-xl border border-slate-200"
                             >
-                              <div className="flex flex-col md:flex-row gap-10">
-                                <div className="flex-1 space-y-8">
+                              <div className="flex flex-col md:flex-row gap-6">
+                                <div className="flex-1 space-y-6">
                                   <div className="flex justify-between items-start">
                                     <div>
-                                      <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-1">
-                                        {it.stage} Round
+                                      <p className="text-xs font-medium text-indigo-600 mb-1">
+                                        {humanize(it.stage)} Round
                                       </p>
-                                      <h4 className="text-2xl font-black text-slate-800">
-                                        {it.type} Interview
+                                      <h4 className="text-base font-semibold text-slate-900">
+                                        {humanize(it.type)} Interview
                                       </h4>
                                     </div>
                                     <span
-                                      className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border ${
+                                      className={`px-4 py-2 rounded-lg text-xs font-medium border ${
                                         it.status === "Completed"
-                                          ? "bg-emerald-50 text-emerald-600 border-emerald-100"
+                                          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
                                           : it.status === "Cancelled"
                                             ? "bg-rose-50 text-rose-600 border-rose-100"
-                                            : "bg-amber-50 text-amber-600 border-amber-100"
+                                            : "bg-amber-50 text-amber-700 border-amber-100"
                                       }`}
                                     >
-                                      {it.status}
+                                      {humanize(it.status)}
                                     </span>
                                   </div>
-                                  <div className="grid grid-cols-2 gap-8">
+                                  <div className="grid grid-cols-2 gap-6">
                                     <div className="flex items-center gap-4">
-                                      <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
+                                      <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-500">
                                         <Calendar size={20} />
                                       </div>
                                       <div>
-                                        <p className="text-[9px] font-black text-slate-400 uppercase">
+                                        <p className="text-xs font-medium text-slate-500">
                                           Date & Time
                                         </p>
-                                        <p className="text-sm font-bold text-slate-700">
+                                        <p className="text-sm font-medium text-slate-700">
                                           {it.dateTime ? new Date(it.dateTime).toLocaleString() : "TBD"}
                                         </p>
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-4">
-                                      <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
+                                      <div className="w-10 h-10 bg-slate-50 rounded-lg flex items-center justify-center text-slate-500">
                                         <Users size={20} />
                                       </div>
                                       <div>
-                                        <p className="text-[9px] font-black text-slate-400 uppercase">
+                                        <p className="text-xs font-medium text-slate-500">
                                           Interviewers
                                         </p>
-                                        <p className="text-sm font-bold text-slate-700">
+                                        <p className="text-sm font-medium text-slate-700">
                                           {(it.interviewerIds || []).length} assigned
                                         </p>
                                       </div>
@@ -2538,19 +2408,19 @@ const Recruitment: React.FC = () => {
                                       setScorecardForm(emptyScorecardForm);
                                     }
                                   }}
-                                  className="w-full md:w-64 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 flex flex-col items-center justify-center text-center hover:border-indigo-200 transition-all"
+                                  className="w-full md:w-64 p-6 bg-slate-50 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center hover:border-indigo-200 transition-all"
                                 >
-                                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">
+                                  <p className="text-xs font-medium text-slate-500 mb-4">
                                     Internal Scorecard
                                   </p>
-                                  <div className="w-20 h-20 bg-white rounded-[1.5rem] shadow-xl flex items-center justify-center mb-4">
+                                  <div className="w-20 h-20 bg-white rounded-xl flex items-center justify-center mb-4">
                                     {(it.scorecards || []).length > 0 ? (
-                                      <CheckCircle2 size={32} className="text-emerald-500" />
+                                      <CheckCircle2 size={24} className="text-emerald-700" />
                                     ) : (
-                                      <Clock size={32} className="text-slate-300" />
+                                      <Clock size={24} className="text-slate-400" />
                                     )}
                                   </div>
-                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                  <span className="text-xs font-medium text-slate-500">
                                     {(it.scorecards || []).length > 0
                                       ? `${it.scorecards!.length} scorecard${it.scorecards!.length === 1 ? "" : "s"} — add yours`
                                       : "Log feedback"}
@@ -2559,7 +2429,7 @@ const Recruitment: React.FC = () => {
                               </div>
 
                               {scoringInterviewId === it.id && (
-                                <div className="mt-8 pt-8 border-t border-slate-100 space-y-6">
+                                <div className="mt-6 pt-6 border-t border-slate-200 space-y-6">
                                   {(
                                     [
                                       ["technical", "Technical"],
@@ -2568,7 +2438,7 @@ const Recruitment: React.FC = () => {
                                     ] as const
                                   ).map(([key, label]) => (
                                     <div key={key} className="space-y-2">
-                                      <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                      <div className="flex justify-between text-xs font-medium text-slate-500">
                                         <span>{label}</span>
                                         <span>{scorecardForm[key]} / 5</span>
                                       </div>
@@ -2585,7 +2455,7 @@ const Recruitment: React.FC = () => {
                                     </div>
                                   ))}
                                   <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="label">
                                       Recommendation
                                     </label>
                                     <div className="flex gap-3">
@@ -2594,7 +2464,7 @@ const Recruitment: React.FC = () => {
                                           key={r}
                                           type="button"
                                           onClick={() => setScorecardForm((f) => ({ ...f, recommendation: r }))}
-                                          className={`flex-1 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
+                                          className={`flex-1 py-3 rounded-lg text-xs font-medium transition-all ${
                                             scorecardForm.recommendation === r
                                               ? "bg-indigo-600 text-white"
                                               : "bg-slate-50 text-slate-500 hover:bg-slate-100"
@@ -2606,7 +2476,7 @@ const Recruitment: React.FC = () => {
                                     </div>
                                   </div>
                                   <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                    <label className="label">
                                       Notes
                                     </label>
                                     <textarea
@@ -2614,14 +2484,14 @@ const Recruitment: React.FC = () => {
                                       value={scorecardForm.notes}
                                       onChange={(e) => setScorecardForm((f) => ({ ...f, notes: e.target.value }))}
                                       placeholder="What stood out in this round?"
-                                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-medium text-sm resize-none"
+                                      className="field resize-none"
                                     />
                                   </div>
                                   <div className="flex justify-end gap-3">
                                     <button
                                       type="button"
                                       onClick={() => setScoringInterviewId(null)}
-                                      className="px-6 py-3 bg-slate-50 text-slate-500 rounded-xl text-[10px] font-black uppercase tracking-widest"
+                                      className="btn btn-secondary"
                                     >
                                       Cancel
                                     </button>
@@ -2629,7 +2499,7 @@ const Recruitment: React.FC = () => {
                                       type="button"
                                       disabled={submitScorecard.isPending}
                                       onClick={() => handleSubmitScorecard(it.id)}
-                                      className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg disabled:opacity-50"
+                                      className="btn btn-primary"
                                     >
                                       {submitScorecard.isPending ? "Submitting…" : "Submit Scorecard"}
                                     </button>
@@ -2646,29 +2516,29 @@ const Recruitment: React.FC = () => {
               </div>
 
               {/* Fixed Footer Actions */}
-              <div className="p-10 border-t border-slate-100 bg-white flex gap-4 shrink-0 shadow-[0_-20px_40px_-20px_rgba(0,0,0,0.1)]">
+              <div className="p-6 border-t border-slate-200 bg-white flex gap-4 shrink-0">
                 <button
                   onClick={() => {
                     updateCandidateStatus.mutate({ id: candidateDetail.id, status: "rejected" });
                     setSelectedCandidate(null);
                   }}
-                  className="px-10 py-5 bg-white border border-slate-200 text-rose-500 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-sm hover:bg-rose-50 transition-all flex items-center gap-2"
+                  className="btn btn-danger-quiet"
                 >
-                  <Trash size={18} /> Reject
+                  <Trash size={16} /> Reject
                 </button>
                 <div className="flex-1" />
                 <button
                   onClick={openScheduleModal}
-                  className="px-12 py-5 bg-white border border-slate-200 text-slate-600 rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-sm flex items-center gap-2"
+                  className="btn btn-secondary"
                 >
-                  <Calendar size={18} /> Schedule
+                  <Calendar size={16} /> Schedule
                 </button>
                 <button
                   onClick={() => advanceCandidateStage(candidateDetail)}
                   disabled={candidateDetail.status === "hired" || candidateDetail.status === "rejected"}
-                  className="px-14 py-5 bg-indigo-600 text-white rounded-[2rem] font-black text-xs uppercase tracking-widest shadow-2xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-40 disabled:hover:scale-100"
+                  className="btn btn-primary"
                 >
-                  Advance Stage <ArrowRight size={18} />
+                  Advance Stage <ArrowRight size={16} />
                 </button>
               </div>
             </motion.div>
@@ -2685,40 +2555,40 @@ const Recruitment: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowJobPostingModal(false)}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-[4rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-indigo-600 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div>
-                  <h2 className="text-3xl font-black mb-1 tracking-tighter">
+                  <h2 className="text-xl font-semibold mb-1">
                     Draft Requisition
                   </h2>
-                  <p className="text-indigo-100 text-sm font-medium">
+                  <p className="text-indigo-600 text-sm font-medium">
                     Define role parameters and sourcing strategy.
                   </p>
                 </div>
                 <button
                   onClick={() => setShowJobPostingModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
-                  <X size={24} />
+                  <X size={20} />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 space-y-10 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide">
                 {reqFormError && (
-                  <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-xs font-bold">
+                  <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-medium">
                     {reqFormError}
                   </div>
                 )}
-                <section className="grid grid-cols-2 gap-8">
+                <section className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Job Title
                     </label>
                     <input
@@ -2726,17 +2596,17 @@ const Recruitment: React.FC = () => {
                       value={reqForm.title}
                       onChange={(e) => setReqForm({ ...reqForm, title: e.target.value })}
                       placeholder="e.g. Senior Frontend Engineer"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Department
                     </label>
                     <select
                       value={reqForm.department}
                       onChange={(e) => setReqForm({ ...reqForm, department: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     >
                       <option value="">
                         {departments.length === 0 ? "No departments yet" : "Select department"}
@@ -2753,20 +2623,20 @@ const Recruitment: React.FC = () => {
                           value={newDeptName}
                           onChange={(e) => setNewDeptName(e.target.value)}
                           placeholder="New department name"
-                          className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none text-sm font-bold text-slate-800"
+                          className="field flex-1"
                         />
                         <button
                           type="button"
                           disabled={createDepartment.isPending || !newDeptName.trim()}
                           onClick={handleAddDepartment}
-                          className="px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                          className="btn btn-primary"
                         >
                           {createDepartment.isPending ? "Adding…" : "Add"}
                         </button>
                         <button
                           type="button"
                           onClick={() => { setShowAddDept(false); setNewDeptName(""); }}
-                          className="px-3 py-2.5 bg-slate-50 text-slate-400 rounded-xl"
+                          className="btn btn-secondary"
                         >
                           <X size={16} />
                         </button>
@@ -2775,7 +2645,7 @@ const Recruitment: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowAddDept(true)}
-                        className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline"
+                        className="btn-link"
                       >
                         + Add new department
                       </button>
@@ -2783,15 +2653,15 @@ const Recruitment: React.FC = () => {
                   </div>
                 </section>
 
-                <section className="grid grid-cols-3 gap-8">
+                <section className="grid grid-cols-3 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Location
                     </label>
                     <select
                       value={reqForm.location}
                       onChange={(e) => setReqForm({ ...reqForm, location: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     >
                       <option value="">
                         {locations.length === 0 ? "No locations yet" : "Select location"}
@@ -2808,28 +2678,28 @@ const Recruitment: React.FC = () => {
                           value={newLocName}
                           onChange={(e) => setNewLocName(e.target.value)}
                           placeholder="Location name (e.g. Lagos HQ)"
-                          className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none text-sm font-bold text-slate-800"
+                          className="field"
                         />
                         <input
                           type="text"
                           value={newLocAddress}
                           onChange={(e) => setNewLocAddress(e.target.value)}
                           placeholder="Address"
-                          className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none text-sm font-bold text-slate-800"
+                          className="field"
                         />
                         <div className="flex gap-2">
                           <button
                             type="button"
                             disabled={createLocation.isPending || !newLocName.trim() || !newLocAddress.trim()}
                             onClick={handleAddLocation}
-                            className="flex-1 px-4 py-2.5 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest disabled:opacity-50"
+                            className="btn btn-primary flex-1"
                           >
                             {createLocation.isPending ? "Adding…" : "Add Location"}
                           </button>
                           <button
                             type="button"
                             onClick={() => { setShowAddLoc(false); setNewLocName(""); setNewLocAddress(""); }}
-                            className="px-3 py-2.5 bg-slate-50 text-slate-400 rounded-xl"
+                            className="btn btn-secondary"
                           >
                             <X size={16} />
                           </button>
@@ -2839,20 +2709,20 @@ const Recruitment: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowAddLoc(true)}
-                        className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline"
+                        className="btn-link"
                       >
                         + Add new location
                       </button>
                     )}
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Priority
                     </label>
                     <select
                       value={reqForm.priority}
                       onChange={(e) => setReqForm({ ...reqForm, priority: e.target.value as any })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     >
                       <option value="High">High</option>
                       <option value="Medium">Medium</option>
@@ -2860,42 +2730,42 @@ const Recruitment: React.FC = () => {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Target Hire Date
                     </label>
                     <input
                       type="date"
                       value={reqForm.targetHireDate}
                       onChange={(e) => setReqForm({ ...reqForm, targetHireDate: e.target.value })}
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                   </div>
                 </section>
 
                 <section className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Target Salary Range (Annual ₦)
                   </label>
-                  <div className="grid grid-cols-2 gap-8">
+                  <div className="grid grid-cols-2 gap-6">
                     <input
                       type="number"
                       value={reqForm.salaryMin}
                       onChange={(e) => setReqForm({ ...reqForm, salaryMin: e.target.value })}
                       placeholder="Min (₦)"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                     <input
                       type="number"
                       value={reqForm.salaryMax}
                       onChange={(e) => setReqForm({ ...reqForm, salaryMax: e.target.value })}
                       placeholder="Max (₦)"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                   </div>
                 </section>
 
                 <section className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Job Description / Justification
                   </label>
                   <textarea
@@ -2903,22 +2773,22 @@ const Recruitment: React.FC = () => {
                     value={reqForm.justification}
                     onChange={(e) => setReqForm({ ...reqForm, justification: e.target.value })}
                     placeholder="Describe the role responsibilities and requirements..."
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl outline-none font-medium text-sm resize-none"
+                    className="field resize-none"
                   />
                 </section>
 
-                <section className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+                <section className="p-6 bg-slate-50 rounded-xl border border-slate-200">
+                  <h4 className="text-sm font-semibold text-slate-500 mb-2">
                     Publish To Channels
                   </h4>
-                  <p className="text-[10px] text-slate-400 font-bold mb-6">
+                  <p className="text-xs text-slate-500 font-medium mb-6">
                     Career Page lists it on your public careers site; Internal Board posts an announcement to Slack, if connected.
                   </p>
                   <div className="grid grid-cols-2 gap-4">
                     {["Career Page", "Internal Board"].map((channel) => (
                       <label
                         key={channel}
-                        className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-100 cursor-pointer hover:border-indigo-300 transition-all"
+                        className="flex items-center gap-3 p-4 bg-white rounded-lg border border-slate-200 cursor-pointer hover:border-indigo-300 transition-all"
                       >
                         <input
                           type="checkbox"
@@ -2928,9 +2798,9 @@ const Recruitment: React.FC = () => {
                               e.target.checked ? [...chs, channel] : chs.filter((c) => c !== channel),
                             )
                           }
-                          className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/20"
+                          className="w-4 h-4 rounded-sm border-slate-300 text-indigo-600"
                         />
-                        <span className="text-xs font-black text-slate-700">
+                        <span className="text-xs font-semibold text-slate-700">
                           {channel}
                         </span>
                       </label>
@@ -2939,7 +2809,7 @@ const Recruitment: React.FC = () => {
                 </section>
               </div>
 
-              <div className="p-10 bg-slate-50 border-t border-slate-100 flex justify-end gap-4 shrink-0">
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-4 shrink-0">
                 <button
                   onClick={() => {
                     setShowJobPostingModal(false);
@@ -2951,14 +2821,14 @@ const Recruitment: React.FC = () => {
                     setNewLocName("");
                     setNewLocAddress("");
                   }}
-                  className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   disabled={createRequisition.isPending}
                   onClick={handleSubmitRequisition}
-                  className="px-12 py-4 bg-indigo-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50 disabled:hover:scale-100"
+                  className="btn btn-primary"
                 >
                   <Megaphone size={16} /> {createRequisition.isPending ? "Publishing…" : "Publish Requisition"}
                 </button>
@@ -2977,39 +2847,39 @@ const Recruitment: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowAddCandidateModal(false)}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-lg rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-indigo-600 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div>
-                  <h2 className="text-2xl font-black mb-1 tracking-tighter">
+                  <h2 className="text-xl font-semibold mb-1">
                     Add Candidate
                   </h2>
-                  <p className="text-indigo-100 text-sm font-medium">
+                  <p className="text-indigo-600 text-sm font-medium">
                     {currentJob ? `Adding to ${currentJob.title}` : "Adding to the talent pool"}
                   </p>
                 </div>
                 <button
                   onClick={() => setShowAddCandidateModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
-                  <X size={24} />
+                  <X size={20} />
                 </button>
               </div>
 
-              <div className="p-10 space-y-6">
+              <div className="p-6 space-y-6">
                 {candidateFormError && (
-                  <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-xs font-bold">
+                  <div className="p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl text-xs font-medium">
                     {candidateFormError}
                   </div>
                 )}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Full Name
                   </label>
                   <input
@@ -3017,11 +2887,11 @@ const Recruitment: React.FC = () => {
                     value={candidateForm.name}
                     onChange={(e) => setCandidateForm({ ...candidateForm, name: e.target.value })}
                     placeholder="e.g. Amaka Obi"
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                    className="field"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Email
                   </label>
                   <input
@@ -3029,12 +2899,12 @@ const Recruitment: React.FC = () => {
                     value={candidateForm.email}
                     onChange={(e) => setCandidateForm({ ...candidateForm, email: e.target.value })}
                     placeholder="candidate@example.com"
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                    className="field"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Phone
                     </label>
                     <input
@@ -3042,11 +2912,11 @@ const Recruitment: React.FC = () => {
                       value={candidateForm.phone}
                       onChange={(e) => setCandidateForm({ ...candidateForm, phone: e.target.value })}
                       placeholder="Optional"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <label className="label">
                       Current Title
                     </label>
                     <input
@@ -3054,18 +2924,18 @@ const Recruitment: React.FC = () => {
                       value={candidateForm.currentTitle}
                       onChange={(e) => setCandidateForm({ ...candidateForm, currentTitle: e.target.value })}
                       placeholder="Optional"
-                      className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                      className="field"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <label className="label">
                     Source
                   </label>
                   <select
                     value={candidateForm.source}
                     onChange={(e) => setCandidateForm({ ...candidateForm, source: e.target.value as Candidate["source"] })}
-                    className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                    className="field"
                   >
                     <option value="Career Page">Career Page</option>
                     <option value="LinkedIn">LinkedIn</option>
@@ -3075,17 +2945,17 @@ const Recruitment: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-10 bg-slate-50 border-t border-slate-100 flex justify-end gap-4 shrink-0">
+              <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-4 shrink-0">
                 <button
                   onClick={() => setShowAddCandidateModal(false)}
-                  className="px-8 py-4 bg-white border border-slate-200 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest"
+                  className="btn btn-secondary"
                 >
                   Cancel
                 </button>
                 <button
                   disabled={createCandidate.isPending}
                   onClick={handleAddCandidate}
-                  className="px-12 py-4 bg-indigo-600 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50 disabled:hover:scale-100"
+                  className="btn btn-primary"
                 >
                   <Plus size={16} /> {createCandidate.isPending ? "Adding…" : "Add Candidate"}
                 </button>
@@ -3104,81 +2974,81 @@ const Recruitment: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowScheduleModal(false)}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-[4rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-indigo-600 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
-                  <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center">
-                    <Calendar size={32} />
+                  <div className="w-16 h-16 bg-slate-50 rounded-lg flex items-center justify-center">
+                    <Calendar size={24} />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-black mb-1 tracking-tighter">
+                    <h2 className="text-xl font-semibold mb-1">
                       Schedule Interview
                     </h2>
-                    <p className="text-indigo-100 text-sm font-medium">
+                    <p className="text-indigo-600 text-sm font-medium">
                       Orchestrate the perfect meeting panel.
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowScheduleModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
-                  <X size={24} />
+                  <X size={20} />
                 </button>
               </div>
 
-              <div className="px-12 py-8 bg-slate-50 border-b border-slate-100 flex gap-4 shrink-0 overflow-x-auto">
+              <div className="px-12 py-6 bg-slate-50 border-b border-slate-200 flex gap-4 shrink-0 overflow-x-auto">
                 {[
-                  { s: 1, l: "Logistics", i: <Settings size={14} /> },
-                  { s: 2, l: "The Panel", i: <Users size={14} /> },
-                  { s: 3, l: "Timing", i: <Clock size={14} /> },
-                  { s: 4, l: "Venue", i: <MapPin size={14} /> },
-                  { s: 5, l: "Invites", i: <Mail size={14} /> },
+                  { s: 1, l: "Logistics", i: <Settings size={16} /> },
+                  { s: 2, l: "The Panel", i: <Users size={16} /> },
+                  { s: 3, l: "Timing", i: <Clock size={16} /> },
+                  { s: 4, l: "Venue", i: <MapPin size={16} /> },
+                  { s: 5, l: "Invites", i: <Mail size={16} /> },
                 ].map((step) => (
                   <div
                     key={step.s}
-                    className={`flex items-center gap-3 px-6 py-3 rounded-xl transition-all ${scheduleStep === step.s ? "bg-indigo-600 text-white shadow-lg" : scheduleStep > step.s ? "bg-emerald-50 text-emerald-600" : "bg-white text-slate-300"}`}
+                    className={`flex items-center gap-3 px-6 py-3 rounded-lg transition-all ${scheduleStep === step.s ? "bg-indigo-600 text-white" : scheduleStep > step.s ? "bg-emerald-50 text-emerald-700" : "bg-white text-slate-400"}`}
                   >
                     {scheduleStep > step.s ? (
                       <CheckCircle2 size={16} />
                     ) : (
-                      <span className="font-black text-xs bg-white/20 px-1.5 rounded">
+                      <span className="font-semibold text-xs bg-white/20 px-2 rounded-sm">
                         {step.s}
                       </span>
                     )}
-                    <span className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                    <span className="text-xs font-medium flex items-center gap-2">
                       {step.i} {step.l}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={scheduleStep}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    className="space-y-10"
+                    className="space-y-6"
                   >
                     {scheduleStep === 1 && (
-                      <section className="grid grid-cols-2 gap-12">
+                      <section className="grid grid-cols-2 gap-6">
                         <div className="col-span-2 space-y-4">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+                          <label className="label block">
                             Candidate
                           </label>
                           <select
                             value={scheduleForm.candidateId}
                             onChange={(e) => setScheduleForm((f) => ({ ...f, candidateId: e.target.value }))}
-                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                            className="field"
                           >
                             <option value="">Select a candidate…</option>
                             {candidates.map((c: Candidate) => (
@@ -3189,7 +3059,7 @@ const Recruitment: React.FC = () => {
                           </select>
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 block">
+                          <label className="label mb-1 block">
                             Interview Type
                           </label>
                           <div className="grid grid-cols-2 gap-4">
@@ -3205,30 +3075,30 @@ const Recruitment: React.FC = () => {
                                 key={t.value}
                                 type="button"
                                 onClick={() => setScheduleForm((f) => ({ ...f, type: t.value }))}
-                                className={`p-6 border rounded-[2rem] transition-all text-left group ${
+                                className={`p-6 border rounded-xl transition-all text-left group ${
                                   scheduleForm.type === t.value
                                     ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500"
-                                    : "bg-slate-50 border-slate-100 hover:border-indigo-500 hover:ring-1 hover:ring-indigo-500"
+                                    : "bg-slate-50 border-slate-200 hover:border-indigo-500 hover:ring-1 hover:ring-indigo-500"
                                 }`}
                               >
                                 <Video
-                                  size={24}
-                                  className={`mb-4 ${scheduleForm.type === t.value ? "text-indigo-600" : "text-slate-300 group-hover:text-indigo-600"}`}
+                                  size={20}
+                                  className={`mb-4 ${scheduleForm.type === t.value ? "text-indigo-600" : "text-slate-400 group-hover:text-indigo-600"}`}
                                 />
-                                <span className="text-sm font-black text-slate-700 block">{t.label}</span>
+                                <span className="text-sm font-semibold text-slate-700 block">{t.label}</span>
                               </button>
                             ))}
                           </div>
                         </div>
-                        <div className="space-y-8">
+                        <div className="space-y-6">
                           <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 block">
+                            <label className="label mb-1 block">
                               Stage Context
                             </label>
                             <select
                               value={scheduleForm.stage}
                               onChange={(e) => setScheduleForm((f) => ({ ...f, stage: e.target.value as Interview["stage"] }))}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             >
                               <option value="Technical">Technical Deep Dive</option>
                               <option value="Cultural">Culture Fit</option>
@@ -3237,7 +3107,7 @@ const Recruitment: React.FC = () => {
                             </select>
                           </div>
                           <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 block">
+                            <label className="label mb-1 block">
                               Duration
                             </label>
                             <div className="flex gap-4">
@@ -3246,7 +3116,7 @@ const Recruitment: React.FC = () => {
                                   key={d}
                                   type="button"
                                   onClick={() => setScheduleForm((f) => ({ ...f, durationMinutes: d }))}
-                                  className={`flex-1 py-3 border rounded-xl text-xs font-black transition-all ${
+                                  className={`flex-1 py-3 border rounded-lg text-xs font-semibold transition-all ${
                                     scheduleForm.durationMinutes === d
                                       ? "bg-indigo-600 border-indigo-600 text-white"
                                       : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -3258,14 +3128,14 @@ const Recruitment: React.FC = () => {
                             </div>
                           </div>
                           <div>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 block">
+                            <label className="label mb-1 block">
                               Date & Time
                             </label>
                             <input
                               type="datetime-local"
                               value={scheduleForm.dateTime}
                               onChange={(e) => setScheduleForm((f) => ({ ...f, dateTime: e.target.value }))}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             />
                           </div>
                         </div>
@@ -3273,10 +3143,10 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {scheduleStep === 2 && (
-                      <section className="space-y-8">
+                      <section className="space-y-6">
                         <div className="relative">
                           <Search
-                            className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-500"
                             size={20}
                           />
                           <input
@@ -3284,19 +3154,19 @@ const Recruitment: React.FC = () => {
                             value={teamSearchQuery}
                             onChange={(e) => setTeamSearchQuery(e.target.value)}
                             placeholder="Search team members..."
-                            className="w-full pl-16 pr-6 py-5 bg-slate-50 border-none rounded-[2rem] outline-none font-bold text-slate-800"
+                            className="field pl-12"
                           />
                         </div>
                         <div className="grid grid-cols-3 gap-6">
                           {filteredTeamMembers.length === 0 && (
-                            <p className="col-span-3 text-sm text-slate-400 font-bold text-center py-6">
+                            <p className="col-span-3 text-sm text-slate-500 font-medium text-center py-6">
                               No team members match "{teamSearchQuery}".
                             </p>
                           )}
                           {filteredTeamMembers.map((m: any) => (
                             <label
                               key={m.id}
-                              className="flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-[2rem] cursor-pointer hover:border-indigo-200 transition-all group"
+                              className="flex items-center gap-4 p-4 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-200 transition-all group"
                             >
                               <input
                                 type="checkbox"
@@ -3309,31 +3179,28 @@ const Recruitment: React.FC = () => {
                                       : f.interviewerIds.filter((id) => id !== m.id),
                                   }))
                                 }
-                                className="w-5 h-5 rounded-lg border-slate-300 text-indigo-600 focus:ring-indigo-500/20"
+                                className="w-5 h-5 rounded-lg border-slate-300 text-indigo-600"
                               />
-                              <img
-                                src={m.avatar}
-                                className="w-12 h-12 rounded-xl object-cover"
-                              />
+                              <Avatar name={m.name} src={m.avatar} />
                               <div>
-                                <p className="text-sm font-black text-slate-800">
+                                <p className="text-sm font-semibold text-slate-900">
                                   {m.name}
                                 </p>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                  {m.role}
+                                <p className="text-xs font-medium text-slate-500">
+                                  {humanize(m.role)}
                                 </p>
                               </div>
                             </label>
                           ))}
                         </div>
                         {interviewerConflicts.length > 0 && (
-                          <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100 flex items-start gap-4">
+                          <div className="p-6 bg-amber-50 rounded-xl border border-amber-100 flex items-start gap-4">
                             <AlertCircle
-                              className="text-amber-500 shrink-0 mt-1"
+                              className="text-amber-700 shrink-0 mt-1"
                               size={20}
                             />
                             <div className="space-y-1">
-                              <h4 className="text-sm font-black text-amber-800 mb-1">
+                              <h4 className="text-sm font-semibold text-amber-800 mb-1">
                                 Availability Conflict
                               </h4>
                               {interviewerConflicts.map((c, i) => (
@@ -3348,30 +3215,30 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {scheduleStep === 3 && (
-                      <section className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                        <div className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100">
+                      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
                           <div className="flex justify-between items-center mb-6">
-                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">
+                            <h4 className="text-sm font-semibold text-slate-900">
                               {scheduleCalendarCursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                             </h4>
                             <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => setScheduleCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
-                                className="p-2 bg-white rounded-lg shadow-sm"
+                                className="btn btn-ghost btn-icon btn-sm"
                               >
                                 <ChevronLeft size={16} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setScheduleCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
-                                className="p-2 bg-white rounded-lg shadow-sm"
+                                className="btn btn-ghost btn-icon btn-sm"
                               >
                                 <ChevronRight size={16} />
                               </button>
                             </div>
                           </div>
-                          <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 mb-2">
+                          <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-500 mb-2">
                             {["S", "M", "T", "W", "T", "F", "S"].map((d) => (
                               <div key={d}>{d}</div>
                             ))}
@@ -3396,7 +3263,7 @@ const Recruitment: React.FC = () => {
                                       const time = scheduleForm.dateTime ? scheduleForm.dateTime.slice(11, 16) : "09:00";
                                       setScheduleForm((f) => ({ ...f, dateTime: `${iso}T${time}` }));
                                     }}
-                                    className={`h-10 w-10 rounded-xl flex items-center justify-center text-xs font-bold transition-all ${isSelected ? "bg-indigo-600 text-white shadow-lg" : "hover:bg-white hover:shadow-sm text-slate-600"}`}
+                                    className={`h-10 w-10 rounded-lg flex items-center justify-center text-xs font-medium transition-all ${isSelected ? "bg-indigo-600 text-white" : "hover:bg-white text-slate-600"}`}
                                   >
                                     {d}
                                   </button>,
@@ -3407,7 +3274,7 @@ const Recruitment: React.FC = () => {
                           </div>
                         </div>
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <label className="label">
                             {scheduleForm.dateTime ? "Time" : "Pick a day first"}
                           </label>
                           {scheduleForm.dateTime &&
@@ -3418,16 +3285,16 @@ const Recruitment: React.FC = () => {
                                 onClick={() =>
                                   setScheduleForm((f) => ({ ...f, dateTime: `${f.dateTime.slice(0, 10)}T${slot.time}` }))
                                 }
-                                className={`w-full p-5 border rounded-2xl text-left transition-all flex justify-between items-center group ${
+                                className={`w-full p-4 border rounded-lg text-left transition-all flex justify-between items-center group ${
                                   scheduleForm.dateTime.slice(11, 16) === slot.time
                                     ? "bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500"
                                     : "bg-white border-slate-200 hover:border-indigo-500 hover:ring-1 hover:ring-indigo-500"
                                 }`}
                               >
-                                <span className="font-black text-sm text-slate-700">{slot.label}</span>
+                                <span className="font-semibold text-sm text-slate-700">{slot.label}</span>
                                 <span
-                                  className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                                    slot.busy ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"
+                                  className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                                    slot.busy ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-700"
                                   }`}
                                 >
                                   {slot.busy ? "Conflict" : "Free"}
@@ -3439,13 +3306,13 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {scheduleStep === 4 && (
-                      <section className="space-y-8">
-                        <div className="p-8 bg-indigo-50 rounded-[2.5rem] border border-indigo-100 flex items-center gap-6">
-                          <div className="w-16 h-16 bg-white text-indigo-600 rounded-2xl flex items-center justify-center shadow-md">
-                            <Video size={32} />
+                      <section className="space-y-6">
+                        <div className="p-6 bg-indigo-50 rounded-xl border border-indigo-100 flex items-center gap-6">
+                          <div className="w-16 h-16 bg-white text-indigo-600 rounded-lg flex items-center justify-center">
+                            <Video size={24} />
                           </div>
                           <div className="flex-1">
-                            <h4 className="text-lg font-black text-indigo-900 mb-1">
+                            <h4 className="text-base font-semibold text-indigo-900 mb-1">
                               {scheduleForm.type === "In-person" ? "Location" : "Meeting Link"}
                             </h4>
                             <p className="text-sm font-medium text-indigo-700">
@@ -3456,7 +3323,7 @@ const Recruitment: React.FC = () => {
                           </div>
                         </div>
                         <div className="space-y-4">
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <label className="label">
                             Meeting Link / Location
                           </label>
                           <input
@@ -3464,50 +3331,50 @@ const Recruitment: React.FC = () => {
                             value={scheduleForm.meetingLink}
                             onChange={(e) => setScheduleForm((f) => ({ ...f, meetingLink: e.target.value }))}
                             placeholder="e.g. https://meet.google.com/... or Glass Room 3, Lagos HQ"
-                            className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                            className="field"
                           />
                         </div>
                       </section>
                     )}
 
                     {scheduleStep === 5 && (
-                      <section className="space-y-8">
+                      <section className="space-y-6">
                         <div className="flex gap-4 overflow-x-auto pb-4">
                           {(["Standard Invite", "Technical Prep", "Casual Chat"] as const).map((t) => (
                             <button
                               key={t}
                               type="button"
                               onClick={() => buildDefaultInviteEmail(t)}
-                              className="px-6 py-3 bg-white border border-slate-200 rounded-xl text-xs font-black text-slate-600 whitespace-nowrap hover:bg-slate-50"
+                              className="btn btn-secondary"
                             >
                               {t}
                             </button>
                           ))}
                         </div>
-                        <div className="bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 space-y-4">
+                        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4">
                           <div className="flex gap-4 border-b border-slate-200 pb-4 items-center">
-                            <span className="text-xs font-black text-slate-400 w-16">
+                            <span className="text-xs font-semibold text-slate-500 w-16">
                               To:
                             </span>
-                            <span className="text-sm font-bold text-slate-800">
+                            <span className="text-sm font-medium text-slate-900">
                               {candidates.find((c: Candidate) => c.id === scheduleForm.candidateId)?.email || "No candidate selected"}
                             </span>
                           </div>
                           <div className="flex gap-4 border-b border-slate-200 pb-4 items-center">
-                            <span className="text-xs font-black text-slate-400 w-16">
+                            <span className="text-xs font-semibold text-slate-500 w-16">
                               Subject:
                             </span>
                             <input
                               type="text"
                               value={inviteEmailSubject}
                               onChange={(e) => setInviteEmailSubject(e.target.value)}
-                              className="flex-1 bg-transparent border-none outline-none text-sm font-bold text-slate-800"
+                              className="flex-1 bg-transparent border-none text-sm font-medium text-slate-900"
                             />
                           </div>
                           <textarea
                             value={inviteEmailBody}
                             onChange={(e) => setInviteEmailBody(e.target.value)}
-                            className="w-full h-40 bg-transparent border-none outline-none font-medium text-sm text-slate-600 resize-none leading-relaxed"
+                            className="w-full h-40 bg-transparent border-none font-medium text-sm text-slate-600 resize-none"
                           />
                         </div>
                       </section>
@@ -3516,9 +3383,9 @@ const Recruitment: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="p-10 bg-white border-t border-slate-100 flex flex-col gap-4 shrink-0">
+              <div className="p-6 bg-white border-t border-slate-200 flex flex-col gap-4 shrink-0">
                 {scheduleFormError && (
-                  <p className="text-xs font-bold text-rose-500 text-center">{scheduleFormError}</p>
+                  <p className="text-xs font-medium text-rose-600 text-center">{scheduleFormError}</p>
                 )}
                 <div className="flex justify-between items-center">
                   <button
@@ -3527,14 +3394,14 @@ const Recruitment: React.FC = () => {
                         ? setScheduleStep((s) => s - 1)
                         : setShowScheduleModal(false)
                     }
-                    className="px-8 py-4 bg-slate-50 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-100"
+                    className="btn btn-secondary"
                   >
                     {scheduleStep === 1 ? "Cancel" : "Back"}
                   </button>
                   <button
                     disabled={scheduleInterview.isPending}
                     onClick={() => (scheduleStep < 5 ? setScheduleStep((s) => s + 1) : handleSendInvites())}
-                    className="px-12 py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {scheduleStep === 5 ? (scheduleInterview.isPending ? "Sending…" : "Send Invites") : "Continue"}{" "}
                     <ArrowRight size={16} />
@@ -3554,21 +3421,21 @@ const Recruitment: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowOfferModal(false)}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-[4rem] shadow-2xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
-              <div className="bg-emerald-600 p-10 text-white flex justify-between items-start shrink-0">
+              <div className="bg-emerald-700 p-6 text-white flex justify-between items-start shrink-0">
                 <div className="flex items-center gap-6">
-                  <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center">
-                    <Zap size={32} />
+                  <div className="w-16 h-16 bg-white/10 rounded-lg flex items-center justify-center">
+                    <Zap size={24} />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-black mb-1 tracking-tighter">
+                    <h2 className="text-xl font-semibold mb-1">
                       Extend Job Offer
                     </h2>
                     <p className="text-emerald-100 text-sm font-medium">
@@ -3578,56 +3445,56 @@ const Recruitment: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setShowOfferModal(false)}
-                  className="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"
+                  className="btn btn-ghost btn-icon btn-sm"
                 >
-                  <X size={24} />
+                  <X size={20} />
                 </button>
               </div>
 
-              <div className="px-12 py-8 bg-slate-50 border-b border-slate-100 flex gap-4 shrink-0 justify-center">
+              <div className="px-12 py-6 bg-slate-50 border-b border-slate-200 flex gap-4 shrink-0 justify-center">
                 {[
-                  { s: 1, l: "Terms & Comp", i: <Briefcase size={14} /> },
-                  { s: 2, l: "Approval Chain", i: <ShieldCheck size={14} /> },
-                  { s: 3, l: "Letter Preview", i: <FileText size={14} /> },
+                  { s: 1, l: "Terms & Comp", i: <Briefcase size={16} /> },
+                  { s: 2, l: "Approval Chain", i: <ShieldCheck size={16} /> },
+                  { s: 3, l: "Letter Preview", i: <FileText size={16} /> },
                 ].map((step) => (
                   <div
                     key={step.s}
-                    className={`flex items-center gap-3 px-8 py-3 rounded-xl transition-all ${offerStep === step.s ? "bg-emerald-600 text-white shadow-lg" : offerStep > step.s ? "bg-emerald-50 text-emerald-600" : "bg-white text-slate-300"}`}
+                    className={`flex items-center gap-3 px-6 py-3 rounded-lg transition-all ${offerStep === step.s ? "bg-emerald-700 text-white" : offerStep > step.s ? "bg-emerald-50 text-emerald-700" : "bg-white text-slate-400"}`}
                   >
                     {offerStep > step.s ? (
                       <CheckCircle2 size={16} />
                     ) : (
-                      <span className="font-black text-xs bg-white/20 px-1.5 rounded">
+                      <span className="font-semibold text-xs bg-white/20 px-2 rounded-sm">
                         {step.s}
                       </span>
                     )}
-                    <span className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                    <span className="text-xs font-medium flex items-center gap-2">
                       {step.i} {step.l}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-12 scrollbar-hide">
+              <div className="flex-1 overflow-y-auto p-6 scrollbar-hide">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={offerStep}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
-                    className="space-y-10"
+                    className="space-y-6"
                   >
                     {offerStep === 1 && (
-                      <section className="grid grid-cols-2 gap-12">
-                        <div className="space-y-8">
+                      <section className="grid grid-cols-2 gap-6">
+                        <div className="space-y-6">
                           <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="label">
                               Candidate
                             </label>
                             <select
                               value={offerForm.candidateId}
                               onChange={(e) => setOfferForm((f) => ({ ...f, candidateId: e.target.value }))}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             >
                               <option value="">Select a candidate…</option>
                               {candidates.map((c: Candidate) => (
@@ -3636,7 +3503,7 @@ const Recruitment: React.FC = () => {
                                 </option>
                               ))}
                             </select>
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mt-4">
+                            <label className="label block mt-4">
                               Role Title
                             </label>
                             <input
@@ -3644,44 +3511,44 @@ const Recruitment: React.FC = () => {
                               value={offerForm.title}
                               onChange={(e) => setOfferForm((f) => ({ ...f, title: e.target.value }))}
                               placeholder="e.g. Senior React Developer"
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             />
                           </div>
                           <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="label">
                               Start Date
                             </label>
                             <input
                               type="date"
                               value={offerForm.startDate}
                               onChange={(e) => setOfferForm((f) => ({ ...f, startDate: e.target.value }))}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             />
                           </div>
                           <div className="space-y-2">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                            <label className="label">
                               Offer Expires
                             </label>
                             <input
                               type="date"
                               value={offerForm.expiryDate}
                               onChange={(e) => setOfferForm((f) => ({ ...f, expiryDate: e.target.value }))}
-                              className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl outline-none font-bold text-slate-800"
+                              className="field"
                             />
                           </div>
                         </div>
-                        <div className="space-y-8">
-                          <div className="p-8 bg-indigo-50 rounded-[2.5rem] border border-indigo-100 space-y-6">
-                            <h4 className="text-sm font-black text-indigo-900 uppercase tracking-widest flex items-center gap-2">
+                        <div className="space-y-6">
+                          <div className="p-6 bg-indigo-50 rounded-xl border border-indigo-100 space-y-6">
+                            <h4 className="text-sm font-semibold text-indigo-900 flex items-center gap-2">
                               <Wallet size={16} /> Compensation
                             </h4>
                             <div className="space-y-4">
                               <div>
-                                <label className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-1 block">
+                                <label className="label mb-1 block">
                                   Annual Gross Salary
                                 </label>
                                 <div className="relative">
-                                  <span className="absolute left-6 top-1/2 -translate-y-1/2 text-indigo-300 font-black">
+                                  <span className="absolute left-6 top-1/2 -translate-y-1/2 text-indigo-300 font-semibold">
                                     ₦
                                   </span>
                                   <input
@@ -3689,29 +3556,29 @@ const Recruitment: React.FC = () => {
                                     value={offerForm.salary}
                                     onChange={(e) => setOfferForm((f) => ({ ...f, salary: e.target.value }))}
                                     placeholder="14,500,000"
-                                    className="w-full pl-10 pr-6 py-4 bg-white border-none rounded-2xl outline-none font-black text-indigo-700 shadow-sm"
+                                    className="field pl-12"
                                   />
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                  <label className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-1 block">
+                                  <label className="label mb-1 block">
                                     Stock Options
                                   </label>
                                   <input
                                     type="text"
                                     defaultValue="1,500"
-                                    className="w-full px-6 py-4 bg-white border-none rounded-2xl outline-none font-black text-indigo-700 shadow-sm"
+                                    className="field"
                                   />
                                 </div>
                                 <div>
-                                  <label className="text-[9px] font-black text-indigo-400 uppercase tracking-widest mb-1 block">
+                                  <label className="label mb-1 block">
                                     Sign-on Bonus
                                   </label>
                                   <input
                                     type="text"
                                     defaultValue="500,000"
-                                    className="w-full px-6 py-4 bg-white border-none rounded-2xl outline-none font-black text-indigo-700 shadow-sm"
+                                    className="field"
                                   />
                                 </div>
                               </div>
@@ -3722,9 +3589,9 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {offerStep === 2 && (
-                      <section className="space-y-8">
-                        <div className="bg-slate-50 p-8 rounded-[3rem] border border-slate-100">
-                          <h4 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-8 text-center">
+                      <section className="space-y-6">
+                        <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                          <h4 className="text-sm font-semibold text-slate-500 mb-6 text-center">
                             Required Approvals
                           </h4>
                           <div className="flex items-center justify-center relative">
@@ -3747,7 +3614,7 @@ const Recruitment: React.FC = () => {
                                 className="flex-1 flex flex-col items-center gap-4"
                               >
                                 <div
-                                  className={`w-12 h-12 rounded-full border-4 flex items-center justify-center bg-white shadow-lg ${a.s === "Approved" ? "border-emerald-500 text-emerald-500" : a.s === "Pending" ? "border-amber-500 text-amber-500" : "border-slate-200 text-slate-300"}`}
+                                  className={`w-12 h-12 rounded-full border-4 flex items-center justify-center bg-white ${a.s === "Approved" ? "border-emerald-500 text-emerald-700" : a.s === "Pending" ? "border-amber-500 text-amber-700" : "border-slate-200 text-slate-400"}`}
                                 >
                                   {a.s === "Approved" ? (
                                     <CheckCircle2 size={20} />
@@ -3758,18 +3625,18 @@ const Recruitment: React.FC = () => {
                                   )}
                                 </div>
                                 <div className="text-center">
-                                  <p className="text-xs font-black text-slate-800 uppercase">
+                                  <p className="text-xs font-medium text-slate-900">
                                     {a.r}
                                   </p>
-                                  <p className="text-[10px] font-bold text-slate-400">
+                                  <p className="text-xs font-medium text-slate-500">
                                     {a.n}
                                   </p>
                                 </div>
                               </div>
                             ))}
                           </div>
-                          <div className="mt-12 text-center">
-                            <button className="px-8 py-3 bg-indigo-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:scale-105 transition-transform">
+                          <div className="mt-8 text-center">
+                            <button className="btn btn-primary">
                               Trigger Approval Request
                             </button>
                           </div>
@@ -3778,19 +3645,19 @@ const Recruitment: React.FC = () => {
                     )}
 
                     {offerStep === 3 && (
-                      <section className="grid grid-cols-1 lg:grid-cols-3 gap-10 h-[500px]">
-                        <div className="lg:col-span-2 bg-slate-50 p-8 rounded-[2.5rem] border border-slate-200 overflow-y-auto scrollbar-hide">
-                          <div className="bg-white p-12 shadow-sm min-h-[800px] max-w-2xl mx-auto">
-                            <div className="flex justify-between items-center mb-12">
+                      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[500px]">
+                        <div className="lg:col-span-2 bg-slate-50 p-6 rounded-xl border border-slate-200 overflow-y-auto scrollbar-hide">
+                          <div className="bg-white p-6 min-h-[800px] max-w-2xl mx-auto">
+                            <div className="flex justify-between items-center mb-6">
                               <div className="w-12 h-12 bg-indigo-600 rounded-lg" />
-                              <p className="text-xs font-bold text-slate-400">
+                              <p className="text-xs font-medium text-slate-500">
                                 May 24, 2024
                               </p>
                             </div>
-                            <h1 className="text-2xl font-serif font-bold text-slate-800 mb-8">
+                            <h1 className="text-2xl font-serif font-semibold text-slate-900 mb-6">
                               Employment Offer
                             </h1>
-                            <div className="space-y-6 text-sm text-slate-600 leading-relaxed font-serif">
+                            <div className="space-y-6 text-sm text-slate-600 font-serif">
                               <p>
                                 Dear {candidatesById.get(offerForm.candidateId)?.name || "Candidate"},
                               </p>
@@ -3808,16 +3675,16 @@ const Recruitment: React.FC = () => {
                                 ideal fit for our creative team.
                               </p>
                             </div>
-                            <div className="mt-20 pt-10 border-t border-slate-200 grid grid-cols-2 gap-20">
+                            <div className="mt-12 pt-6 border-t border-slate-200 grid grid-cols-2 gap-6">
                               <div>
                                 <div className="h-10 border-b border-slate-800 mb-2" />
-                                <p className="text-xs font-serif italic">
+                                <p className="text-xs font-serif">
                                   For: ZenHR Systems
                                 </p>
                               </div>
                               <div>
                                 <div className="h-10 border-b border-slate-800 mb-2" />
-                                <p className="text-xs font-serif italic">
+                                <p className="text-xs font-serif">
                                   Accepted By:{" "}
                                   {candidatesById.get(offerForm.candidateId)?.name || "Candidate"}
                                 </p>
@@ -3826,20 +3693,20 @@ const Recruitment: React.FC = () => {
                           </div>
                         </div>
                         <div className="space-y-6">
-                          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <h4 className="text-sm font-semibold text-slate-500">
                             Settings
                           </h4>
                           <div className="space-y-4">
-                            <div className="flex justify-between items-center p-4 bg-white border border-slate-200 rounded-2xl">
-                              <span className="text-xs font-bold text-slate-700">
+                            <div className="flex justify-between items-center p-4 bg-white border border-slate-200 rounded-xl">
+                              <span className="text-xs font-medium text-slate-700">
                                 Expiry Date
                               </span>
-                              <span className="text-xs font-black text-slate-400">
+                              <span className="text-xs font-semibold text-slate-500">
                                 {offerForm.expiryDate || "Not set"}
                               </span>
                             </div>
-                            <div className="flex justify-between items-center p-4 bg-white border border-slate-200 rounded-2xl">
-                              <span className="text-xs font-bold text-slate-700">
+                            <div className="flex justify-between items-center p-4 bg-white border border-slate-200 rounded-xl">
+                              <span className="text-xs font-medium text-slate-700">
                                 Allow Negotiation
                               </span>
                               <div className="w-10 h-6 bg-emerald-500 rounded-full relative">
@@ -3847,8 +3714,8 @@ const Recruitment: React.FC = () => {
                               </div>
                             </div>
                           </div>
-                          <button className="w-full py-4 bg-indigo-50 text-indigo-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-indigo-100 flex items-center justify-center gap-2">
-                            <Download size={14} /> Download PDF
+                          <button className="btn btn-secondary w-full">
+                            <Download size={16} /> Download PDF
                           </button>
                         </div>
                       </section>
@@ -3857,8 +3724,8 @@ const Recruitment: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              <div className="p-10 bg-white border-t border-slate-100 flex flex-col gap-4 shrink-0">
-                {offerFormError && <p className="text-xs font-bold text-rose-500 text-center">{offerFormError}</p>}
+              <div className="p-6 bg-white border-t border-slate-200 flex flex-col gap-4 shrink-0">
+                {offerFormError && <p className="text-xs font-medium text-rose-600 text-center">{offerFormError}</p>}
                 <div className="flex justify-between items-center">
                   <button
                     onClick={() =>
@@ -3866,14 +3733,14 @@ const Recruitment: React.FC = () => {
                         ? setOfferStep((s) => s - 1)
                         : setShowOfferModal(false)
                     }
-                    className="px-8 py-4 bg-slate-50 text-slate-500 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-100"
+                    className="btn btn-secondary"
                   >
                     {offerStep === 1 ? "Cancel" : "Back"}
                   </button>
                   <button
                     disabled={createOffer.isPending || sendOffer.isPending}
                     onClick={() => (offerStep < 3 ? setOfferStep((s) => s + 1) : handleSendOffer())}
-                    className="px-12 py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-emerald-100 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="btn btn-primary"
                   >
                     {offerStep === 3 ? (createOffer.isPending || sendOffer.isPending ? "Sending…" : "Send Offer") : "Continue"}{" "}
                     <ArrowRight size={16} />

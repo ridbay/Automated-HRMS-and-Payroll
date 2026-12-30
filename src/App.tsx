@@ -12,7 +12,6 @@ import PageLoader from "./components/PageLoader";
 const RegisterPage = React.lazy(() => import("./features/core/RegisterPage"));
 const CareersPage = React.lazy(() => import("./features/public/CareersPage"));
 const LoginPage = React.lazy(() => import("./features/core/LoginPage"));
-const Dashboard = React.lazy(() => import("./features/core/Dashboard"));
 const HRDashboard = React.lazy(() => import("./features/admin/HRDashboard"));
 const Workforce = React.lazy(() => import("./features/admin/Workforce"));
 const Payroll = React.lazy(() => import("./features/payroll/Payroll"));
@@ -54,9 +53,8 @@ const CompanyDocuments = React.lazy(() => import("./features/admin/CompanyDocume
 const CAREERS_PATH_MATCH = /^\/careers\/([^/]+)(?:\/([^/]+))?\/?$/;
 
 const AppContent: React.FC = () => {
-  const { user, isAuthenticated, login, logout } = useAuth();
-  const { activeTab, setActiveTab, isSidebarOpen, toggleSidebar } =
-    useNavigation();
+  const { user, isAuthenticated, login } = useAuth();
+  const { activeTab, setActiveTab } = useNavigation();
 
   const careersMatch =
     typeof window !== "undefined" ? window.location.pathname.match(CAREERS_PATH_MATCH) : null;
@@ -75,18 +73,29 @@ const AppContent: React.FC = () => {
     }
   }, [user, setActiveTab]);
 
+  // Where /dashboard and any unknown address land for roles without their own dashboard case.
+  const roleHome = () => {
+    switch (user?.role) {
+      case "HR_ADMIN":
+      case "SUPER_ADMIN":
+        return <HRDashboard />;
+      case "PAYROLL_OFFICER":
+        return <PayrollDashboard />;
+      case "MANAGER":
+        return <ManagerDashboard />;
+      case "RECRUITER":
+        return <RecruiterDashboard />;
+      default:
+        return <EmployeePortal />;
+    }
+  };
+
   const renderContent = () => {
     if (!user) return null;
 
     switch (activeTab) {
       case "dashboard":
-        if (user.role === "HR_ADMIN" || user.role === "SUPER_ADMIN") {
-          return <HRDashboard />;
-        }
-        if (user.role === "PAYROLL_OFFICER") {
-          return <PayrollDashboard />;
-        }
-        return <Dashboard />;
+        return roleHome();
       case "manager-dashboard":
         return <ManagerDashboard />;
       case "recruiter-dashboard":
@@ -108,15 +117,16 @@ const AppContent: React.FC = () => {
       case "payroll-settings":
         return <Payroll initialTab="settings" />;
       case "recruitment":
+        return <Recruitment key={activeTab} />;
       case "requisitions":
       case "pipeline":
-      case "candidates":
-      case "pool":
       case "interviews":
       case "offers":
-        // These all live inside the Recruitment hiring tool, which has its
-        // own internal sub-navigation.
-        return <Recruitment />;
+        return <Recruitment key={activeTab} initialTab={activeTab} />;
+      case "candidates":
+      case "pool":
+        // Old links: candidates are managed on the pipeline board.
+        return <Recruitment key={activeTab} initialTab="pipeline" />;
       case "analytics":
         return <RecruitmentAnalytics />;
       case "assets":
@@ -171,7 +181,7 @@ const AppContent: React.FC = () => {
       case "settings":
         return <Settings />;
       default:
-        return <Dashboard />;
+        return roleHome();
     }
   };
 
@@ -216,21 +226,17 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        isOpen={isSidebarOpen}
-        toggle={toggleSidebar}
-        userRole={user.role}
-      />
+      <Sidebar />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <Header activeTab={activeTab} user={user} onLogout={logout} />
-        <main className="flex-1 overflow-y-auto scrollbar-hide p-4 md:p-8">
+        <Header />
+        <main className="scrollbar-hide flex-1 overflow-y-auto p-4 md:p-6">
+          <div className="mx-auto max-w-7xl">
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
               {renderContent()}
             </Suspense>
           </ErrorBoundary>
+          </div>
         </main>
       </div>
     </div>

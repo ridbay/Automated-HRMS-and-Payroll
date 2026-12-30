@@ -1,3 +1,4 @@
+import { humanize } from '../../utils/humanize';
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -12,7 +13,6 @@ import {
   Users,
   CheckCircle2,
   XCircle,
-  Clock,
   Wallet,
   Trash2,
   Pencil,
@@ -39,17 +39,18 @@ import {
   useEmployees,
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
+import { StatStrip, Avatar } from "../../components/ui";
 
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(val || 0);
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
-  Shield: <Shield size={22} />,
-  Heart: <Heart size={22} />,
-  PieChart: <PieChartIcon size={22} />,
-  TrendingUp: <TrendingUp size={22} />,
-  Activity: <Activity size={22} />,
-  Coffee: <Coffee size={22} />,
+  Shield: <Shield size={20} />,
+  Heart: <Heart size={20} />,
+  PieChart: <PieChartIcon size={20} />,
+  TrendingUp: <TrendingUp size={20} />,
+  Activity: <Activity size={20} />,
+  Coffee: <Coffee size={20} />,
 };
 
 const PLAN_TYPES = ["health", "retirement", "life", "wellness", "perk", "fsa", "equity"];
@@ -225,55 +226,40 @@ const BenefitsAdmin: React.FC = () => {
 
   const stats = [
     { label: "Active Plans", value: overview?.activePlans ?? "—", icon: <Shield className="text-indigo-600" />, bg: "bg-indigo-50" },
-    { label: "Enrolled Employees", value: overview?.totalEnrollments ?? "—", icon: <Users className="text-emerald-600" />, bg: "bg-emerald-50" },
-    { label: "Pending Claims", value: overview?.pendingClaims ?? "—", icon: <ClipboardList className="text-amber-600" />, bg: "bg-amber-50" },
+    { label: "Enrolled Employees", value: overview?.totalEnrollments ?? "—", icon: <Users className="text-emerald-700" />, bg: "bg-emerald-50" },
+    { label: "Pending Claims", value: overview?.pendingClaims ?? "—", icon: <ClipboardList className="text-amber-700" />, bg: "bg-amber-50" },
     { label: "Monthly Employer Spend", value: overview ? formatCurrency(overview.monthlyEmployerSpend) : "—", icon: <Wallet className="text-rose-600" />, bg: "bg-rose-50" },
   ];
 
   return (
-    <div className="space-y-8 pb-24">
+    <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-lg">
-              <Heart size={20} fill="currentColor" />
-            </div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tighter uppercase">Benefits & Wellbeing</h1>
-          </div>
-          <p className="text-slate-500 font-medium italic">Manage HMO/pension plans, enrollments, wellness programs and claims.</p>
+          <h1 className="text-2xl font-semibold text-slate-900">Benefits</h1>
+          <p className="mt-1 text-sm text-slate-500">Manage HMO/pension plans, enrollments, wellness programs and claims.</p>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((s, i) => (
-          <motion.div key={i} whileHover={{ y: -5 }} className="bg-white p-6 rounded-[2.5rem] border border-slate-200 shadow-sm">
-            <div className={`w-12 h-12 ${s.bg} rounded-2xl flex items-center justify-center mb-4`}>{s.icon}</div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{s.label}</p>
-            <h4 className="text-2xl font-black text-slate-800 tracking-tighter tabular-nums">{s.value}</h4>
-          </motion.div>
-        ))}
-      </div>
+      <StatStrip items={stats.map((s) => ({ label: s.label, value: s.value }))} />
 
       {/* Tabs */}
-      <div className="flex bg-white p-2 rounded-3xl border border-slate-200 shadow-sm w-max overflow-x-auto scrollbar-hide">
+      <div className="tabs">
         {[
-          { id: "plans", name: "Plan Catalog", icon: <Shield size={18} /> },
-          { id: "enrollments", name: "Enrollments", icon: <Users size={18} /> },
-          { id: "wellness", name: "Wellness Programs", icon: <Activity size={18} /> },
-          { id: "claims", name: "Claims", icon: <ClipboardList size={18} /> },
+          { id: "plans", name: "Plan Catalog", icon: <Shield size={16} /> },
+          { id: "enrollments", name: "Enrollments", icon: <Users size={16} /> },
+          { id: "wellness", name: "Wellness Programs", icon: <Activity size={16} /> },
+          { id: "claims", name: "Claims", icon: <ClipboardList size={16} /> },
         ].map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id as Tab)}
-            className={`flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap ${
-              tab === t.id ? "bg-indigo-600 text-white shadow-xl shadow-indigo-100" : "text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-            }`}
+            className={`tab ${tab === t.id ? "tab-active" : ""}`}
           >
             {t.icon} {t.name}
             {t.id === "claims" && (overview?.pendingClaims ?? 0) > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 bg-rose-500 text-white text-[8px] font-black rounded-full">{overview?.pendingClaims}</span>
+              <span className="ml-1 px-2 py-1 bg-rose-500 text-white text-xs font-semibold rounded-full">{overview?.pendingClaims}</span>
             )}
           </button>
         ))}
@@ -283,41 +269,41 @@ const BenefitsAdmin: React.FC = () => {
       {tab === "plans" && (
         <div className="space-y-6">
           <div className="flex justify-end">
-            <button onClick={openCreatePlan} className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all flex items-center gap-2">
-              <Plus size={18} /> Add Plan
+            <button onClick={openCreatePlan} className="btn btn-primary">
+              <Plus size={16} /> Add Plan
             </button>
           </div>
 
           {plansLoading ? (
-            <div className="text-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
+            <div className="text-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
           ) : plans.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-[2.5rem] border border-dashed border-slate-200 text-slate-400 font-bold uppercase tracking-widest text-xs">
+            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-slate-200 text-slate-500 font-medium text-xs">
               No benefit plans yet — add your first HMO, pension, or perk plan.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {plans.map((plan: any) => (
-                <motion.div key={plan.id} whileHover={{ y: -4 }} className="bg-white p-7 rounded-[2.5rem] border border-slate-200 shadow-sm relative group">
+                <motion.div key={plan.id} className="bg-white p-6 rounded-xl border border-slate-200 relative group">
                   <div className="flex justify-between items-start mb-4">
-                    <div className={`w-12 h-12 bg-${plan.color}-50 text-${plan.color}-600 rounded-2xl flex items-center justify-center shadow-inner`}>
-                      {PLAN_ICONS[plan.icon] || <Shield size={22} />}
+                    <div className={`w-12 h-12 bg-${plan.color}-50 text-${plan.color}-600 rounded-lg flex items-center justify-center `}>
+                      {PLAN_ICONS[plan.icon] || <Shield size={20} />}
                     </div>
-                    <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${plan.status === "active" ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>
-                      {plan.status}
+                    <span className={`px-3 py-1 rounded-lg text-xs font-medium ${plan.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                      {humanize(plan.status)}
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 mb-1">{plan.name}</h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-4">{plan.provider || "In-house"} {plan.planTier ? `• ${plan.planTier}` : ""}</p>
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2 mb-4">
-                    <div className="flex justify-between text-xs"><span className="text-slate-400 font-bold uppercase tracking-wide">Employer Cost</span><span className="font-black text-slate-800">{formatCurrency(plan.employerCost)}/mo</span></div>
-                    <div className="flex justify-between text-xs"><span className="text-slate-400 font-bold uppercase tracking-wide">Employee Cost</span><span className="font-black text-slate-800">{formatCurrency(plan.employeeCost)}/mo</span></div>
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">{plan.name}</h3>
+                  <p className="text-xs font-medium text-slate-500 mb-4">{plan.provider || "In-house"} {plan.planTier ? `• ${plan.planTier}` : ""}</p>
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 mb-4">
+                    <div className="flex justify-between text-xs"><span className="text-slate-500 font-medium">Employer Cost</span><span className="font-semibold text-slate-900">{formatCurrency(plan.employerCost)}/mo</span></div>
+                    <div className="flex justify-between text-xs"><span className="text-slate-500 font-medium">Employee Cost</span><span className="font-semibold text-slate-900">{formatCurrency(plan.employeeCost)}/mo</span></div>
                   </div>
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => openEditPlan(plan)} className="flex-1 py-2.5 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all">
-                      <Pencil size={14} /> Edit
+                    <button onClick={() => openEditPlan(plan)} className="btn btn-secondary flex-1">
+                      <Pencil size={16} /> Edit
                     </button>
-                    <button onClick={() => handleDeletePlan(plan)} className="flex-1 py-2.5 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all">
-                      <Trash2 size={14} /> Delete
+                    <button onClick={() => handleDeletePlan(plan)} className="btn btn-secondary flex-1">
+                      <Trash2 size={16} /> Delete
                     </button>
                   </div>
                 </motion.div>
@@ -331,52 +317,52 @@ const BenefitsAdmin: React.FC = () => {
       {tab === "enrollments" && (
         <div className="space-y-6">
           <div className="flex justify-end">
-            <button onClick={() => setEnrollModalOpen(true)} className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all flex items-center gap-2">
-              <UserPlus size={18} /> Enroll Employee
+            <button onClick={() => setEnrollModalOpen(true)} className="btn btn-primary">
+              <UserPlus size={16} /> Enroll Employee
             </button>
           </div>
 
-          <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50/50 text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="px-8 py-5">Employee</th>
-                    <th className="px-8 py-5">Plan</th>
-                    <th className="px-8 py-5">Coverage</th>
-                    <th className="px-8 py-5 text-center">Status</th>
-                    <th className="px-8 py-5 text-right">Actions</th>
+                    <th className="px-6 py-3">Employee</th>
+                    <th className="px-6 py-3">Plan</th>
+                    <th className="px-6 py-3">Coverage</th>
+                    <th className="px-6 py-3 text-center">Status</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-200">
                   {enrollmentsLoading ? (
-                    <tr><td colSpan={5} className="text-center py-16 text-slate-300 font-black uppercase tracking-widest text-xs">Loading...</td></tr>
+                    <tr><td colSpan={5} className="text-center py-12 text-slate-400 font-medium text-xs">Loading...</td></tr>
                   ) : enrollments.length === 0 ? (
-                    <tr><td colSpan={5} className="text-center py-16 text-slate-300 font-black uppercase tracking-widest text-xs">No enrollments yet</td></tr>
+                    <tr><td colSpan={5} className="text-center py-12 text-slate-400 font-medium text-xs">No enrollments yet</td></tr>
                   ) : (
                     enrollments.map((e: any) => (
                       <tr key={e.id} className="hover:bg-slate-50/50 transition-all">
-                        <td className="px-8 py-5">
+                        <td className="px-6 py-3">
                           <div className="flex items-center gap-3">
-                            {e.employeeAvatar ? <img src={e.employeeAvatar} className="w-8 h-8 rounded-full" /> : <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-[10px] font-black">{(e.employeeName || "?").charAt(0)}</div>}
+                            {e.employeeAvatar ? <Avatar name={e.employeeName} src={e.employeeAvatar} size="sm" /> : <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 text-xs font-semibold">{(e.employeeName || "?").charAt(0)}</div>}
                             <div>
-                              <p className="text-xs font-black text-slate-800">{e.employeeName}</p>
-                              <p className="text-[9px] text-slate-400 font-bold uppercase">{e.employeeDepartment || "—"}</p>
+                              <p className="text-xs font-semibold text-slate-900">{e.employeeName}</p>
+                              <p className="text-xs text-slate-500 font-medium">{e.employeeDepartment || "—"}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-8 py-5"><span className="text-xs font-bold text-slate-700">{e.plan?.name || "—"}</span></td>
-                        <td className="px-8 py-5"><span className="text-xs font-bold text-slate-500">{e.coverageLevel}</span></td>
-                        <td className="px-8 py-5 text-center">
-                          <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                            e.status === "enrolled" ? "bg-emerald-50 text-emerald-600" : e.status === "waived" ? "bg-amber-50 text-amber-600" : "bg-slate-100 text-slate-400"
-                          }`}>{e.status}</span>
+                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-700">{e.plan?.name || "—"}</span></td>
+                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500">{e.coverageLevel}</span></td>
+                        <td className="px-6 py-3 text-center">
+                          <span className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                            e.status === "enrolled" ? "bg-emerald-50 text-emerald-700" : e.status === "waived" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-500"
+                          }`}>{humanize(e.status)}</span>
                         </td>
-                        <td className="px-8 py-5 text-right">
+                        <td className="px-6 py-3 text-right">
                           {e.status !== "enrolled" ? (
-                            <button onClick={() => handleEnrollmentStatus(e.id, "enrolled")} className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-all">Reactivate</button>
+                            <button onClick={() => handleEnrollmentStatus(e.id, "enrolled")} className="btn btn-secondary btn-sm">Reactivate</button>
                           ) : (
-                            <button onClick={() => handleEnrollmentStatus(e.id, "waived")} className="px-4 py-2 bg-slate-50 text-slate-500 rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-rose-50 hover:text-rose-600 transition-all">Waive</button>
+                            <button onClick={() => handleEnrollmentStatus(e.id, "waived")} className="btn btn-secondary btn-sm">Waive</button>
                           )}
                         </td>
                       </tr>
@@ -393,36 +379,36 @@ const BenefitsAdmin: React.FC = () => {
       {tab === "wellness" && (
         <div className="space-y-6">
           <div className="flex justify-end">
-            <button onClick={openCreateProgram} className="px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 hover:scale-105 transition-all flex items-center gap-2">
-              <Sparkles size={18} /> Add Program
+            <button onClick={openCreateProgram} className="btn btn-primary">
+              <Sparkles size={16} /> Add Program
             </button>
           </div>
 
           {programsLoading ? (
-            <div className="text-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
+            <div className="text-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto" /></div>
           ) : programs.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-[2.5rem] border border-dashed border-slate-200 text-slate-400 font-bold uppercase tracking-widest text-xs">
+            <div className="text-center py-12 bg-white rounded-xl border border-dashed border-slate-200 text-slate-500 font-medium text-xs">
               No wellness programs yet — launch a step challenge or fitness program.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {programs.map((p: any) => (
-                <motion.div key={p.id} whileHover={{ y: -4 }} className="bg-white p-7 rounded-[2.5rem] border border-slate-200 shadow-sm group">
+                <motion.div key={p.id} className="bg-white p-6 rounded-xl border border-slate-200 group">
                   <div className="flex justify-between items-start mb-4">
-                    <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shadow-inner"><Activity size={22} /></div>
-                    <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${p.status === "active" ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-400"}`}>{p.status}</span>
+                    <div className="w-12 h-12 bg-amber-50 text-amber-700 rounded-lg flex items-center justify-center"><Activity size={20} /></div>
+                    <span className={`px-3 py-1 rounded-lg text-xs font-medium ${p.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{humanize(p.status)}</span>
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 mb-1">{p.title}</h3>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-4">{p.category} • Goal: {p.goalTarget} {p.goalLabel}</p>
-                  <button onClick={() => setViewingParticipantsFor(p.id)} className="w-full py-2.5 bg-slate-50 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition-all mb-3">
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">{p.title}</h3>
+                  <p className="text-xs font-medium text-slate-500 mb-4">{humanize(p.category)} • Goal: {p.goalTarget} {p.goalLabel}</p>
+                  <button onClick={() => setViewingParticipantsFor(p.id)} className="btn btn-secondary w-full mb-3">
                     {p.participantCount} Participant{p.participantCount === 1 ? "" : "s"}
                   </button>
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => openEditProgram(p)} className="flex-1 py-2.5 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all">
-                      <Pencil size={14} /> Edit
+                    <button onClick={() => openEditProgram(p)} className="btn btn-secondary flex-1">
+                      <Pencil size={16} /> Edit
                     </button>
-                    <button onClick={() => handleDeleteProgram(p)} className="flex-1 py-2.5 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all">
-                      <Trash2 size={14} /> Delete
+                    <button onClick={() => handleDeleteProgram(p)} className="btn btn-secondary flex-1">
+                      <Trash2 size={16} /> Delete
                     </button>
                   </div>
                 </motion.div>
@@ -435,61 +421,59 @@ const BenefitsAdmin: React.FC = () => {
       {/* ---------------- Claims ---------------- */}
       {tab === "claims" && (
         <div className="space-y-6">
-          <div className="flex gap-2">
+          <div className="tabs">
             {["pending", "approved", "rejected", ""].map((s) => (
               <button
                 key={s || "all"}
                 onClick={() => setClaimStatusFilter(s)}
-                className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                  claimStatusFilter === s ? "bg-slate-800 text-white shadow-lg" : "bg-white border border-slate-200 text-slate-500 hover:border-slate-300"
-                }`}
+                className={`tab ${claimStatusFilter === s ? "tab-active" : ""}`}
               >
                 {s || "All"}
               </button>
             ))}
           </div>
 
-          <div className="bg-white rounded-[3rem] border border-slate-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="bg-slate-50/50 text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                <thead className="bg-slate-50/50 text-xs font-medium text-slate-500 border-b border-slate-200">
                   <tr>
-                    <th className="px-8 py-5">Employee</th>
-                    <th className="px-8 py-5">Kind</th>
-                    <th className="px-8 py-5">Category</th>
-                    <th className="px-8 py-5 text-right">Amount</th>
-                    <th className="px-8 py-5 text-center">Status</th>
-                    <th className="px-8 py-5 text-right">Actions</th>
+                    <th className="px-6 py-3">Employee</th>
+                    <th className="px-6 py-3">Kind</th>
+                    <th className="px-6 py-3">Category</th>
+                    <th className="px-6 py-3 text-right">Amount</th>
+                    <th className="px-6 py-3 text-center">Status</th>
+                    <th className="px-6 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-200">
                   {claimsLoading ? (
-                    <tr><td colSpan={6} className="text-center py-16 text-slate-300 font-black uppercase tracking-widest text-xs">Loading...</td></tr>
+                    <tr><td colSpan={6} className="text-center py-12 text-slate-400 font-medium text-xs">Loading...</td></tr>
                   ) : claims.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center py-16 text-slate-300 font-black uppercase tracking-widest text-xs">No claims here</td></tr>
+                    <tr><td colSpan={6} className="text-center py-12 text-slate-400 font-medium text-xs">No claims here</td></tr>
                   ) : (
                     claims.map((c: any) => (
                       <tr key={c.id} className="hover:bg-slate-50/50 transition-all">
-                        <td className="px-8 py-5">
-                          <p className="text-xs font-black text-slate-800">{c.employeeName}</p>
-                          <p className="text-[9px] text-slate-400 font-bold uppercase">{c.employeeDepartment || "—"}</p>
+                        <td className="px-6 py-3">
+                          <p className="text-xs font-semibold text-slate-900">{c.employeeName}</p>
+                          <p className="text-xs text-slate-500 font-medium">{c.employeeDepartment || "—"}</p>
                         </td>
-                        <td className="px-8 py-5"><span className="text-xs font-bold text-slate-500 capitalize">{c.kind}</span></td>
-                        <td className="px-8 py-5"><span className="text-xs font-bold text-slate-700">{c.category}</span></td>
-                        <td className="px-8 py-5 text-right font-mono text-sm font-black text-slate-800">{formatCurrency(c.amount)}</td>
-                        <td className="px-8 py-5 text-center">
-                          <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest ${
-                            c.status === "approved" ? "bg-emerald-50 text-emerald-600" : c.status === "rejected" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-600"
-                          }`}>{c.status}</span>
+                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500 capitalize">{c.kind}</span></td>
+                        <td className="px-6 py-3"><span className="text-xs font-medium text-slate-700">{humanize(c.category)}</span></td>
+                        <td className="px-6 py-3 text-right font-mono text-sm font-semibold text-slate-900">{formatCurrency(c.amount)}</td>
+                        <td className="px-6 py-3 text-center">
+                          <span className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                            c.status === "approved" ? "bg-emerald-50 text-emerald-700" : c.status === "rejected" ? "bg-rose-50 text-rose-600" : "bg-amber-50 text-amber-700"
+                          }`}>{humanize(c.status)}</span>
                         </td>
-                        <td className="px-8 py-5 text-right">
+                        <td className="px-6 py-3 text-right">
                           {c.status === "pending" ? (
                             <div className="flex gap-2 justify-end">
-                              <button onClick={() => handleReviewClaim(c, "approved")} className="p-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 transition-all"><CheckCircle2 size={16} /></button>
-                              <button onClick={() => handleReviewClaim(c, "rejected")} className="p-2 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition-all"><XCircle size={16} /></button>
+                              <button onClick={() => handleReviewClaim(c, "approved")} className="btn btn-ghost btn-icon btn-sm"><CheckCircle2 size={16} /></button>
+                              <button onClick={() => handleReviewClaim(c, "rejected")} className="btn btn-danger-quiet btn-icon"><XCircle size={16} /></button>
                             </div>
                           ) : (
-                            <span className="text-[9px] font-bold text-slate-400 uppercase">{c.reviewedByName ? `by ${c.reviewedByName}` : "—"}</span>
+                            <span className="text-xs font-medium text-slate-500">{c.reviewedByName ? `by ${c.reviewedByName}` : "—"}</span>
                           )}
                         </td>
                       </tr>
@@ -507,76 +491,76 @@ const BenefitsAdmin: React.FC = () => {
       {/* Plan modal */}
       <AnimatePresence>
         {planModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-8">
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight">{editingPlanId ? "Edit Plan" : "New Benefit Plan"}</h3>
-                <button onClick={() => setPlanModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors"><X size={20} /></button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-base font-semibold text-slate-900">{editingPlanId ? "Edit Plan" : "New Benefit Plan"}</h3>
+                <button onClick={() => setPlanModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Plan Name</label>
-                  <input value={planForm.name} onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })} placeholder="e.g. Premium Health Cover" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Plan Name</label>
+                  <input value={planForm.name} onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })} placeholder="e.g. Premium Health Cover" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Type</label>
-                  <select value={planForm.type} onChange={(e) => setPlanForm({ ...planForm, type: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all capitalize">
+                  <label className="label mb-1 block">Type</label>
+                  <select value={planForm.type} onChange={(e) => setPlanForm({ ...planForm, type: e.target.value })} className="field">
                     {PLAN_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Provider</label>
-                  <input value={planForm.provider} onChange={(e) => setPlanForm({ ...planForm, provider: e.target.value })} placeholder="e.g. AXA Mansard" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Provider</label>
+                  <input value={planForm.provider} onChange={(e) => setPlanForm({ ...planForm, provider: e.target.value })} placeholder="e.g. AXA Mansard" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Plan Tier</label>
-                  <input value={planForm.planTier} onChange={(e) => setPlanForm({ ...planForm, planTier: e.target.value })} placeholder="e.g. Gold PPO" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Plan Tier</label>
+                  <input value={planForm.planTier} onChange={(e) => setPlanForm({ ...planForm, planTier: e.target.value })} placeholder="e.g. Gold PPO" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Eligibility</label>
-                  <input value={planForm.eligibility} onChange={(e) => setPlanForm({ ...planForm, eligibility: e.target.value })} placeholder="e.g. All Employees" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Eligibility</label>
+                  <input value={planForm.eligibility} onChange={(e) => setPlanForm({ ...planForm, eligibility: e.target.value })} placeholder="e.g. All Employees" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Employer Cost (₦/mo)</label>
-                  <input type="number" value={planForm.employerCost} onChange={(e) => setPlanForm({ ...planForm, employerCost: Number(e.target.value) })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Employer Cost (₦/mo)</label>
+                  <input type="number" value={planForm.employerCost} onChange={(e) => setPlanForm({ ...planForm, employerCost: Number(e.target.value) })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Employee Cost (₦/mo)</label>
-                  <input type="number" value={planForm.employeeCost} onChange={(e) => setPlanForm({ ...planForm, employeeCost: Number(e.target.value) })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Employee Cost (₦/mo)</label>
+                  <input type="number" value={planForm.employeeCost} onChange={(e) => setPlanForm({ ...planForm, employeeCost: Number(e.target.value) })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Coverage Limit (₦)</label>
-                  <input type="number" value={planForm.coverageLimit} onChange={(e) => setPlanForm({ ...planForm, coverageLimit: Number(e.target.value) })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Coverage Limit (₦)</label>
+                  <input type="number" value={planForm.coverageLimit} onChange={(e) => setPlanForm({ ...planForm, coverageLimit: Number(e.target.value) })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Status</label>
-                  <select value={planForm.status} onChange={(e) => setPlanForm({ ...planForm, status: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Status</label>
+                  <select value={planForm.status} onChange={(e) => setPlanForm({ ...planForm, status: e.target.value })} className="field">
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Icon</label>
-                  <select value={planForm.icon} onChange={(e) => setPlanForm({ ...planForm, icon: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Icon</label>
+                  <select value={planForm.icon} onChange={(e) => setPlanForm({ ...planForm, icon: e.target.value })} className="field">
                     {Object.keys(PLAN_ICONS).map((i) => <option key={i} value={i}>{i}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Color</label>
-                  <select value={planForm.color} onChange={(e) => setPlanForm({ ...planForm, color: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all capitalize">
+                  <label className="label mb-1 block">Color</label>
+                  <select value={planForm.color} onChange={(e) => setPlanForm({ ...planForm, color: e.target.value })} className="field">
                     {PLAN_COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Description</label>
-                  <textarea value={planForm.description} onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })} rows={3} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all resize-none" />
+                  <label className="label mb-1 block">Description</label>
+                  <textarea value={planForm.description} onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })} rows={3} className="field resize-none" />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 mt-8">
-                <button onClick={() => setPlanModalOpen(false)} className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-colors">Cancel</button>
-                <button onClick={savePlan} disabled={createPlan.isPending || updatePlan.isPending} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-all disabled:opacity-50">
+              <div className="flex justify-end gap-3 mt-6">
+                <button onClick={() => setPlanModalOpen(false)} className="btn btn-ghost">Cancel</button>
+                <button onClick={savePlan} disabled={createPlan.isPending || updatePlan.isPending} className="btn btn-primary">
                   {createPlan.isPending || updatePlan.isPending ? "Saving..." : editingPlanId ? "Save Changes" : "Create Plan"}
                 </button>
               </div>
@@ -588,38 +572,38 @@ const BenefitsAdmin: React.FC = () => {
       {/* Enroll modal */}
       <AnimatePresence>
         {enrollModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl">
-              <div className="flex justify-between items-center mb-8">
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight">Enroll Employee</h3>
-                <button onClick={() => setEnrollModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors"><X size={20} /></button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-base font-semibold text-slate-900">Enroll Employee</h3>
+                <button onClick={() => setEnrollModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Employee</label>
-                  <select value={enrollForm.employeeId} onChange={(e) => setEnrollForm({ ...enrollForm, employeeId: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Employee</label>
+                  <select value={enrollForm.employeeId} onChange={(e) => setEnrollForm({ ...enrollForm, employeeId: e.target.value })} className="field">
                     <option value="">Select employee...</option>
                     {employees.map((emp: any) => <option key={emp.id} value={emp.id}>{emp.name} {emp.lastName}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Plan</label>
-                  <select value={enrollForm.planId} onChange={(e) => setEnrollForm({ ...enrollForm, planId: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Plan</label>
+                  <select value={enrollForm.planId} onChange={(e) => setEnrollForm({ ...enrollForm, planId: e.target.value })} className="field">
                     <option value="">Select plan...</option>
                     {plans.filter((p: any) => p.status === "active").map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Coverage Level</label>
-                  <select value={enrollForm.coverageLevel} onChange={(e) => setEnrollForm({ ...enrollForm, coverageLevel: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Coverage Level</label>
+                  <select value={enrollForm.coverageLevel} onChange={(e) => setEnrollForm({ ...enrollForm, coverageLevel: e.target.value })} className="field">
                     <option value="Individual">Individual</option>
                     <option value="Family">Family</option>
                   </select>
                 </div>
               </div>
-              <div className="flex justify-end gap-3 mt-8">
-                <button onClick={() => setEnrollModalOpen(false)} className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-colors">Cancel</button>
-                <button onClick={handleEnroll} disabled={enrollEmployee.isPending} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-all disabled:opacity-50">
+              <div className="flex justify-end gap-3 mt-6">
+                <button onClick={() => setEnrollModalOpen(false)} className="btn btn-ghost">Cancel</button>
+                <button onClick={handleEnroll} disabled={enrollEmployee.isPending} className="btn btn-primary">
                   {enrollEmployee.isPending ? "Enrolling..." : "Enroll"}
                 </button>
               </div>
@@ -631,55 +615,55 @@ const BenefitsAdmin: React.FC = () => {
       {/* Program modal */}
       <AnimatePresence>
         {programModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-8">
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight">{editingProgramId ? "Edit Program" : "New Wellness Program"}</h3>
-                <button onClick={() => setProgramModalOpen(false)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors"><X size={20} /></button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-base font-semibold text-slate-900">{editingProgramId ? "Edit Program" : "New Wellness Program"}</h3>
+                <button onClick={() => setProgramModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Title</label>
-                  <input value={programForm.title} onChange={(e) => setProgramForm({ ...programForm, title: e.target.value })} placeholder="e.g. 10k Steps Daily" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Title</label>
+                  <input value={programForm.title} onChange={(e) => setProgramForm({ ...programForm, title: e.target.value })} placeholder="e.g. 10k Steps Daily" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Category</label>
-                  <select value={programForm.category} onChange={(e) => setProgramForm({ ...programForm, category: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all capitalize">
+                  <label className="label mb-1 block">Category</label>
+                  <select value={programForm.category} onChange={(e) => setProgramForm({ ...programForm, category: e.target.value })} className="field">
                     {["fitness", "mental-health", "financial", "nutrition", "other"].map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Status</label>
-                  <select value={programForm.status} onChange={(e) => setProgramForm({ ...programForm, status: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                  <label className="label mb-1 block">Status</label>
+                  <select value={programForm.status} onChange={(e) => setProgramForm({ ...programForm, status: e.target.value })} className="field">
                     <option value="active">Active</option>
                     <option value="upcoming">Upcoming</option>
                     <option value="completed">Completed</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Goal Label</label>
-                  <input value={programForm.goalLabel} onChange={(e) => setProgramForm({ ...programForm, goalLabel: e.target.value })} placeholder="e.g. Steps" className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Goal Label</label>
+                  <input value={programForm.goalLabel} onChange={(e) => setProgramForm({ ...programForm, goalLabel: e.target.value })} placeholder="e.g. Steps" className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Goal Target</label>
-                  <input type="number" value={programForm.goalTarget} onChange={(e) => setProgramForm({ ...programForm, goalTarget: Number(e.target.value) })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Goal Target</label>
+                  <input type="number" value={programForm.goalTarget} onChange={(e) => setProgramForm({ ...programForm, goalTarget: Number(e.target.value) })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Start Date</label>
-                  <input type="date" value={programForm.startDate} onChange={(e) => setProgramForm({ ...programForm, startDate: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">Start Date</label>
+                  <input type="date" value={programForm.startDate} onChange={(e) => setProgramForm({ ...programForm, startDate: e.target.value })} className="field" />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">End Date</label>
-                  <input type="date" value={programForm.endDate} onChange={(e) => setProgramForm({ ...programForm, endDate: e.target.value })} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all" />
+                  <label className="label mb-1 block">End Date</label>
+                  <input type="date" value={programForm.endDate} onChange={(e) => setProgramForm({ ...programForm, endDate: e.target.value })} className="field" />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Description</label>
-                  <textarea value={programForm.description} onChange={(e) => setProgramForm({ ...programForm, description: e.target.value })} rows={3} className="w-full px-5 py-3.5 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold outline-none focus:border-indigo-500 focus:bg-white transition-all resize-none" />
+                  <label className="label mb-1 block">Description</label>
+                  <textarea value={programForm.description} onChange={(e) => setProgramForm({ ...programForm, description: e.target.value })} rows={3} className="field resize-none" />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 mt-8">
-                <button onClick={() => setProgramModalOpen(false)} className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100 transition-colors">Cancel</button>
-                <button onClick={saveProgram} disabled={createProgram.isPending || updateProgram.isPending} className="px-8 py-3 bg-indigo-600 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-indigo-700 transition-all disabled:opacity-50">
+              <div className="flex justify-end gap-3 mt-6">
+                <button onClick={() => setProgramModalOpen(false)} className="btn btn-ghost">Cancel</button>
+                <button onClick={saveProgram} disabled={createProgram.isPending || updateProgram.isPending} className="btn btn-primary">
                   {createProgram.isPending || updateProgram.isPending ? "Saving..." : editingProgramId ? "Save Changes" : "Create Program"}
                 </button>
               </div>
@@ -691,22 +675,22 @@ const BenefitsAdmin: React.FC = () => {
       {/* Participants modal */}
       <AnimatePresence>
         {viewingParticipantsFor && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl max-h-[80vh] overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl max-h-[80vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-black text-slate-800 tracking-tight">Participants</h3>
-                <button onClick={() => setViewingParticipantsFor(null)} className="p-2 hover:bg-slate-100 rounded-xl transition-colors"><X size={20} /></button>
+                <h3 className="text-base font-semibold text-slate-900">Participants</h3>
+                <button onClick={() => setViewingParticipantsFor(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
               {participants.length === 0 ? (
-                <p className="text-center py-10 text-slate-300 font-black uppercase tracking-widest text-xs">No participants yet</p>
+                <p className="text-center py-6 text-slate-400 font-medium text-xs">No participants yet</p>
               ) : (
                 <div className="space-y-3">
                   {participants.map((p: any) => (
-                    <div key={p.id} className="flex items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                      {p.employeeAvatar ? <img src={p.employeeAvatar} className="w-9 h-9 rounded-full" /> : <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-slate-400 text-[10px] font-black">{(p.employeeName || "?").charAt(0)}</div>}
+                    <div key={p.id} className="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                      {p.employeeAvatar ? <Avatar name={p.employeeName} src={p.employeeAvatar} /> : <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-slate-500 text-xs font-semibold">{(p.employeeName || "?").charAt(0)}</div>}
                       <div className="flex-1">
-                        <p className="text-xs font-black text-slate-800">{p.employeeName}</p>
-                        <p className="text-[9px] text-slate-400 font-bold uppercase">{p.progress} progress • {p.status}</p>
+                        <p className="text-xs font-semibold text-slate-900">{p.employeeName}</p>
+                        <p className="text-xs text-slate-500 font-medium">{p.progress} progress • {humanize(p.status)}</p>
                       </div>
                     </div>
                   ))}

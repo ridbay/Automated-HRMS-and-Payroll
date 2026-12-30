@@ -21,7 +21,7 @@ const pathToTab = (pathname: string): string => {
   if (clean.startsWith("careers")) return "careers";
   if (clean === "employees") return "workforce";
   if (clean === "leaves") return "leave";
-  if (clean === "lms") return "learning";
+  if (clean === "learning") return "lms";
   return clean;
 };
 
