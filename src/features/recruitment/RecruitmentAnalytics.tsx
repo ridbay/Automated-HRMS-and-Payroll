@@ -23,7 +23,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 );
 
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-400 gap-2">
+  <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
     <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
   </div>

@@ -9,13 +9,11 @@ import {
   Plus,
   X,
   Check,
-  MoreHorizontal,
   CalendarDays,
   LayoutGrid,
   ShieldCheck,
   Target,
   FileText,
-  ArrowRight,
   Video,
   ListChecks,
 } from "lucide-react";
@@ -51,8 +49,9 @@ import {
 import EmployeeDetailModal from "./components/EmployeeDetailModal";
 import ApprovalCenter from "./components/ApprovalCenter";
 import { StageTimeline, DeadlineBanner } from "../../components/StageTimeline";
-import { StatStrip, Avatar } from "../../components/ui";
+import { StatStrip, Avatar, PageHeader } from "../../components/ui";
 import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { formatDateRange } from "../../utils/formatDate";
 
 const ManagerDashboard: React.FC = () => {
   // -------------------------------------------------------------------------
@@ -193,7 +192,7 @@ const ManagerDashboard: React.FC = () => {
       id: r.id,
       name: `${r.name} ${r.lastName || ""}`.trim(),
       type: r.type,
-      range: `${r.startDate} - ${r.endDate}`,
+      range: formatDateRange(r.startDate, r.endDate),
       days: r.days,
       reason: r.reason,
       avatar: r.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(r.name || "Employee")}&background=random`,
@@ -222,28 +221,6 @@ const ManagerDashboard: React.FC = () => {
 
   const renderDashboard = () => (
     <div className="space-y-6">
-      {/* 1. Welcome & Stats */}
-      <section className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            Your team
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {pendingApprovalsCount > 0
-              ? `${pendingApprovalsCount} ${pendingApprovalsCount === 1 ? "request" : "requests"} waiting for you`
-              : "Nothing is waiting for you."}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveSection("meetings")}
-            className="btn btn-primary"
-          >
-            <Plus size={16} /> Schedule meeting
-          </button>
-        </div>
-      </section>
-
       {/* 2. Quick Stats Grid */}
       <StatStrip
         items={[
@@ -255,12 +232,12 @@ const ManagerDashboard: React.FC = () => {
           {
             label: "Pending",
             val: pendingApprovalsCount,
-            sub: "Approvals Needed",
+            sub: "Waiting for you",
           },
           {
             label: "Presence",
             val: presencePct === null ? "—" : `${presencePct}%`,
-            sub: lateTodayCount > 0 ? `${lateTodayCount} Late Arrivals` : "No late arrivals",
+            sub: lateTodayCount > 0 ? `${lateTodayCount} late` : "Nobody late",
           },
           {
             label: "Avg Rating",
@@ -355,10 +332,10 @@ const ManagerDashboard: React.FC = () => {
                   return (
                     <div
                       key={m.employeeId}
-                      className="min-w-[80px] flex flex-col items-center"
+                      className="min-w-20 flex flex-col items-center"
                     >
                       <div className="relative">
-                        <Avatar name={m.name} src={m.avatar} size="lg" />
+                        <Avatar name={[m.name, m.lastName].filter(Boolean).join(" ")} src={m.avatar} size="lg" />
                         <div
                           className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${meta.dot}`}
                         />
@@ -374,7 +351,7 @@ const ManagerDashboard: React.FC = () => {
                 })}
                 <button
                   onClick={() => setActiveSection("team")}
-                  className="min-w-[80px] h-[100px] rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
+                  className="min-w-20 h-24 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition-colors"
                 >
                   <CalendarDays size={20} />
                   <span className="text-xs font-medium mt-2">
@@ -402,10 +379,10 @@ const ManagerDashboard: React.FC = () => {
             </div>
             <div className="space-y-4 mb-6 max-h-64 overflow-y-auto scrollbar-hide relative">
               {myRequisitionsLoading && (
-                <p className="text-xs text-indigo-600 font-medium">Loading…</p>
+                <p className="text-xs text-slate-500 font-medium">Loading…</p>
               )}
               {!myRequisitionsLoading && myRequisitions.length === 0 && (
-                <p className="text-xs text-indigo-600 font-medium">
+                <p className="text-xs text-slate-500 font-medium">
                   No requests yet — raise one below to open a new position.
                 </p>
               )}
@@ -528,7 +505,7 @@ const ManagerDashboard: React.FC = () => {
               >
                 <div className="relative mb-6 pt-4">
                   <div className="relative mx-auto w-24 h-24">
-                    <Avatar name={emp.name} src={emp.avatar} />
+                    <Avatar name={[emp.name, emp.lastName].filter(Boolean).join(" ")} src={emp.avatar} />
                     <div
                       className={`absolute -bottom-1 -right-1 w-6 h-6 border-2 border-white rounded-lg flex items-center justify-center ${isPresent ? "bg-emerald-500" : "bg-amber-500"}`}
                     >
@@ -540,7 +517,7 @@ const ManagerDashboard: React.FC = () => {
                   <h3 className="text-base font-semibold text-slate-900 mb-1">
                     {emp.name} {emp.lastName}
                   </h3>
-                  <p className="text-xs font-medium text-indigo-600 mb-6">
+                  <p className="text-xs font-medium text-slate-500 mb-6">
                     {humanize(emp.role)}
                   </p>
 
@@ -689,7 +666,7 @@ const ManagerDashboard: React.FC = () => {
             {teamGoals.map((g: any) => (
               <div key={g.id} className="p-6 bg-slate-50 rounded-xl border border-slate-200">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-medium text-indigo-600">
+                  <p className="text-xs font-medium text-slate-500">
                     {g.employeeName} {g.employeeLastName}
                   </p>
                   <span className={`px-2 py-1 rounded-sm text-xs font-medium ${g.status === "completed" ? "bg-emerald-100 text-emerald-700" : g.status === "at_risk" ? "bg-amber-100 text-amber-700" : "bg-indigo-100 text-indigo-600"}`}>
@@ -730,7 +707,7 @@ const ManagerDashboard: React.FC = () => {
                   >
                     <X size={16} />
                   </button>
-                  <button
+                  <button aria-label="Approve" title="Approve"
                     onClick={() => approvePeerNomination.mutate({ id: n.id, approve: true })}
                     className="btn btn-primary btn-icon"
                   >
@@ -779,9 +756,6 @@ const ManagerDashboard: React.FC = () => {
               <div className="p-4 bg-indigo-50 text-indigo-600 rounded-lg transition-transform">
                 <Video size={20} />
               </div>
-              <button className="text-slate-400 hover:text-rose-600">
-                <MoreHorizontal />
-              </button>
             </div>
             <h4 className="text-base font-semibold text-slate-900 mb-2">{m.with}</h4>
             <p className="text-xs font-medium text-slate-500 mb-6">
@@ -793,14 +767,6 @@ const ManagerDashboard: React.FC = () => {
               <span className="text-sm font-medium">{m.date}</span>
             </div>
 
-            <div className="flex gap-3">
-              <button className="btn btn-secondary flex-1">
-                View Notes
-              </button>
-              <button className="btn btn-primary">
-                <ArrowRight size={16} />
-              </button>
-            </div>
           </div>
         ))}
       </div>
@@ -808,8 +774,18 @@ const ManagerDashboard: React.FC = () => {
     </div>
   );
 
+  const waiting = [
+    teamPendingLeaves.length > 0 && `${teamPendingLeaves.length} leave ${teamPendingLeaves.length === 1 ? "request" : "requests"}`,
+    pendingReviews.length > 0 && `${pendingReviews.length} performance ${pendingReviews.length === 1 ? "review" : "reviews"}`,
+    pendingPeerApprovals.length > 0 && `${pendingPeerApprovals.length} peer reviewer ${pendingPeerApprovals.length === 1 ? "choice" : "choices"}`,
+  ].filter(Boolean);
+
   return (
     <div className="space-y-6 pb-12">
+      <PageHeader
+        title="Your team"
+        description={waiting.length > 0 ? `Waiting for you: ${waiting.join(", ")}` : "Nothing is waiting for you."}
+      />
       <div className="tabs">
         {[
           {
@@ -877,7 +853,7 @@ const ManagerDashboard: React.FC = () => {
       {/* Request New Hire ("Requirement") Modal */}
       <AnimatePresence>
         {showRequisitionModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -889,14 +865,14 @@ const ManagerDashboard: React.FC = () => {
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-2xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-2xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">
                     Request New Hire
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     Submit a headcount request for HR/Admin review.
                   </p>
                 </div>
@@ -1043,7 +1019,7 @@ const ManagerDashboard: React.FC = () => {
       {/* Assign Goal Modal */}
       <AnimatePresence>
         {showAssignGoalModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1060,7 +1036,7 @@ const ManagerDashboard: React.FC = () => {
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Assign Goal</h2>
-                  <p className="text-indigo-600 text-sm font-medium">Set a new objective for a direct report.</p>
+                  <p className="text-slate-500 text-sm font-medium">Set a new objective for a direct report.</p>
                 </div>
                 <button onClick={() => setShowAssignGoalModal(false)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />
@@ -1134,7 +1110,7 @@ const ManagerDashboard: React.FC = () => {
       {/* Manager Review Modal */}
       <AnimatePresence>
         {reviewingAssessment && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1153,7 +1129,7 @@ const ManagerDashboard: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     Review {reviewingAssessment.employeeName} {reviewingAssessment.employeeLastName}
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">{reviewingAssessment.cycleName}</p>
+                  <p className="text-slate-500 text-sm font-medium">{reviewingAssessment.cycleName}</p>
                 </div>
                 <button onClick={() => setReviewingAssessment(null)} className="btn btn-ghost btn-icon btn-sm">
                   <X size={20} />

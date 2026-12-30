@@ -30,7 +30,7 @@ describe('ApprovalCenter', () => {
     render(<ApprovalCenter approvals={{ leave: [leaveRequest({ impact: 'Team will be short-staffed' })] }} />);
 
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
-    expect(screen.getByText('Mar 1 - Mar 5 • 5 Days')).toBeInTheDocument();
+    expect(screen.getByText('Mar 1 - Mar 5 · 5 days')).toBeInTheDocument();
     expect(screen.getByText('Team will be short-staffed')).toBeInTheDocument();
   });
 

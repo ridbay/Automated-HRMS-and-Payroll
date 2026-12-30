@@ -68,11 +68,12 @@ describe('MyPayroll', () => {
     vi.mocked(client.useMyPayslips).mockReturnValue({ data: [payslip({ netPay: 444000 })], isLoading: false } as any);
     render(<MyPayroll />);
 
-    // The same net pay figure is also echoed in the breakdown card and the
-    // "Recent Payslips" list, so scope to the big hero <h2> specifically.
-    expect(document.querySelector('h2.text-5xl')!.textContent).toBe('₦444,000.00');
-    fireEvent.click(document.querySelector('button svg.lucide-eye')!.closest('button')!);
-    expect(document.querySelector('h2.text-5xl')!.textContent).toBe('₦ ••••••••');
+    // Shown in the summary and in the recent list: both must be masked.
+    expect(screen.getAllByText('₦444,000.00')).toHaveLength(2);
+    fireEvent.click(screen.getByLabelText('Hide amounts'));
+    expect(screen.queryByText('₦444,000.00')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Show amounts'));
+    expect(screen.getAllByText('₦444,000.00')).toHaveLength(2);
   });
 
   it('sums only the current year\'s gross pay into YTD, excluding prior years', () => {
@@ -101,7 +102,7 @@ describe('MyPayroll', () => {
       vi.mocked(client.useMyPayslips).mockReturnValue({ data: [payslip({ netPay: amount })], isLoading: false } as any);
       render(<MyPayroll />);
 
-      fireEvent.click(screen.getByText('View Payslip'));
+      fireEvent.click(screen.getByText('View payslip'));
       expect(screen.getByText(expected)).toBeInTheDocument();
     });
   });
@@ -111,7 +112,7 @@ describe('MyPayroll', () => {
     vi.mocked(client.useMyProfile).mockReturnValue({ data: { id: 'emp-1', name: 'Ada', lastName: 'Lovelace', bankName: null }, isLoading: false } as any);
     render(<MyPayroll />);
 
-    fireEvent.click(screen.getByText('View Payslip'));
+    fireEvent.click(screen.getByText('View payslip'));
     expect(screen.getByText('Not on file')).toBeInTheDocument();
   });
 
@@ -122,7 +123,7 @@ describe('MyPayroll', () => {
     } as any);
     render(<MyPayroll />);
 
-    fireEvent.click(screen.getByText('View All'));
+    fireEvent.click(screen.getByText('View all'));
     expect(screen.getByText('March 2026')).toBeInTheDocument();
     expect(screen.getByText('February 2026')).toBeInTheDocument();
   });
@@ -135,7 +136,7 @@ describe('MyPayroll', () => {
     } as any);
     render(<MyPayroll />);
 
-    fireEvent.click(screen.getByText('View Total Compensation'));
+    fireEvent.click(screen.getByText('Total compensation'));
     // Annual salary: 6,000,000 * 12; pension match: 6,000,000 * 10% * 12
     expect(screen.getByText('₦72,000,000.00')).toBeInTheDocument();
     expect(screen.getByText('₦7,200,000.00')).toBeInTheDocument();

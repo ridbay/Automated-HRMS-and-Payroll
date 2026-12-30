@@ -117,17 +117,16 @@ describe('EmployeeDetail (admin)', () => {
     vi.mocked(client.useEmployeeAssets).mockReturnValue({ data: [] } as any);
   });
 
-  it('calls onBack when "Back to Directory" is clicked', async () => {
+  it('calls onBack when "All employees" is clicked', async () => {
     const { onBack } = await renderDetail();
-    fireEvent.click(screen.getByText('Back to Directory'));
+    fireEvent.click(screen.getByText('All employees'));
     expect(onBack).toHaveBeenCalled();
   });
 
-  it('computes profile completion percentage and shows the next missing item', async () => {
-    // phone + emergencyContacts filled = 2/10 = 20%
-    await renderDetail({ phone: '555-0100', emergencyContacts: [{ id: 'EC-1', name: 'Bob' }] });
-    expect(screen.getByText('20% Complete')).toBeInTheDocument();
-    expect(screen.getByText(/Next Step: Add Middle Name/)).toBeInTheDocument();
+  it('identifies the person by full name, role and department', async () => {
+    await renderDetail({ name: 'Ada', lastName: 'Lovelace', role: 'EMPLOYEE', department: 'Engineering' });
+    expect(screen.getByRole('heading', { level: 1, name: 'Ada Lovelace' })).toBeInTheDocument();
+    expect(screen.getByText('Employee · Engineering')).toBeInTheDocument();
   });
 
   describe('Reset temporary password', () => {

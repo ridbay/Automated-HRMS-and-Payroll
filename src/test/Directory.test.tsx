@@ -68,10 +68,10 @@ describe('Directory', () => {
     } as any);
     render(<Directory />);
 
-    expect(screen.getByText('Browse 2 team members')).toBeInTheDocument();
+    expect(screen.getByText('2 people')).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText('Search people...'), { target: { value: 'Ada' } });
     // Still the full company count, not the filtered result count.
-    expect(screen.getByText('Browse 2 team members')).toBeInTheDocument();
+    expect(screen.getByText('2 people')).toBeInTheDocument();
   });
 
   it('nests a report under their manager in the org tree (the default view)', () => {
@@ -90,10 +90,7 @@ describe('Directory', () => {
 
   describe('List view', () => {
     const toListView = () => {
-      // The tree/list toggle buttons are icon-only; the list toggle is the
-      // second of the two buttons in that control group.
-      const toggleButtons = document.querySelectorAll('.bg-slate-100.p-1.rounded-2xl button');
-      fireEvent.click(toggleButtons[1]);
+      fireEvent.click(screen.getByRole('button', { name: 'List' }));
     };
 
     it('filters by name, role, or department, case-insensitively', () => {

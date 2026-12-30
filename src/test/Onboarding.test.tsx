@@ -165,7 +165,7 @@ describe('Onboarding (admin transitions board)', () => {
     expect(mockCancelTransition).not.toHaveBeenCalled();
   });
 
-  it('excludes employees already mid-onboarding from the "Start New Onboarding" candidate picker', () => {
+  it('excludes employees already mid-onboarding from the "Start onboarding" candidate picker', () => {
     vi.mocked(client.useEmployees).mockReturnValue({
       data: [
         { id: 'EMP-1', name: 'Ada', lastName: 'Lovelace', status: 'onboarding', role: 'Engineer', department: 'Eng' },
@@ -180,7 +180,7 @@ describe('Onboarding (admin transitions board)', () => {
     } as any);
 
     render(<Onboarding />);
-    fireEvent.click(screen.getByText('Start New Onboarding'));
+    fireEvent.click(screen.getByText('Start onboarding'));
 
     // Scoped to <h4> because the workflow list card behind the wizard modal
     // independently renders "Ada Lovelace" as an <h3> — that's a different
@@ -190,7 +190,7 @@ describe('Onboarding (admin transitions board)', () => {
     expect(screen.getByRole('heading', { level: 4, name: 'Grace Hopper' })).toBeInTheDocument();
   });
 
-  it('restricts the "Start New Offboarding" candidate picker to active employees not already mid-journey', () => {
+  it('restricts the "Start offboarding" candidate picker to active employees not already mid-journey', () => {
     vi.mocked(client.useEmployees).mockReturnValue({
       data: [
         { id: 'EMP-1', name: 'Ada', lastName: 'Lovelace', status: 'active', role: 'Engineer', department: 'Eng' },
@@ -207,7 +207,7 @@ describe('Onboarding (admin transitions board)', () => {
 
     render(<Onboarding />);
     fireEvent.click(screen.getByText('Offboarding'));
-    fireEvent.click(screen.getByText('Start New Offboarding'));
+    fireEvent.click(screen.getByText('Start offboarding'));
 
     expect(screen.getByRole('heading', { level: 4, name: 'Ada Lovelace' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 4, name: 'Grace Hopper' })).not.toBeInTheDocument(); // not "active" status

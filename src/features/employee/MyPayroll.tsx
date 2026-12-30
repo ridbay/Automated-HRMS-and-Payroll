@@ -198,7 +198,7 @@ const MyPayroll: React.FC = () => {
             <div className="text-right">
               <p className="text-xs font-medium text-slate-500 mb-1">Payslip For</p>
               <h3 className="text-base font-semibold">{periodLabel(displayedPayslip.periodMonth, displayedPayslip.periodYear)}</h3>
-              {displayedPayslip.paidAt && <p className="text-xs text-emerald-700 font-medium mt-1 print:text-black">Paid on {new Date(displayedPayslip.paidAt).toLocaleDateString()}</p>}
+              {displayedPayslip.paidAt && <p className="text-xs text-emerald-700 font-medium mt-1 print:text-black">Paid on {formatDate(displayedPayslip.paidAt)}</p>}
             </div>
           </div>
 
@@ -400,7 +400,7 @@ const MyPayroll: React.FC = () => {
               { l: "Pension Match (Annual)", v: compData?.benefits?.employerMatchRate ? compData.baseSalary * (compData.benefits.employerMatchRate / 100) * 12 : 0 },
             ].map((item, i) => (
               <div key={i}>
-                <p className="text-xs font-medium text-indigo-600 mb-2">{item.l}</p>
+                <p className="text-xs font-medium text-slate-500 mb-2">{item.l}</p>
                 <p className="text-xl font-semibold">{formatCurrency(item.v)}</p>
               </div>
             ))}

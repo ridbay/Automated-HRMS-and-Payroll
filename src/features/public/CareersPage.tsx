@@ -66,7 +66,7 @@ const CareersPage: React.FC<Props> = ({ companyIdentifier, initialRequisitionId 
             </div>
           )}
           <div>
-            <p className="text-xs font-medium text-indigo-600">Careers at</p>
+            <p className="text-xs font-medium text-slate-500">Careers at</p>
             <h1 className="text-2xl font-semibold text-slate-900">{company.name}</h1>
           </div>
         </div>

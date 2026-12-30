@@ -153,14 +153,14 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
 
     return (
       <div className="space-y-6 duration-500">
-        <div className={`p-6 bg-${meta?.color || "slate"}-50 rounded-xl border border-${meta?.color || "slate"}-100`}>
+        <div className={`p-6 bg-slate-50 rounded-xl border border-slate-200`}>
           <div className="flex items-center gap-4 mb-4">
-            <ShieldCheck size={20} className={`text-${meta?.color || "slate"}-600`} />
+            <ShieldCheck size={20} className={`text-slate-700`} />
             <div>
-              <p className={`text-xs font-medium text-${meta?.color || "slate"}-500 `}>
+              <p className={`text-xs font-medium text-slate-700 `}>
                 Today
               </p>
-              <h4 className={`text-base font-semibold text-${meta?.color || "slate"}-900`}>
+              <h4 className={`text-base font-semibold text-slate-900`}>
                 {meta?.label || "No record yet"}
               </h4>
             </div>
@@ -185,7 +185,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] overflow-hidden flex justify-end">
+    <div className="fixed inset-0 z-modal overflow-hidden flex justify-end">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -210,7 +210,7 @@ const EmployeeDetailModal: React.FC<EmployeeDetailModalProps> = ({
                 <h2 className="text-xl font-semibold text-slate-900">
                   {employee.name} {employee.lastName}
                 </h2>
-                <p className="text-sm font-medium text-indigo-600">
+                <p className="text-sm font-medium text-slate-500">
                   {humanize(employee.role)}
                 </p>
               </div>

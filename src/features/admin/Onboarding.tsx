@@ -27,6 +27,7 @@ import {
 } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
 import { StatStrip, Avatar } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 const DEVICE_CHECKLIST_ITEMS = ["MacBook Pro", "Office Keys", "ID Card", "Corporate Credit Card"];
 
@@ -383,7 +384,7 @@ const Onboarding: React.FC = () => {
                   {selectedWorkflow.type === "Offboarding" && selectedWorkflow.reason && (
                     <p className="text-slate-500 text-xs font-medium mt-2">
                       Reason: {selectedWorkflow.reason}
-                      {selectedWorkflow.targetDate && ` · Last Day: ${new Date(selectedWorkflow.targetDate).toLocaleDateString()}`}
+                      {selectedWorkflow.targetDate && ` · Last Day: ${formatDate(selectedWorkflow.targetDate)}`}
                     </p>
                   )}
                 </div>
@@ -438,7 +439,7 @@ const Onboarding: React.FC = () => {
                             {task.dueDate && (
                               <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
                                 <Calendar size={16} /> Due{" "}
-                                {new Date(task.dueDate).toLocaleDateString()}
+                                {formatDate(task.dueDate)}
                               </span>
                             )}
                             {task.assignedTo && (
@@ -472,7 +473,7 @@ const Onboarding: React.FC = () => {
       {/* Onboarding Wizard Modal */}
       <AnimatePresence>
         {isOnboardingWizardOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -484,7 +485,7 @@ const Onboarding: React.FC = () => {
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
@@ -522,7 +523,7 @@ const Onboarding: React.FC = () => {
                       <div className="space-y-6 max-w-2xl mx-auto">
                         <h3 className="text-base font-semibold text-slate-900">Select Employee</h3>
                         <p className="text-slate-500 font-medium">Choose who this onboarding journey is for.</p>
-                        <div className="space-y-4 max-h-[380px] overflow-y-auto scrollbar-hide pr-1">
+                        <div className="space-y-4 max-h-96 overflow-y-auto scrollbar-hide pr-1">
                           {isEmployeesLoading ? (
                             <div className="flex items-center justify-center py-6">
                               <Loader2 className="animate-spin text-indigo-600" size={24} />
@@ -599,7 +600,7 @@ const Onboarding: React.FC = () => {
                             <div key={`extra-${idx}`} className="flex items-center gap-3">
                               <Sparkles size={16} className="text-indigo-600 shrink-0" />
                               <span className="font-medium text-slate-700 text-sm flex-1">{t.title}</span>
-                              <button
+                              <button aria-label="Delete" title="Delete"
                                 onClick={() =>
                                   setOnboardingData({
                                     ...onboardingData,
@@ -701,7 +702,7 @@ const Onboarding: React.FC = () => {
       {/* Offboarding Wizard Modal */}
       <AnimatePresence>
         {isOffboardingWizardOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -713,7 +714,7 @@ const Onboarding: React.FC = () => {
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
@@ -751,7 +752,7 @@ const Onboarding: React.FC = () => {
                       <div className="space-y-6 max-w-2xl mx-auto">
                         <h3 className="text-base font-semibold text-slate-900">Select Employee</h3>
                         <p className="text-slate-500 font-medium">Choose an active employee to initiate the offboarding journey.</p>
-                        <div className="space-y-4 max-h-[380px] overflow-y-auto scrollbar-hide pr-1">
+                        <div className="space-y-4 max-h-96 overflow-y-auto scrollbar-hide pr-1">
                           {isEmployeesLoading ? (
                             <div className="flex items-center justify-center py-6">
                               <Loader2 className="animate-spin text-rose-600" size={24} />

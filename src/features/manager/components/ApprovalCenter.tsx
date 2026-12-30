@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Umbrella, History } from "lucide-react";
 import { Avatar } from "../../../components/ui";
+import { formatDays } from "../../../utils/formatDate";
 
 interface ApprovalCenterProps {
   approvals: any;
@@ -39,11 +40,11 @@ const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
           <Avatar name={req.name} src={req.avatar} />
           <div>
             <h3 className="text-base font-semibold text-slate-900">{req.name}</h3>
-            <p className="text-xs font-medium text-indigo-600 mb-1">
+            <p className="text-xs font-medium text-slate-500 mb-1">
               {humanize(req.type)}
             </p>
             <p className="text-xs text-slate-500">
-              {req.range} • {req.days} Days
+              {req.range} · {formatDays(req.days)}
             </p>
           </div>
         </div>
@@ -103,11 +104,8 @@ const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">
-            Approvals Center
+            Approvals
           </h2>
-          <p className="text-sm text-slate-500 font-medium">
-            Manage team requests efficiently.
-          </p>
         </div>
 
         <div className="tabs">

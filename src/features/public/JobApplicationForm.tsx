@@ -52,7 +52,7 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
 
   if (submit.isSuccess) {
     return (
-      <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+      <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
         <div className="bg-white rounded-xl p-6 max-w-md w-full text-center shadow-xl">
           <CheckCircle2 size={24} className="mx-auto text-emerald-700 mb-6" />
           <h2 className="text-xl font-semibold text-slate-900 mb-2">Application Received</h2>
@@ -71,7 +71,7 @@ const JobApplicationForm: React.FC<Props> = ({ companyIdentifier, position, onCl
   }
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6 overflow-y-auto">
+    <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6 overflow-y-auto">
       <div className="bg-white rounded-xl max-w-2xl w-full my-6 shadow-xl">
         <div className="p-6 border-b border-slate-200 flex items-center justify-between">
           <div>

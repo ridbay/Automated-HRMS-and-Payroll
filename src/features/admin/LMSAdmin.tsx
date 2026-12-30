@@ -25,6 +25,7 @@ import { AssignCourseModal } from "./AssignCourseModal";
 import { CourseDetailModal } from "./CourseDetailModal";
 import { CertificateModal } from "../lms/CertificateModal";
 import { StatStrip } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 const LMSAdmin: React.FC = () => {
   const popupAlert = (msg: string) => window.alert(msg);
@@ -109,7 +110,7 @@ const LMSAdmin: React.FC = () => {
             Learning
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Manage employee training, courses, compliance tracks, and certificates.
+            Courses your people can take.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -408,7 +409,7 @@ const LMSAdmin: React.FC = () => {
                           </div>
                         </td>
                         <td className="py-3 px-6 text-slate-500 font-medium">
-                          {enr.enrolledAt ? new Date(enr.enrolledAt).toLocaleDateString() : "—"}
+                          {enr.enrolledAt ? formatDate(enr.enrolledAt) : "—"}
                         </td>
                         <td className="py-3 px-6 text-right">
                           <div className="flex items-center justify-end gap-2">

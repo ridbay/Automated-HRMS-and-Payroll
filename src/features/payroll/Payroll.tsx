@@ -307,13 +307,13 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
             <div className="flex items-center gap-3">
-              <button onClick={() => shiftPeriod(-1)} className="btn btn-ghost btn-icon btn-sm">
+              <button aria-label="Previous month" title="Previous month" onClick={() => shiftPeriod(-1)} className="btn btn-ghost btn-icon btn-sm">
                 <ChevronDown size={16} className="rotate-90" />
               </button>
               <h2 className="text-xl font-semibold text-slate-900">
                 {periodLabel(periodMonth, periodYear)} Payroll
               </h2>
-              <button onClick={() => shiftPeriod(1)} className="btn btn-ghost btn-icon btn-sm">
+              <button aria-label="Next month" title="Next month" onClick={() => shiftPeriod(1)} className="btn btn-ghost btn-icon btn-sm">
                 <ChevronDown size={16} className="-rotate-90" />
               </button>
             </div>
@@ -486,16 +486,16 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
             <button
               key={s.id}
               onClick={() => setWizardStep(s.id)}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-4 text-xs font-medium border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}
+              className={`flex-1 min-w-36 flex items-center justify-center gap-2 py-4 text-xs font-medium border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}
             >
               {s.icon} {s.label}
             </button>
           ))}
         </div>
 
-        <div className="p-6 min-h-[600px]">
+        <div className="p-6 min-h-panel">
           {isWizardLoading ? (
-            <div className="flex items-center justify-center min-h-[400px]">
+            <div className="flex items-center justify-center min-h-96">
               <Loader2 className="animate-spin text-indigo-600" size={24} />
             </div>
           ) : (
@@ -560,7 +560,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                           </div>
                           <div className="text-right">
                             <p className="text-xs font-medium text-slate-500 mb-1">Gross Estimate</p>
-                            <p className="text-xl font-semibold text-indigo-600 tabular-nums">{formatCurrency(entry.grossPay)}</p>
+                            <p className="text-xl font-semibold text-slate-500 tabular-nums">{formatCurrency(entry.grossPay)}</p>
                           </div>
                         </div>
                         <div className="p-6 grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -592,7 +592,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       </div>
                     ))}
                   </div>
-                  {recomputeMutation.isPending && <p className="text-xs text-indigo-600 font-medium flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Recalculating…</p>}
+                  {recomputeMutation.isPending && <p className="text-xs text-slate-500 font-medium flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> Recalculating…</p>}
                 </div>
               )}
 
@@ -605,7 +605,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       <div className="card p-6 relative text-slate-900">
                         <div className="space-y-6">
                           <div>
-                            <p className="text-xs font-medium text-indigo-600 mb-2">Total PAYE Tax</p>
+                            <p className="text-xs font-medium text-slate-500 mb-2">Total PAYE Tax</p>
                             <p className="text-3xl font-semibold tabular-nums">{formatCurrency(wizardData?.totalTaxes)}</p>
                           </div>
                           <div>
@@ -617,7 +617,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                     </section>
                     <section className="space-y-6">
                       <h4 className="text-sm font-semibold text-slate-500 mb-4">Active Loan Deductions</h4>
-                      <div className="space-y-4 max-h-[340px] overflow-y-auto pr-1">
+                      <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
                         {payslips.filter((p) => p.loanDeductions > 0).length === 0 && (
                           <p className="text-xs text-slate-500 font-medium p-6 bg-slate-50 rounded-lg">No employees have active loan deductions this period.</p>
                         )}
@@ -801,7 +801,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                       </div>
                       <div className="card p-6 relative flex flex-col justify-center text-slate-900">
                         <h4 className="text-base font-semibold mb-2">{activeRunSummary.status === "paid" ? "Payroll Paid" : "Disbursement Options"}</h4>
-                        <p className="text-indigo-600 text-sm font-medium mb-6">
+                        <p className="text-slate-500 text-sm font-medium mb-6">
                           {activeRunSummary.status === "paid"
                             ? `Marked paid on ${new Date(activeRunSummary.paidAt).toLocaleString()}. Payslips are now visible to employees.`
                             : "Disburse automated bank transfers directly via Monnify, or manually mark as paid once manual bank transfers are completed."}
@@ -848,7 +848,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                               {t.type === "tax" ? <Landmark /> : <FileCheck />}
                             </div>
                             <h5 className="text-sm font-semibold text-slate-900 mb-1">{t.title}</h5>
-                            <p className="text-xs font-medium text-slate-500 mb-2">Due {new Date(t.dueDate).toLocaleDateString()} · {formatCurrency(t.amount)}</p>
+                            <p className="text-xs font-medium text-slate-500 mb-2">Due {formatDate(t.dueDate)} · {formatCurrency(t.amount)}</p>
                             <span className={`text-xs font-medium px-2 py-1 rounded-sm ${t.status === "completed" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>{humanize(t.status)}</span>
                           </div>
                         ))}
@@ -888,7 +888,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-base font-semibold text-slate-900 flex items-center gap-3"><ShieldCheck className="text-indigo-600" /> Tax Configuration</h3>
             {!isViewOnly && (
-              <button onClick={() => setBracketDraft([...(brackets || []), { minIncome: 0, maxIncome: null, ratePercent: 0 }])} className="btn btn-ghost btn-icon btn-sm">
+              <button aria-label="Add tax bracket" title="Add tax bracket" onClick={() => setBracketDraft([...(brackets || []), { minIncome: 0, maxIncome: null, ratePercent: 0 }])} className="btn btn-ghost btn-icon btn-sm">
                 <Plus size={16} />
               </button>
             )}
@@ -896,13 +896,13 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
           <div className="space-y-3">
             {brackets.map((b: any, i: number) => (
               <div key={i} className="flex items-center gap-2 p-4 bg-slate-50 rounded-lg">
-                <input type="number" value={b.minIncome} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, minIncome: Number(e.target.value) } : x))} className="field w-24" />
+                <input type="number" value={b.minIncome} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, minIncome: Number(e.target.value) } : x))} className="field w-32" />
                 <span className="text-xs text-slate-500">to</span>
-                <input type="number" value={b.maxIncome ?? ""} placeholder="∞" disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, maxIncome: e.target.value === "" ? null : Number(e.target.value) } : x))} className="field w-24" />
+                <input type="number" value={b.maxIncome ?? ""} placeholder="∞" disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, maxIncome: e.target.value === "" ? null : Number(e.target.value) } : x))} className="field w-32" />
                 <input type="number" value={b.ratePercent} disabled={isViewOnly} onChange={(e) => setBracketDraft(brackets.map((x, xi) => xi === i ? { ...x, ratePercent: Number(e.target.value) } : x))} className="field w-16 ml-auto" />
                 <span className="text-xs font-medium text-slate-500">%</span>
                 {!isViewOnly && (
-                  <button onClick={() => setBracketDraft(brackets.filter((_, xi) => xi !== i))} className="text-slate-400 hover:text-rose-600"><Trash2 size={16} /></button>
+                  <button aria-label="Delete" title="Delete" onClick={() => setBracketDraft(brackets.filter((_, xi) => xi !== i))} className="text-slate-400 hover:text-rose-600"><Trash2 size={16} /></button>
                 )}
               </div>
             ))}
@@ -915,13 +915,13 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
         </section>
         <section className="bg-white p-6 rounded-xl border border-slate-200">
           <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-3"><Landmark className="text-emerald-700" /> Remittance History</h3>
-          <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
+          <div className="space-y-4 max-h-panel overflow-y-auto pr-1">
             {(!complianceTasks || complianceTasks.length === 0) && <p className="text-xs text-slate-500 font-medium">No remittance tasks yet — they're generated automatically when a run is marked paid.</p>}
             {complianceTasks?.map((r: any) => (
               <div key={r.id} className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{r.title}</p>
-                  <p className="text-xs font-medium text-slate-500">Due {new Date(r.dueDate).toLocaleDateString()}</p>
+                  <p className="text-xs font-medium text-slate-500">Due {formatDate(r.dueDate)}</p>
                 </div>
                 <div className="text-right flex items-center gap-4">
                   <div>
@@ -1345,7 +1345,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                           onChange={(e) => setSettingsDraft({ ...settings, minWageAnnual: Number(e.target.value) })}
                           className="field"
                         />
-                        <p className="text-xs text-indigo-600 font-medium">
+                        <p className="text-xs text-slate-500 font-medium">
                           Equivalent to {formatCurrency(Math.round((settings.minWageAnnual || 0) / 12))}/month baseline.
                         </p>
                       </div>
@@ -1377,7 +1377,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         { key: "itfEnabled", label: "ITF Levy", sub: "Employer-paid statutory cost, tracked for remittance" },
                       ].map((t) => (
                         <div key={t.key} className="p-6 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-                          <div className="max-w-[80%]">
+                          <div className="max-w-bubble">
                             <p className="text-sm font-semibold text-slate-900">{t.label}</p>
                             <p className="text-xs text-slate-500 font-medium mt-1">{t.sub}</p>
                           </div>
@@ -1680,7 +1680,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
       <div className="flex flex-col lg:flex-row gap-6 justify-between items-start lg:items-center">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Payroll</h1>
-          <p className="mt-1 text-sm text-slate-500">Compliance, processing, and financial governance.{isViewOnly && " (Read-only access)"}</p>
+          <p className="mt-1 text-sm text-slate-500">{isViewOnly ? "You have read-only access" : "Run pay, file remittances and manage loans"}</p>
         </div>
         <div className="tabs">
           {[
@@ -1864,7 +1864,7 @@ const LoanModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">{loan ? "Edit Loan Record" : "New Loan Setup"}</h2>
@@ -2031,7 +2031,7 @@ const RecoveryScheduleModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-xl w-full max-w-xl shadow-xl overflow-hidden flex flex-col max-h-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Recovery Schedule & Log</h2>
@@ -2051,7 +2051,7 @@ const RecoveryScheduleModal: React.FC<{
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500">Monthly</p>
-              <p className="text-sm font-semibold text-indigo-600 mt-1">{formatCurrency(loan?.monthlyInstallment)}</p>
+              <p className="text-sm font-semibold text-slate-500 mt-1">{formatCurrency(loan?.monthlyInstallment)}</p>
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500">Status</p>
@@ -2132,7 +2132,7 @@ const RecoveryScheduleModal: React.FC<{
                     <div>
                       <p className="text-sm font-semibold text-slate-900">{formatCurrency(r.amount)}</p>
                       <p className="text-xs text-slate-500 font-medium mt-1">
-                        {r.paidAt ? new Date(r.paidAt).toLocaleDateString() : "—"} {r.payrollRunId ? `· Run ID: ${r.payrollRunId}` : "· Direct Recovery"}
+                        {r.paidAt ? formatDate(r.paidAt) : "—"} {r.payrollRunId ? `· Run ID: ${r.payrollRunId}` : "· Direct Recovery"}
                       </p>
                     </div>
                     <p className="text-xs font-medium text-slate-500">
@@ -2173,7 +2173,7 @@ const SalaryComponentModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">
@@ -2321,7 +2321,7 @@ const PayGradeModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog" onClick={(e) => e.stopPropagation()}>
         <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">

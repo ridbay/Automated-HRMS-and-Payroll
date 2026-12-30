@@ -174,13 +174,15 @@ describe('Settings (core, admin Control Center)', () => {
     mockUser.role = 'EMPLOYEE';
     render(<Settings />);
     expect(screen.getByText('Org Setup is Admin-Only')).toBeInTheDocument();
-    expect(screen.queryByText('Control Center')).not.toBeInTheDocument();
+    expect(screen.queryByText('Company profile')).not.toBeInTheDocument();
   });
 
   describe('Company Profile (default section)', () => {
     it('submits the profile form with the selected brand color', () => {
       render(<Settings />);
-      fireEvent.click(screen.getByText('4F46E5', { exact: false }) || document.body);
+      const swatch = screen.getAllByRole('button', { pressed: false })[0];
+      fireEvent.click(swatch);
+      expect(swatch).toHaveAttribute('aria-pressed', 'true');
       fireEvent.submit(document.querySelector('form')!);
 
       expect(mockUpdateCompany).toHaveBeenCalledWith(

@@ -90,8 +90,8 @@ describe('Profile (employee)', () => {
     expect(screen.getByText('Profile not found.')).toBeInTheDocument();
   });
 
-  it('computes profile completion percentage from the 6-item checklist and labels it accordingly', () => {
-    // avatar + phone + location + bank set = 4/6 = 67% -> "Good" (>40, not >70)
+  it('computes profile completion percentage from the 6-item checklist', () => {
+    // avatar + phone + location + bank set = 4/6 = 67% 
     vi.mocked(client.useMyProfile).mockReturnValue({
       data: profile({ avatar: 'data:x', phone: '555-0100', location: 'Lagos', accountNumber: '0123456789' }),
       isLoading: false,
@@ -100,10 +100,9 @@ describe('Profile (employee)', () => {
     fireEvent.click(screen.getByText('Family & Contacts'));
 
     expect(screen.getByText('67% Complete')).toBeInTheDocument();
-    expect(screen.getByText('Good')).toBeInTheDocument();
   });
 
-  it('shows "Perfect!" once every checklist item is complete', () => {
+  it('has nothing left to do once every checklist item is complete', () => {
     vi.mocked(client.useMyProfile).mockReturnValue({
       data: profile({
         avatar: 'data:x', phone: '555-0100', location: 'Lagos',
@@ -117,7 +116,7 @@ describe('Profile (employee)', () => {
     fireEvent.click(screen.getByText('Family & Contacts'));
 
     expect(screen.getByText('100% Complete')).toBeInTheDocument();
-    expect(screen.getByText('Perfect!')).toBeInTheDocument();
+    expect(screen.queryByText('Tasks to complete')).not.toBeInTheDocument();
   });
 
   describe('Change password', () => {

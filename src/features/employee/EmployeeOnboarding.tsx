@@ -162,7 +162,7 @@ const EmployeeOnboarding: React.FC = () => {
                 </div>
               </div>
               <div className="card p-6 relative flex flex-col justify-center text-slate-900">
-                <p className="text-xs font-medium text-indigo-600 mb-6">Payout Method Selection</p>
+                <p className="text-xs font-medium text-slate-500 mb-6">Payout Method Selection</p>
                 <div className="space-y-4">
                   {["Bank Transfer (Standard)", "Automated Wallet (Instant)", "Cash / Cheque"].map((method, i) => (
                     <button
@@ -326,7 +326,7 @@ const EmployeeOnboarding: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex-1 p-6 overflow-y-auto max-h-[60vh]">
+        <div className="flex-1 p-6 overflow-y-auto max-h-panel">
           <AnimatePresence mode="wait">
             <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
               {renderStep()}

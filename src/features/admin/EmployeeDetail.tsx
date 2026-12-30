@@ -41,6 +41,7 @@ import {
   ChartSkeleton,
 } from "../../components/Skeleton";
 import { Avatar, StatusBadge } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 interface Props {
   employee: Employee;
@@ -193,7 +194,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="min-h-[500px]"
+          className="min-h-panel"
         >
           {isLoading ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -204,7 +205,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                   <CardSkeleton height="h-48" />
                 </div>
               </div>
-              <CardSkeleton height="h-[500px]" />
+              <CardSkeleton height="h-panel" />
             </div>
           ) : (
             <>
@@ -212,7 +213,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2 space-y-6">
                     <section className="card p-6 relative group text-slate-900">
-                      <p className="text-xs font-medium text-indigo-600 mb-4">
+                      <p className="text-xs font-medium text-slate-500 mb-4">
                         Annual Remuneration
                       </p>
                       <h2 className="text-3xl font-semibold tabular-nums mb-6">
@@ -274,7 +275,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                   </div>
 
                   <div className="space-y-6">
-                    <CardSkeleton height="h-[300px]">
+                    <CardSkeleton height="h-72">
                       <h4 className="text-sm font-semibold text-slate-500 mb-6">
                         Allowances
                       </h4>
@@ -378,7 +379,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                                   {contact.relationship} • {contact.phone}
                                 </p>
                               </div>
-                              <button
+                              <button aria-label="Delete" title="Delete"
                                 onClick={async () => {
                                   if (await confirm("Delete this contact?")) {
                                     deleteContactMutation.mutate({
@@ -450,7 +451,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                         <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group">
                           <div className="flex justify-between items-start mb-6">
                             <div>
-                              <p className="text-xs font-medium text-indigo-600 mb-1">{a.cycleName}</p>
+                              <p className="text-xs font-medium text-slate-500 mb-1">{a.cycleName}</p>
                               <h4 className="text-base font-semibold text-slate-900">{a.managerRating}</h4>
                             </div>
                             <span className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-lg border border-emerald-100">
@@ -470,7 +471,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
 
               <AnimatePresence>
                 {showLogReviewModal && (
-                  <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+                  <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
@@ -487,7 +488,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                         <div>
                           <h2 className="text-xl font-semibold mb-1">Log Performance Review</h2>
-                          <p className="text-indigo-600 text-sm font-medium">
+                          <p className="text-slate-500 text-sm font-medium">
                             {employee.name} {employee.lastName}
                           </p>
                         </div>
@@ -626,10 +627,10 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           </h4>
                           <p className="text-xs font-medium text-slate-500">
                             {humanize(doc.type)} •{" "}
-                            {new Date(doc.createdAt).toLocaleDateString()}
+                            {formatDate(doc.createdAt)}
                           </p>
                           <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <button
+                            <button aria-label="Delete" title="Delete"
                               onClick={async () => {
                                 if (await confirm("Delete this document?")) {
                                   deleteDocMutation.mutate({ employeeId: employee.id, documentId: doc.id });
@@ -670,12 +671,12 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     </h3>
                     <div className="space-y-6 relative pl-6 border-l-2 border-slate-200">
                       <div className="relative">
-                        <div className="absolute -left-[41px] w-5 h-5 bg-indigo-600 rounded-full border-4 border-white"></div>
+                        <div className="absolute -left-10 w-5 h-5 bg-indigo-600 rounded-full border-4 border-white"></div>
                         <h4 className="text-base font-semibold text-slate-900">
                           {humanize(employee.role) || "Employee"}
                         </h4>
                         <p className="text-xs font-medium text-slate-500 mb-2">
-                          {employee.hireDate ? new Date(employee.hireDate).toLocaleDateString() : 'Date Unknown'} - Present
+                          {employee.hireDate ? formatDate(employee.hireDate) : 'Date Unknown'} - Present
                         </p>
                         <p className="text-sm font-medium text-slate-600 max-w-xl">
                           Current position at the company.
@@ -728,7 +729,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                         </div>
                         <div className="flex justify-between text-xs font-medium border-b border-slate-200 pb-2">
                           <span className="text-slate-500">Probation Ends</span>
-                          <span className="text-slate-900">{employee.probationEnd ? new Date(employee.probationEnd).toLocaleDateString() : "N/A"}</span>
+                          <span className="text-slate-900">{employee.probationEnd ? formatDate(employee.probationEnd) : "N/A"}</span>
                         </div>
                       </div>
                     </section>
@@ -736,7 +737,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       <h4 className="text-sm font-semibold text-slate-900 mb-1">
                         Direct Reports
                       </h4>
-                      <p className="text-xl font-semibold text-indigo-600 mb-4">
+                      <p className="text-xl font-semibold text-slate-500 mb-4">
                         {directReports?.length || 0}
                       </p>
                       {directReports && directReports.length > 0 && (
@@ -799,28 +800,28 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                   <section className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col items-center justify-center text-center">
                     {score !== null ? (
                       <>
-                        <div className="w-40 h-40 rounded-full border-[12px] border-emerald-100 flex items-center justify-center relative mb-6">
+                        <div className="w-40 h-40 rounded-full border-8 border-emerald-100 flex items-center justify-center relative mb-6">
                           <span className="text-3xl font-semibold text-emerald-700">
                             {score}%
                           </span>
-                          <div className="absolute top-0 left-0 w-full h-full border-[12px] border-emerald-500 rounded-full border-t-transparent border-l-transparent rotate-45" />
+                          <div className="absolute top-0 left-0 w-full h-full border-8 border-emerald-500 rounded-full border-t-transparent border-l-transparent rotate-45" />
                         </div>
                         <h4 className="text-base font-semibold text-slate-900">
                           Punctuality Score
                         </h4>
-                        <p className="text-xs font-medium text-slate-500 mt-2 max-w-[200px]">
+                        <p className="text-xs font-medium text-slate-500 mt-2 max-w-48">
                           {score >= 90 ? "Consistently clocks in on time." : "Attendance records recorded."}
                         </p>
                       </>
                     ) : (
                       <>
-                        <div className="w-40 h-40 rounded-full border-[12px] border-slate-200 flex items-center justify-center relative mb-6">
+                        <div className="w-40 h-40 rounded-full border-8 border-slate-200 flex items-center justify-center relative mb-6">
                           <span className="text-2xl font-semibold text-slate-400">--</span>
                         </div>
                         <h4 className="text-base font-semibold text-slate-900">
                           Punctuality Score
                         </h4>
-                        <p className="text-xs font-medium text-slate-500 mt-2 max-w-[200px]">
+                        <p className="text-xs font-medium text-slate-500 mt-2 max-w-48">
                           No records for the current period.
                         </p>
                       </>
@@ -869,7 +870,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                           className="p-6 bg-slate-50 rounded-xl border border-slate-200 relative overflow-hidden"
                         >
                           <div
-                            className={`absolute top-0 left-0 h-1 w-full bg-${l.color}-600`}
+                            className={`absolute top-0 left-0 h-1 w-full bg-indigo-600`}
                           />
                           <p className="text-xs font-medium text-slate-500 mb-4">
                             {humanize(l.type)}
@@ -925,9 +926,6 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                         <Wallet className="text-emerald-700" /> Payslip History
                       </h3>
-                      <button className="btn btn-secondary">
-                        Download YTD Statement
-                      </button>
                     </div>
                     <table className="w-full text-left">
                       <thead className="text-xs font-medium text-slate-500 border-b border-slate-200">
@@ -961,11 +959,6 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                             </td>
                             <td className="py-3 font-semibold text-slate-900">
                               {formatCurrency(row.netPay)}
-                            </td>
-                            <td className="py-3 text-right pr-4">
-                              <button className="btn btn-ghost btn-icon btn-sm">
-                                <Download size={16} />
-                              </button>
                             </td>
                           </tr>
                         ))}
@@ -1008,7 +1001,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       className={`bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group`}
                     >
                       <div
-                        className={`w-12 h-12 rounded-lg mb-6 flex items-center justify-center bg-${b.color}-50 text-${b.color}-600`}
+                        className={`w-12 h-12 rounded-lg mb-6 flex items-center justify-center bg-slate-50 text-slate-700`}
                       >
                         {b.icon}
                       </div>
@@ -1033,7 +1026,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                       if (healthPlan === null) return;
                       updateBenefitsMutation.mutate({ employeeId: employee.id, data: { healthProvider, healthPlan } });
                     }}
-                    className="h-full min-h-[200px] border-4 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:border-indigo-200 hover:text-indigo-600 transition-all font-medium gap-2"
+                    className="h-full min-h-48 border-4 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:border-indigo-200 hover:text-indigo-600 transition-all font-medium gap-2"
                   >
                     <Plus size={24} /> {updateBenefitsMutation.isPending ? "Encoding..." : "Encode Benefit"}
                   </button>
@@ -1097,7 +1090,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
               {activeTab === "disciplinary" && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-slate-50 p-6 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-500 font-medium text-sm min-h-[200px]">
+                    <div className="bg-slate-50 p-6 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-500 font-medium text-sm min-h-48">
                       No disciplinary records found.
                     </div>
                   </div>
@@ -1133,7 +1126,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                     ) : (
                       auditLogsData.map((log: any, i: number) => (
                         <div key={i} className="relative">
-                          <div className="absolute -left-[39px] w-4 h-4 bg-slate-200 rounded-full border-4 border-white" />
+                          <div className="absolute -left-10 w-4 h-4 bg-slate-200 rounded-full border-4 border-white" />
                           <p className="text-sm font-semibold text-slate-900">
                             {log.action}
                           </p>
@@ -1188,7 +1181,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               {asset.purchaseDate || 'No Date'}
                             </p>
                           </div>
-                          <button
+                          <button aria-label="Delete" title="Delete"
                             onClick={async () => {
                               if (await confirm(`Are you sure you want to unassign and delete ${asset.name}?`)) {
                                 deleteAssetMutation.mutate({ employeeId: employee.id, assetId: asset.id });
@@ -1248,7 +1241,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4"
+            className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
@@ -1266,7 +1259,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6 text-center space-y-4">
                 <p className="text-xs font-medium text-slate-500">Temporary Password</p>
-                <p className="text-2xl font-mono font-semibold text-indigo-600 select-all">
+                <p className="text-2xl font-mono font-semibold text-slate-500 select-all">
                   {resetPassword}
                 </p>
                 <p className="text-xs font-medium text-amber-700 bg-amber-50 py-2 rounded-lg">
@@ -1409,7 +1402,7 @@ const EmployeeLeaveTab = ({ employeeId }: { employeeId: string }) => {
                   </div>
                 </div>
                 {isEditing && (
-                  <button 
+                  <button aria-label="Remove leave type" title="Remove leave type" 
                     onClick={() => handleRemoveLeaveType(idx)}
                     className="btn btn-ghost btn-icon btn-sm mt-4"
                   >

@@ -199,13 +199,13 @@ describe('AttendanceManagement (admin)', () => {
 
     it('shows status filter buttons for an admin, defaulting to pending', () => {
       openOvertimeTab();
-      expect(screen.getByText('pending')).toHaveClass('bg-indigo-600');
+      expect(screen.getByText('Pending')).toHaveClass('tab-active');
     });
 
     it('hides the status filter for a manager', () => {
       mockUser.role = 'MANAGER';
       openOvertimeTab();
-      expect(screen.queryByText('pending')).not.toBeInTheDocument();
+      expect(screen.queryByText('Pending')).not.toBeInTheDocument();
     });
 
     it('opens the review modal pre-filled with the request\'s hours and comment', () => {

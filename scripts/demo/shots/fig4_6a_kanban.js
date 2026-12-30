@@ -1,2 +1,2 @@
-click('kanban');
+click('pipeline');
 await sleep(2000);

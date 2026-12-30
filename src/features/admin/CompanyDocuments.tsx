@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useCompanyDocuments, useCreateCompanyDocument, useDeleteCompanyDocument } from "../../api/companyDocument.client";
 import { usePopup } from "../../components/PopupProvider";
+import { formatDate } from "../../utils/formatDate";
 
 const CompanyDocuments: React.FC = () => {
   const { data: documents = [], isLoading } = useCompanyDocuments();
@@ -110,7 +111,7 @@ const CompanyDocuments: React.FC = () => {
                     <p className="text-xs text-slate-500 mt-1 line-clamp-2">{doc.content}</p>
                     <div className="flex items-center gap-3 mt-2 text-xs font-medium text-slate-500">
                       <span>By {doc.uploadedByName || "Unknown"}</span>
-                      <span>{new Date(doc.createdAt).toLocaleDateString()}</span>
+                      <span>{formatDate(doc.createdAt)}</span>
                       {doc.fileName && (
                         <span className="flex items-center gap-1">
                           <Paperclip size={16} /> {doc.fileName}
@@ -119,7 +120,7 @@ const CompanyDocuments: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                <button
+                <button aria-label="Delete" title="Delete"
                   onClick={() => handleDelete(doc.id, doc.title)}
                   className="btn btn-ghost btn-icon btn-sm opacity-0 group-hover:opacity-100 shrink-0"
                 >
@@ -132,8 +133,8 @@ const CompanyDocuments: React.FC = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl max-h-dialog overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h3 className="text-base font-semibold text-slate-900">New Document</h3>
               <button

@@ -107,7 +107,7 @@ describe('Attendance (employee)', () => {
       } as any);
       render(<Attendance />);
 
-      fireEvent.click(screen.getByText('My Attendance'));
+      fireEvent.click(screen.getByText('Calendar'));
       expect(screen.getByText('2 Times')).toBeInTheDocument();
     });
   });

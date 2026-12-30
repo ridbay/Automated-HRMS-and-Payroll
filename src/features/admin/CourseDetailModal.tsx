@@ -2,19 +2,14 @@ import { humanize } from '../../utils/humanize';
 import React, { useState } from "react";
 import {
   X,
-  BookOpen,
   Clock,
-  CheckCircle2,
   Users,
-  PlayCircle,
   ExternalLink,
-  ShieldCheck,
-  AlertCircle,
   Search,
-  UserCheck,
   Award,
 } from "lucide-react";
 import * as learningClient from "../../api/learning.client";
+import { formatDate } from "../../utils/formatDate";
 
 interface CourseDetailModalProps {
   isOpen: boolean;
@@ -95,7 +90,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div className="bg-white rounded-xl w-full max-w-4xl shadow-xl relative max-h-dialog flex flex-col overflow-hidden border border-slate-200">
         {/* Header Hero */}
         <div className="bg-white border-b border-slate-200 p-6 relative text-slate-900">
           <button
@@ -119,7 +114,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                 {course.title}
               </h2>
               {course.description && (
-                <p className="text-sm text-indigo-600 max-w-2xl font-medium">
+                <p className="text-sm text-slate-500 max-w-2xl font-medium">
                   {course.description}
                 </p>
               )}
@@ -300,7 +295,7 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                         </td>
                         <td className="py-3 px-6 text-slate-500 font-medium">
                           {enr.enrolledAt
-                            ? new Date(enr.enrolledAt).toLocaleDateString()
+                            ? formatDate(enr.enrolledAt)
                             : "—"}
                         </td>
                         <td className="py-3 px-6 text-right">

@@ -34,7 +34,8 @@ import {
   useLeaveWellnessProgram,
   useSubmitBenefitClaim,
 } from "../../api/client";
-import { CHART } from "../../utils/chart";
+import { CHART, CHART_SERIES } from "../../utils/chart";
+import { formatDate } from "../../utils/formatDate";
 
 const PLAN_ICONS: Record<string, React.ReactNode> = {
   Shield: <Shield size={24} />,
@@ -95,9 +96,9 @@ const Benefits: React.FC = () => {
   const totalRewardsValue = baseSalary + annualEmployerBenefitValue + annualRetirementContribution;
 
   const compensationData = [
-    { name: "Base Salary", value: baseSalary || 1, fill: "var(--brand-primary)" },
-    { name: "Benefits (Employer Paid)", value: annualEmployerBenefitValue, fill: CHART.positive },
-    { name: "Retirement Contribution", value: annualRetirementContribution, fill: CHART.primary },
+    { name: "Base Salary", value: baseSalary || 1, fill: CHART_SERIES[0] },
+    { name: "Benefits (Employer Paid)", value: annualEmployerBenefitValue, fill: CHART_SERIES[1] },
+    { name: "Retirement Contribution", value: annualRetirementContribution, fill: CHART_SERIES[2] },
   ].filter((d) => d.value > 0);
 
   const wellnessRemaining = (benefits?.wellnessBudget || 0) - (benefits?.wellnessUsed || 0);
@@ -220,10 +221,10 @@ const Benefits: React.FC = () => {
           <h3 className="text-base font-semibold mb-6 flex items-center gap-3"><Calendar className="text-indigo-600" /> Open Enrollment</h3>
           <div className="space-y-6 mb-6">
             <div>
-              <p className="text-xs font-medium text-indigo-600 mb-1">Available Plans</p>
+              <p className="text-xs font-medium text-slate-500 mb-1">Available Plans</p>
               <p className="text-xl font-semibold">{availablePlans.filter((p: any) => !enrolledPlanIds.has(p.id)).length} to review</p>
             </div>
-            <p className="text-xs text-indigo-600 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               Browse the plan catalog and enroll in health, retirement, and wellness benefits offered by your company.
             </p>
           </div>
@@ -241,7 +242,7 @@ const Benefits: React.FC = () => {
         ) : (
           activeEnrollments.map((e: any) => (
             <motion.div key={e.id} className="bg-white p-6 rounded-xl border border-slate-200 transition-all relative group">
-              <div className={`w-14 h-14 bg-${e.plan?.color || "indigo"}-50 text-${e.plan?.color || "indigo"}-600 rounded-lg flex items-center justify-center mb-6 transition-transform`}>
+              <div className={`w-14 h-14 bg-slate-50 text-slate-700 rounded-lg flex items-center justify-center mb-6 transition-transform`}>
                 {PLAN_ICONS[e.plan?.icon] || <Shield size={24} />}
               </div>
               <div className="flex justify-between items-start mb-2">
@@ -320,7 +321,7 @@ const Benefits: React.FC = () => {
                     <tr><td colSpan={5} className="text-center py-3 text-slate-400 font-medium text-xs">No claims submitted yet</td></tr>
                   ) : healthClaims.map((claim: any) => (
                     <tr key={claim.id} className="hover:bg-slate-50/50 transition-all group">
-                      <td className="px-6 py-3"><span className="text-xs font-medium text-slate-900">{new Date(claim.submittedAt).toLocaleDateString()}</span></td>
+                      <td className="px-6 py-3"><span className="text-xs font-medium text-slate-900">{formatDate(claim.submittedAt)}</span></td>
                       <td className="px-6 py-3"><span className="text-xs font-medium text-slate-500">{humanize(claim.category)}</span></td>
                       <td className="px-6 py-3"><span className="text-xs font-medium text-slate-900">{claim.provider || "—"}</span></td>
                       <td className="px-6 py-3 text-right font-mono text-sm font-semibold text-slate-900">{formatCurrency(claim.amount)}</td>
@@ -355,7 +356,7 @@ const Benefits: React.FC = () => {
                     <p className="text-sm font-semibold text-slate-900">{dep.name}</p>
                     <p className="text-xs text-slate-500 font-medium">{dep.relationship}{dep.dateOfBirth ? ` • ${dep.dateOfBirth}` : ""}</p>
                   </div>
-                  <button onClick={() => deleteDependent.mutate(dep.id)} className="btn btn-ghost btn-icon btn-sm">
+                  <button aria-label="Delete" title="Delete" onClick={() => deleteDependent.mutate(dep.id)} className="btn btn-ghost btn-icon btn-sm">
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -493,7 +494,7 @@ const Benefits: React.FC = () => {
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="bg-white border-b border-slate-200 p-6 text-slate-900">
           <h2 className="text-xl font-semibold mb-2">Benefits Enrollment</h2>
-          <p className="text-indigo-600 font-medium">Browse and enroll in the benefit plans your company offers.</p>
+          <p className="text-slate-500 font-medium">Browse and enroll in the benefit plans your company offers.</p>
         </div>
 
         <div className="p-6">
@@ -507,12 +508,12 @@ const Benefits: React.FC = () => {
                 return (
                   <div key={plan.id} className={`p-6 rounded-xl border-4 transition-all ${enrolled ? "border-indigo-600 bg-indigo-50/20" : "border-slate-200 bg-slate-50"}`}>
                     <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-10 h-10 bg-${plan.color}-100 text-${plan.color}-600 rounded-lg flex items-center justify-center`}>
+                      <div className={`w-10 h-10 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center`}>
                         {PLAN_ICONS[plan.icon] || <Shield size={20} />}
                       </div>
                       <h4 className="text-base font-semibold text-slate-900">{plan.name}</h4>
                     </div>
-                    <p className="text-indigo-600 font-medium mb-2 text-xs">{formatCurrency(plan.employeeCost)}/mo Cost</p>
+                    <p className="text-slate-500 font-medium mb-2 text-xs">{formatCurrency(plan.employeeCost)}/mo Cost</p>
                     <p className="text-xs text-slate-500 font-medium mb-6">{plan.description || `${plan.provider || "In-house"} ${plan.planTier ? `• ${plan.planTier}` : ""}`}</p>
                     {parseHighlights(plan.highlights).length > 0 && (
                       <ul className="space-y-3 mb-6">
@@ -586,7 +587,7 @@ const Benefits: React.FC = () => {
       {/* Claim modal (health or wellness) */}
       <AnimatePresence>
         {claimModal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
             <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">{claimModal.kind === "health" ? "New Health Claim" : "Submit Wellness Claim"}</h3>

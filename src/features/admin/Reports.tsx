@@ -5,7 +5,6 @@ import {
   Users,
   FileText,
   Download,
-  ArrowUpRight,
   ArrowDownRight,
   Layers,
   Briefcase,
@@ -36,21 +35,6 @@ const formatCurrency = (val: number | undefined | null) =>
 // Small reusable pieces
 // ---------------------------------------------------------------------
 
-const Kpi: React.FC<{ label: string; value: string | number; trend?: string; pos?: boolean }> = ({ label, value, trend, pos }) => (
-  <motion.div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col justify-between">
-    <p className="text-xs font-medium text-slate-500 mb-3">{label}</p>
-    <div>
-      <h3 className="text-xl font-semibold text-slate-900">{value}</h3>
-      {trend && (
-        <p className={`text-xs font-medium mt-1 flex items-center gap-1 ${pos ? 'text-emerald-700' : 'text-rose-600'}`}>
-          {pos ? <ArrowUpRight size={16} /> : <ArrowDownRight size={16} />}
-          {trend}
-        </p>
-      )}
-    </div>
-  </motion.div>
-);
-
 const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.ReactNode; className?: string }> = ({ title, icon, children, className }) => (
   <div className={`bg-white p-6 rounded-xl border border-slate-200 ${className || ''}`}>
     <h3 className="text-base font-semibold text-slate-900 mb-6 flex items-center gap-2">{icon}{title}</h3>
@@ -59,7 +43,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 );
 
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-400 gap-2">
+  <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
     <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
   </div>
@@ -165,24 +149,20 @@ const Reports: React.FC = () => {
 
   const renderOverview = () => (
     <div className="space-y-6 pb-12">
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        <Kpi label="Total Headcount" value={workforce.summary.totalHeadcount} />
-        <Kpi
-          label="Attrition (12mo)"
-          value={`${workforce.summary.attritionRate}%`}
-          trend={`${workforce.summary.exitsLast12Months} exits`}
-          pos={workforce.summary.attritionRate < 10}
-        />
-        <Kpi label="Avg. Tenure" value={`${workforce.summary.avgTenureYears}y`} />
-        <Kpi label="Open Positions" value={recruitment.summary.openPositions} />
-        <Kpi label="Monthly Payroll" value={formatCurrency(payroll.summary.monthlyRunRate)} />
-        <Kpi
-          label="Pending Compliance"
-          value={payroll.summary.pendingComplianceCount}
-          trend={payroll.summary.pendingComplianceCount > 0 ? formatCurrency(payroll.summary.pendingComplianceAmount) : 'All clear'}
-          pos={payroll.summary.pendingComplianceCount === 0}
-        />
-      </div>
+      <StatStrip
+        items={[
+          { label: "Headcount", value: workforce.summary.totalHeadcount },
+          { label: "Attrition, 12 months", value: `${workforce.summary.attritionRate}%`, hint: `${workforce.summary.exitsLast12Months} exits` },
+          { label: "Average tenure", value: `${workforce.summary.avgTenureYears} years` },
+          { label: "Open positions", value: recruitment.summary.openPositions },
+          { label: "Monthly payroll", value: formatCurrency(payroll.summary.monthlyRunRate) },
+          {
+            label: "Remittances due",
+            value: payroll.summary.pendingComplianceCount,
+            hint: payroll.summary.pendingComplianceCount > 0 ? formatCurrency(payroll.summary.pendingComplianceAmount) : "All clear",
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200">
@@ -190,7 +170,7 @@ const Reports: React.FC = () => {
             <h3 className="text-base font-semibold text-slate-900">Headcount Trend</h3>
             <p className="text-xs text-slate-500 font-medium">Hires vs. exits over the last 12 months</p>
           </div>
-          <div className="h-[320px] w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={workforce.headcountTrend}>
                 <defs>
@@ -223,7 +203,7 @@ const Reports: React.FC = () => {
         </Card>
         <Card title="Payroll Cost Trend" icon={<Wallet className="text-emerald-700" size={20} />}>
           {payroll.costTrend.length === 0 ? <Empty label="No paid payroll runs yet" /> : (
-            <div className="h-[260px]">
+            <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={payroll.costTrend}>
                   <defs>
@@ -263,7 +243,7 @@ const Reports: React.FC = () => {
         </Card>
         <Card title="Tenure Distribution" icon={<Clock className="text-indigo-600" size={20} />}>
           {workforce.tenureDistribution.every((d: any) => d.value === 0) ? <Empty /> : (
-            <div className="h-[260px]">
+            <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={workforce.tenureDistribution}>
                   <CartesianGrid vertical={false} stroke={CHART.grid} />
@@ -329,7 +309,7 @@ const Reports: React.FC = () => {
       <div className="bg-white p-6 rounded-xl border border-slate-200">
         <h3 className="text-base font-semibold text-slate-900 mb-6">Requisitions Opened vs. Filled</h3>
         {recruitment.monthlyTrend.every((m: any) => m.opened === 0 && m.filled === 0) ? <Empty /> : (
-          <div className="h-[300px]">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={recruitment.monthlyTrend}>
                 <CartesianGrid vertical={false} stroke={CHART.grid} />
@@ -373,7 +353,7 @@ const Reports: React.FC = () => {
       <div className="bg-white p-6 rounded-xl border border-slate-200">
         <h3 className="text-base font-semibold text-slate-900 mb-6">Cost Trend (Paid Runs)</h3>
         {payroll.costTrend.length === 0 ? <Empty label="No paid payroll runs yet" /> : (
-          <div className="h-[300px]">
+          <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={payroll.costTrend}>
                 <CartesianGrid vertical={false} stroke={CHART.grid} />

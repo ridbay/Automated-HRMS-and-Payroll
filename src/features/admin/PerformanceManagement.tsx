@@ -50,6 +50,7 @@ import { usePopup } from '../../components/PopupProvider';
 import { StageTimeline, DeadlineBanner } from '../../components/StageTimeline';
 import { StatStrip } from "../../components/ui";
 import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { formatDate } from "../../utils/formatDate";
 
 const DIST_COLORS = ['#ef4444', '#f97316', '#3b82f6', '#8b5cf6', '#10b981'];
 
@@ -292,7 +293,7 @@ const PerformanceManagement: React.FC = () => {
               <div className="bg-white p-6 rounded-xl border border-slate-200">
                 <h3 className="text-base font-semibold text-slate-900 mb-1">Rating Distribution</h3>
                 <p className="text-xs text-slate-500 font-medium mb-6">Latest manager (or self, if not yet reviewed) rating per employee this cycle.</p>
-                <div className="h-[280px] w-full">
+                <div className="h-72 w-full">
                   {analytics?.distribution ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={analytics.distribution} margin={{ top: 20 }}>
@@ -373,7 +374,7 @@ const PerformanceManagement: React.FC = () => {
                         >
                           <Settings2 size={16} />
                         </button>
-                        <button
+                        <button aria-label="Delete" title="Delete"
                           onClick={async () => {
                             if (await confirm(`Delete "${cycle.name}"? This only works if no assessments have been logged against it.`)) {
                               deleteCycle.mutate(cycle.id);
@@ -513,7 +514,7 @@ const PerformanceManagement: React.FC = () => {
                               </span>
                             </td>
                             <td className="px-6 py-3 text-xs font-medium text-slate-600">{r.rating?.replace(/_/g, ' ') || '—'}</td>
-                            <td className="px-6 py-3 text-xs font-medium text-slate-500">{r.submittedAt ? new Date(r.submittedAt).toLocaleDateString() : '—'}</td>
+                            <td className="px-6 py-3 text-xs font-medium text-slate-500">{r.submittedAt ? formatDate(r.submittedAt) : '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -629,13 +630,13 @@ const PerformanceManagement: React.FC = () => {
       {/* New Cycle Modal */}
       <AnimatePresence>
         {showCycleModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowCycleModal(false)} className="absolute inset-0 bg-slate-900/40" />
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-white w-full max-w-lg rounded-xl shadow-xl overflow-hidden">
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">New Review Cycle</h2>
-                  <p className="text-indigo-600 text-sm font-medium">e.g. "H2 2026" or "Q1 2027"</p>
+                  <p className="text-slate-500 text-sm font-medium">e.g. "H2 2026" or "Q1 2027"</p>
                 </div>
                 <button onClick={() => setShowCycleModal(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
@@ -690,13 +691,13 @@ const PerformanceManagement: React.FC = () => {
       {/* Manager Review Modal */}
       <AnimatePresence>
         {reviewingAssessment && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setReviewingAssessment(null)} className="absolute inset-0 bg-slate-900/40" />
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden">
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Review {reviewingAssessment.employeeName} {reviewingAssessment.employeeLastName}</h2>
-                  <p className="text-indigo-600 text-sm font-medium">{reviewingAssessment.cycleName}</p>
+                  <p className="text-slate-500 text-sm font-medium">{reviewingAssessment.cycleName}</p>
                 </div>
                 <button onClick={() => setReviewingAssessment(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
@@ -749,13 +750,13 @@ const PerformanceManagement: React.FC = () => {
       {/* Set Objective Modal */}
       <AnimatePresence>
         {showGoalModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowGoalModal(false)} className="absolute inset-0 bg-slate-900/40" />
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-white w-full max-w-xl rounded-xl shadow-xl overflow-hidden">
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Set Strategic Objective</h2>
-                  <p className="text-indigo-600 text-sm font-medium">You'll be listed as the sponsor — teams align under this.</p>
+                  <p className="text-slate-500 text-sm font-medium">You'll be listed as the sponsor — teams align under this.</p>
                 </div>
                 <button onClick={() => setShowGoalModal(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>
@@ -832,13 +833,13 @@ const PerformanceManagement: React.FC = () => {
       {/* Stage Timeline Editor */}
       <AnimatePresence>
         {editingStagesCycle && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingStagesCycle(null)} className="absolute inset-0 bg-slate-900/40" />
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-white w-full max-w-2xl rounded-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="relative bg-white w-full max-w-2xl rounded-xl shadow-xl overflow-hidden max-h-dialog flex flex-col">
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Stage Timeline</h2>
-                  <p className="text-indigo-600 text-sm font-medium">{editingStagesCycle.name} — set each stage's window. Leave dates blank for "always open."</p>
+                  <p className="text-slate-500 text-sm font-medium">{editingStagesCycle.name} — set each stage's window. Leave dates blank for "always open."</p>
                 </div>
                 <button onClick={() => setEditingStagesCycle(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
               </div>

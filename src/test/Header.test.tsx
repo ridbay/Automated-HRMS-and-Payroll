@@ -46,31 +46,31 @@ describe('Header Component', () => {
     );
   };
 
-  it('renders title and user information when logged in', () => {
+  it('shows who is signed in, with their role in the menu, when logged in', () => {
     renderHeader();
 
-    expect(screen.getByText('Payroll')).toBeInTheDocument();
     expect(screen.getByText('Sarah Connor')).toBeInTheDocument();
-    expect(screen.getByText('HR ADMIN')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Sarah Connor'));
+    expect(screen.getByText('HR admin')).toBeInTheDocument();
   });
 
   it('toggles profile menu when clicking avatar', () => {
     renderHeader();
 
-    const profileTrigger = screen.getByText('Sarah Connor').closest('div');
+    const profileTrigger = screen.getByText('Sarah Connor').closest('button');
     expect(profileTrigger).toBeInTheDocument();
 
     fireEvent.click(profileTrigger!);
-    expect(screen.getByText('Logout')).toBeInTheDocument();
+    expect(screen.getByText('Log out')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Logout'));
+    fireEvent.click(screen.getByText('Log out'));
     expect(mockLogout).toHaveBeenCalled();
   });
 
   it('opens Command Palette when clicking search trigger', () => {
     renderHeader();
 
-    const searchTrigger = screen.getByText('Global search...');
+    const searchTrigger = screen.getByText('Search');
     expect(searchTrigger).toBeInTheDocument();
 
     fireEvent.click(searchTrigger);

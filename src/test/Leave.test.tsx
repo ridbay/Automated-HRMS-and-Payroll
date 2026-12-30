@@ -56,7 +56,7 @@ describe('Leave (employee)', () => {
 
   const openApplyFlow = () => {
     render(<Leave />);
-    fireEvent.click(screen.getByText('+ Custom Request'));
+    fireEvent.click(screen.getByText('Request leave'));
   };
 
   it('shows a loading spinner while leave data loads', () => {

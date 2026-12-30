@@ -1,2 +1,2 @@
-click('new request');
+click('request leave');
 await sleep(1500);

@@ -134,19 +134,15 @@ describe('Reports (admin)', () => {
   it('renders the overview tab by default with headline KPIs', () => {
     render(<Reports />);
 
-    expect(screen.getByText('Total Headcount')).toBeInTheDocument();
+    expect(screen.getByText('Headcount')).toBeInTheDocument();
     expect(screen.getByText('42')).toBeInTheDocument();
     expect(screen.getByText('5%')).toBeInTheDocument(); // attrition rate
     expect(screen.getByText('2 exits')).toBeInTheDocument();
   });
 
-  it('marks attrition as positive (green) only when under 10%, and pending compliance as clear only at zero', () => {
+  it('shows the amount outstanding next to the remittances still due', () => {
     render(<Reports />);
-    const attritionTrend = screen.getByText('2 exits');
-    expect(attritionTrend).toHaveClass('text-emerald-500');
-
-    const pendingTrend = screen.getByText('₦150,000');
-    expect(pendingTrend).toHaveClass('text-rose-500');
+    expect(screen.getByText('Remittances due').parentElement).toHaveTextContent('₦150,000');
   });
 
   it('shows "All clear" for pending compliance once the count is zero', () => {

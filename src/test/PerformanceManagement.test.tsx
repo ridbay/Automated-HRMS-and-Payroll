@@ -265,8 +265,8 @@ describe('PerformanceManagement (admin)', () => {
       render(<PerformanceManagement />);
       fireEvent.click(screen.getByText('360 Reviews'));
 
-      expect(screen.getByText('peer')).toBeInTheDocument();
-      expect(screen.getByText('upward')).toBeInTheDocument();
+      expect(screen.getByText('Peer')).toBeInTheDocument();
+      expect(screen.getByText('Upward')).toBeInTheDocument();
     });
   });
 

@@ -49,12 +49,12 @@ export const StatStrip: React.FC<{ items: StatItem[] }> = ({ items }) => (
         <button
           key={item.label}
           onClick={item.onClick}
-          className="bg-white p-4 text-left transition-colors hover:bg-slate-50 focus-visible:-outline-offset-2"
+          className="bg-white p-4 text-left max-lg:last:odd:col-span-2 transition-colors hover:bg-slate-50 focus-visible:-outline-offset-2"
         >
           {body}
         </button>
       ) : (
-        <div key={item.label} className="bg-white p-4">
+        <div key={item.label} className="bg-white p-4 max-lg:last:odd:col-span-2">
           {body}
         </div>
       );

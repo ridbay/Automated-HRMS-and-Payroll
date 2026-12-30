@@ -114,7 +114,7 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
     <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
       {showCelebration && <Celebration active={true} />}
       
-      <div className="bg-white rounded-xl p-6 md:p-6 w-full max-w-3xl shadow-xl relative overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-xl p-6 md:p-6 w-full max-w-3xl shadow-xl relative overflow-hidden flex flex-col max-h-dialog">
         
         
         <button

@@ -59,7 +59,7 @@ export const SurveyModal: React.FC<SurveyModalProps> = ({ isOpen, onClose }) => 
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl relative max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-xl relative max-h-dialog overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute right-6 top-6 text-slate-500 hover:text-slate-600"
@@ -129,7 +129,7 @@ export const SurveyModal: React.FC<SurveyModalProps> = ({ isOpen, onClose }) => 
             <div className="space-y-4">
               {questions.map((q, idx) => (
                 <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 relative">
-                  <button
+                  <button aria-label="Delete" title="Delete"
                     type="button"
                     onClick={() => handleRemoveQuestion(idx)}
                     className="absolute top-4 right-4 text-slate-500 hover:text-rose-600"

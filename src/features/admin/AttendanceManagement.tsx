@@ -334,8 +334,8 @@ const AttendanceManagement: React.FC = () => {
                     {isAdmin && (
                       <td className="p-4 text-right">
                         <div className="flex justify-end gap-2">
-                          <button onClick={() => openEdit(r)} className="btn btn-ghost btn-icon btn-sm"><Pencil size={16} /></button>
-                          <button onClick={() => { if (confirm('Delete this attendance record?')) deleteRecord.mutate(r.id); }} className="btn btn-ghost btn-icon btn-sm"><Trash2 size={16} /></button>
+                          <button aria-label="Edit" title="Edit" onClick={() => openEdit(r)} className="btn btn-ghost btn-icon btn-sm"><Pencil size={16} /></button>
+                          <button aria-label="Delete" title="Delete" onClick={() => { if (confirm('Delete this attendance record?')) deleteRecord.mutate(r.id); }} className="btn btn-ghost btn-icon btn-sm"><Trash2 size={16} /></button>
                         </div>
                       </td>
                     )}
@@ -362,7 +362,7 @@ const AttendanceManagement: React.FC = () => {
                     onClick={() => setOtStatusFilter(s)}
                     className={`tab ${otStatusFilter === s ? "tab-active" : ""}`}
                   >
-                    {s}
+                    {humanize(s)}
                   </button>
                 ))}
               </div>
@@ -460,7 +460,7 @@ const AttendanceManagement: React.FC = () => {
       {/* Manual Record Modal */}
       {showRecordModal && (
         <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="p-6 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-slate-900">{editingId ? 'Edit Attendance Record' : 'New Manual Entry'}</h2>
               <button onClick={() => setShowRecordModal(false)} className="text-slate-500 hover:text-slate-600"><X size={20} /></button>
@@ -549,7 +549,7 @@ const AttendanceManagement: React.FC = () => {
       {/* Overtime Review Modal */}
       {reviewingOt && (
         <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="p-6 border-b border-slate-200 bg-slate-50">
               <h2 className="text-xl font-semibold text-slate-900">Review Overtime Request</h2>
               <p className="text-sm text-slate-500 mt-1">{reviewingOt.name} {reviewingOt.lastName} • {reviewingOt.date}</p>

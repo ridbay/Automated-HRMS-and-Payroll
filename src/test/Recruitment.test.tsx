@@ -135,12 +135,12 @@ describe('Recruitment', () => {
     vi.spyOn(window, 'prompt');
   });
 
-  describe('Requisition approvals (Open Jobs tab)', () => {
+  describe('Requisition approvals (Open positions tab)', () => {
     it('approves a pending requisition', () => {
       vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [requisition()], isLoading: false } as any);
 
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
       fireEvent.click(screen.getByText('Approve'));
 
       expect(mockApproveReq).toHaveBeenCalledWith('REQ-1');
@@ -151,7 +151,7 @@ describe('Recruitment', () => {
       vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [requisition()], isLoading: false } as any);
 
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
       fireEvent.click(screen.getByText('Reject'));
 
       expect(mockRejectReq).toHaveBeenCalledWith({ id: 'REQ-1', reason: 'Budget frozen this quarter' });
@@ -161,7 +161,7 @@ describe('Recruitment', () => {
       vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [requisition({ status: 'Open' })], isLoading: false } as any);
 
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
 
       expect(screen.queryByText('Approve')).not.toBeInTheDocument();
       expect(screen.queryByText('Reject')).not.toBeInTheDocument();
@@ -172,7 +172,7 @@ describe('Recruitment', () => {
       vi.mocked(client.useJobRequisitions).mockReturnValue({ data: [requisition()], isLoading: false } as any);
 
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
 
       expect(screen.queryByText('Approve')).not.toBeInTheDocument();
       expect(screen.queryByText('New Req')).not.toBeInTheDocument();
@@ -182,7 +182,7 @@ describe('Recruitment', () => {
   describe('New requisition form', () => {
     it('blocks submission and never calls the mutation when title, department, or location is missing', () => {
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
       fireEvent.click(screen.getByText('New Req'));
       fireEvent.click(screen.getByText('Publish Requisition'));
 
@@ -194,7 +194,7 @@ describe('Recruitment', () => {
       mockCreateReq.mockImplementation((_payload, { onSuccess }) => onSuccess());
 
       render(<Recruitment />);
-      fireEvent.click(screen.getByText('Open Jobs'));
+      fireEvent.click(screen.getByRole('button', { name: 'Open positions' }));
       fireEvent.click(screen.getByText('New Req'));
 
       fireEvent.change(screen.getByPlaceholderText('e.g. Senior Frontend Engineer'), { target: { value: 'Staff Engineer' } });

@@ -320,7 +320,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-12 p-4 bg-slate-900/40 duration-150">
+    <div className="fixed inset-0 z-modal flex items-start justify-center pt-12 p-4 bg-slate-900/40 duration-150">
       <div
         className="fixed inset-0 -z-10"
         onClick={onClose}

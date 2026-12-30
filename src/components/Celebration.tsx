@@ -29,7 +29,7 @@ const ConfettiParticle: React.FC<ConfettiParticleProps> = ({ color, index }) => 
         ease: "easeOut",
         delay: index * 0.01 
       }}
-      className={`absolute w-3 h-3 rounded-sm ${color} z-[300] pointer-events-none`}
+      className={`absolute w-3 h-3 rounded-sm ${color} z-toast pointer-events-none`}
       style={{
         left: '50%',
         top: '50%',
@@ -51,7 +51,7 @@ const Celebration: React.FC<CelebrationProps> = ({ active }) => {
   ];
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[250] flex items-center justify-center">
+    <div className="fixed inset-0 pointer-events-none z-toast flex items-center justify-center">
       {Array.from({ length: 60 }).map((_, i) => (
         <ConfettiParticle 
           key={i} 

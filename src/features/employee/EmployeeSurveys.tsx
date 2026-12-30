@@ -20,7 +20,7 @@ const EmployeeSurveys: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="flex items-center justify-center min-h-panel">
         <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
@@ -49,7 +49,7 @@ const EmployeeSurveys: React.FC = () => {
       </div>
 
       {surveys.length === 0 ? (
-        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
+        <div className="flex flex-col items-center justify-center min-h-panel text-center">
           <div className="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mb-6">
             <ClipboardList size={24} className="text-indigo-300" />
           </div>

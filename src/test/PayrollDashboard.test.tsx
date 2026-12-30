@@ -148,7 +148,7 @@ describe('PayrollDashboard', () => {
     expect(screen.getByText('Upcoming Remittances').parentElement!.textContent).toContain('1');
     expect(screen.getByText('PAYE Remittance')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Mark Done'));
+    fireEvent.click(screen.getByText('Mark done'));
     expect(mockCompleteTask).toHaveBeenCalledWith({ id: 'TASK-1' }, expect.objectContaining({ onSuccess: expect.any(Function) }));
   });
 

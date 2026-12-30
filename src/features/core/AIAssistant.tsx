@@ -58,7 +58,7 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[250] flex justify-end">
+        <div className="fixed inset-0 z-toast flex justify-end">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -80,7 +80,7 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm">ZenHR Assistant</h3>
-                  <p className="text-xs text-indigo-600 font-medium">
+                  <p className="text-xs text-slate-500 font-medium">
                     Scoped to your access as {humanize(user?.role)}
                   </p>
                 </div>
@@ -114,7 +114,7 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
                     {m.role === "user" ? <UserIcon size={16} /> : <Bot size={16} />}
                   </div>
                   <div
-                    className={`px-4 py-3 rounded-lg text-sm font-medium max-w-[80%] whitespace-pre-wrap ${
+                    className={`px-4 py-3 rounded-lg text-sm font-medium max-w-bubble whitespace-pre-wrap ${
                       m.role === "user" ? "bg-slate-800 text-white" : "bg-slate-50 text-slate-700"
                     }`}
                   >
@@ -144,7 +144,7 @@ const AIAssistant: React.FC<Props> = ({ open, onClose, initialQuestion, onClearI
                   placeholder="Ask a question…"
                   className="flex-1 bg-transparent px-3 py-2 text-sm font-medium"
                 />
-                <button
+                <button aria-label="Send" title="Send"
                   onClick={handleSend}
                   disabled={!input.trim() || ask.isPending}
                   className="btn btn-primary btn-icon"

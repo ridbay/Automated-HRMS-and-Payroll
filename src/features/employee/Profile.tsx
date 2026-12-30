@@ -20,7 +20,6 @@ import {
   Download,
   Plus,
   Trash2,
-  EyeOff,
   Heart,
   ShieldCheck,
   Loader2,
@@ -179,7 +178,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center justify-center min-h-96">
         <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
       </div>
     );
@@ -187,7 +186,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
   if (!me) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center justify-center min-h-96">
         <p className="text-slate-500 font-semibold">Profile not found.</p>
       </div>
     );
@@ -633,10 +632,10 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                             {doc.name}
                           </h4>
                           <p className="text-xs font-medium text-slate-500">
-                            {humanize(doc.type)} • {new Date(doc.createdAt).toLocaleDateString()}
+                            {humanize(doc.type)} • {formatDate(doc.createdAt)}
                           </p>
                           <div className="absolute bottom-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                            <button 
+                            <button aria-label="Delete" title="Delete" 
                               onClick={async () => {
                                 if(await confirm('Are you sure you want to delete this document?')) {
                                   deleteDocMutation.mutate(doc.id);
@@ -714,9 +713,6 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                                 <span className="text-slate-500">****</span>
                                 <span>{me.accountNumber ? me.accountNumber.slice(-4) : "****"}</span>
                               </div>
-                              <button className="btn btn-ghost btn-icon btn-sm">
-                                <EyeOff size={16} />
-                              </button>
                             </div>
                           </div>
                           <div className="flex items-center justify-between mt-auto pt-6 border-t border-slate-200">
@@ -740,11 +736,8 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
 
                     {/* Secondary Account */}
                     <div className="relative group perspective">
-                      {me.secondaryAccountNumber && (
-                        <div className="absolute inset-0 bg-gradient-to-br from-indigo-400 to-indigo-500 rounded-xl blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500" />
-                      )}
                       
-                      <div className={`h-full p-6 rounded-xl relative overflow-hidden transition-all duration-500 ${me.secondaryAccountNumber ? 'bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-800 text-white' : 'bg-slate-50 border-2 border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 flex flex-col items-center justify-center text-center'}`}>
+                      <div className={`h-full p-6 rounded-xl relative overflow-hidden transition-all duration-500 ${me.secondaryAccountNumber ? 'bg-indigo-700 text-white' : 'bg-slate-50 border-2 border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50 flex flex-col items-center justify-center text-center'}`}>
                         {me.secondaryAccountNumber ? (
                           <>
                             
@@ -757,7 +750,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                                   <div className="inline-flex items-center gap-2 px-3 py-2 bg-white/20 text-indigo-50 border border-white/30 rounded-lg text-xs font-medium">
                                     <ShieldCheck size={16} /> Secondary Account
                                   </div>
-                                  <div className="w-12 h-8 bg-gradient-to-br from-slate-200 to-slate-400 rounded-sm opacity-80 mt-2" />
+                                  <div className="w-12 h-8 bg-slate-200 rounded-sm opacity-80 mt-2" />
                                 </div>
                                 <div className="text-right">
                                   <p className="text-xs font-medium text-indigo-200 mb-1">
@@ -778,9 +771,6 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                                     <span className="text-indigo-300">****</span>
                                     <span>{me.secondaryAccountNumber.slice(-4)}</span>
                                   </div>
-                                  <button className="btn btn-ghost btn-icon btn-sm">
-                                    <EyeOff size={16} />
-                                  </button>
                                 </div>
                               </div>
                               <div className="flex items-center justify-between mt-auto pt-6 border-t border-white/10">
@@ -803,7 +793,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                               <Plus size={24} className="transition-transform duration-500" />
                             </div>
                             <h4 className="text-base font-semibold text-slate-900 mb-2">Secondary Account</h4>
-                            <p className="text-xs font-medium text-slate-500 mb-6 max-w-[220px]">
+                            <p className="text-xs font-medium text-slate-500 mb-6 max-w-56">
                               Add a secondary bank account to split your payroll seamlessly.
                             </p>
                             <button
@@ -844,7 +834,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                       title="Tax & Statutory"
                       subtitle="Government compliance and IDs"
                     />
-                    <button
+                    <button aria-label="Edit" title="Edit"
                       onClick={handleOpenStatutory}
                       className="btn btn-ghost btn-icon btn-sm"
                     >
@@ -904,7 +894,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
                             </p>
                           </div>
                         </div>
-                        <button 
+                        <button aria-label="Delete" title="Delete" 
                           onClick={() => deleteEmergencyContact.mutate(contact.id)}
                           className="text-slate-400 hover:text-rose-600 transition-colors"
                         >
@@ -976,7 +966,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Request Change Modal */}
       <AnimatePresence>
         {showChangeRequestModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1057,7 +1047,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Admin Direct Edit Modal */}
       <AnimatePresence>
         {showAdminEditModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1141,7 +1131,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Password Change Modal */}
       <AnimatePresence>
         {showPasswordModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1247,7 +1237,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Add Emergency Contact Modal */}
       <AnimatePresence>
         {showEmergencyModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1402,7 +1392,7 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Secondary Bank Modal */}
       <AnimatePresence>
         {showSecondaryBankModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/40">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 bg-slate-900/40">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1475,12 +1465,12 @@ const Profile: React.FC<ProfileProps> = ({ initialTab }) => {
       {/* Statutory Modal */}
       <AnimatePresence>
         {showStatutoryModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-900/40">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6 bg-slate-900/40">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto"
+              className="w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden max-h-dialog overflow-y-auto"
             >
               <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50 sticky top-0 z-10">
                 <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">

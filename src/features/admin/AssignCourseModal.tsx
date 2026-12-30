@@ -62,7 +62,7 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl relative max-h-[85vh] flex flex-col">
+      <div className="bg-white rounded-xl p-6 w-full max-w-lg shadow-xl relative max-h-dialog flex flex-col">
         <button onClick={onClose} className="absolute right-6 top-6 text-slate-500 hover:text-slate-600">
           <X size={20} />
         </button>
@@ -108,7 +108,7 @@ export const AssignCourseModal: React.FC<AssignCourseModalProps> = ({ course, on
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-2 min-h-[140px]">
+        <div className="flex-1 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-2 min-h-36">
           {isDirectoryLoading || isEnrollmentsLoading ? (
             <p className="text-center text-slate-500 text-sm py-6">Loading...</p>
           ) : filtered.length === 0 ? (

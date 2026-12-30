@@ -25,7 +25,7 @@ const Card: React.FC<{ title: string; icon?: React.ReactNode; children: React.Re
 );
 
 const Empty: React.FC<{ label?: string }> = ({ label }) => (
-  <div className="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-400 gap-2">
+  <div className="h-full min-h-48 flex flex-col items-center justify-center text-center text-slate-400 gap-2">
     <AlertCircle size={24} />
     <p className="text-xs font-medium text-slate-500">{label || 'No data yet'}</p>
   </div>
@@ -141,7 +141,7 @@ const TeamReports: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Card title="Tenure" icon={<Clock className="text-indigo-600" size={20} />}>
               {workforce.tenureDistribution.every((d: any) => d.value === 0) ? <Empty /> : (
-                <div className="h-[240px]">
+                <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={workforce.tenureDistribution}>
                       <CartesianGrid vertical={false} stroke={CHART.grid} />

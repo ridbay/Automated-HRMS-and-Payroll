@@ -75,24 +75,24 @@ describe('HRDashboard (admin)', () => {
 
   it('renders KPI values from the dashboard stats, formatting payroll in millions', () => {
     render(<HRDashboard />);
-    expect(screen.getByText('Total Headcount').closest('div')!.parentElement!.textContent).toContain('50');
+    expect(screen.getByRole('button', { name: /^Headcount/ })).toHaveTextContent('50');
     expect(screen.getByText('₦12.5M')).toBeInTheDocument();
   });
 
-  it('shows "All clear" with no pending-actions badge when there are no alerts', () => {
+  it('says you are caught up when there are no alerts', () => {
     render(<HRDashboard />);
-    expect(screen.getByText('All clear!')).toBeInTheDocument();
-    expect(screen.getByText('Pending Actions').closest('div')!.parentElement!.textContent).toContain('0');
+    expect(screen.getByText('You’re all caught up.')).toBeInTheDocument();
   });
 
-  it('lists alerts and shows the pending-actions count when present', () => {
+  it('lists alerts, each opening the screen that resolves it', () => {
     vi.mocked(client.useDashboardStats).mockReturnValue({
       data: dashboardData({ alerts: [{ type: 'red', iconType: 'FileText', title: 'Missing tax docs', sub: '3 employees' }] }),
       isLoading: false,
     } as any);
     render(<HRDashboard />);
     expect(screen.getByText('Missing tax docs')).toBeInTheDocument();
-    expect(screen.getByText('Pending Actions').closest('div')!.parentElement!.textContent).toContain('1');
+    fireEvent.click(screen.getByText('Missing tax docs'));
+    expect(mockSetActiveTab).toHaveBeenCalled();
   });
 
   it('renders recent activity entries', () => {
@@ -120,23 +120,16 @@ describe('HRDashboard (admin)', () => {
     expect(screen.getByText('Bob Marley')).toBeInTheDocument();
   });
 
-  it('navigates to the directory when the search form is submitted', () => {
+  it('navigates when a figure is clicked', () => {
     render(<HRDashboard />);
-    fireEvent.change(screen.getByPlaceholderText('Search employee, policy...'), { target: { value: 'Grace' } });
-    fireEvent.submit(screen.getByPlaceholderText('Search employee, policy...').closest('form')!);
-    expect(mockSetActiveTab).toHaveBeenCalledWith('directory');
-  });
-
-  it('navigates via a KPI card action button', () => {
-    render(<HRDashboard />);
-    fireEvent.click(screen.getByText('Recruitment', { selector: 'button' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open positions/ }));
     expect(mockSetActiveTab).toHaveBeenCalledWith('recruitment');
   });
 
-  it('navigates via a quick-action button in the orchestration matrix', () => {
+  it('goes to the employee list from Add employee', () => {
     render(<HRDashboard />);
-    fireEvent.click(screen.getByText('Post Job'));
-    expect(mockSetActiveTab).toHaveBeenCalledWith('recruitment');
+    fireEvent.click(screen.getByText('Add employee'));
+    expect(mockSetActiveTab).toHaveBeenCalledWith('workforce');
   });
 
   it('exports the employee report as CSV, showing progress state', async () => {
@@ -144,18 +137,18 @@ describe('HRDashboard (admin)', () => {
     mockDownloadReportCsv.mockReturnValue(new Promise<void>((resolve) => { resolveExport = resolve; }));
     render(<HRDashboard />);
 
-    fireEvent.click(screen.getByText('Report'));
+    fireEvent.click(screen.getByText('Export employees'));
     expect(screen.getByText('Exporting…')).toBeInTheDocument();
     expect(mockDownloadReportCsv).toHaveBeenCalledWith('employees');
 
     resolveExport!();
-    await waitFor(() => expect(screen.getByText('Report')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Export employees')).toBeInTheDocument());
   });
 
   it('does not crash the export flow when the download rejects', async () => {
     mockDownloadReportCsv.mockRejectedValue(new Error('network error'));
     render(<HRDashboard />);
-    fireEvent.click(screen.getByText('Report'));
-    await waitFor(() => expect(screen.getByText('Report')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Export employees'));
+    await waitFor(() => expect(screen.getByText('Export employees')).toBeInTheDocument());
   });
 });

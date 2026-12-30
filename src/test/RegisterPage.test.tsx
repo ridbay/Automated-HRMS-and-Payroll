@@ -47,7 +47,7 @@ describe('RegisterPage', () => {
     render(<RegisterPage onLogin={onLogin} onNavigateLogin={vi.fn()} />);
 
     fillRequiredFields();
-    fireEvent.click(screen.getByText('Sign Up & Setup Organization'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     await waitFor(() => expect(onLogin).toHaveBeenCalledWith(
       { id: 'emp-1', name: 'Ada', role: 'SUPER_ADMIN' },
@@ -69,7 +69,7 @@ describe('RegisterPage', () => {
     render(<RegisterPage onLogin={onLogin} onNavigateLogin={vi.fn()} />);
 
     fillRequiredFields();
-    fireEvent.click(screen.getByText('Sign Up & Setup Organization'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     await waitFor(() => expect(screen.getByText('That company name is already taken.')).toBeInTheDocument());
     expect(onLogin).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe('RegisterPage', () => {
     render(<RegisterPage onLogin={vi.fn()} onNavigateLogin={vi.fn()} />);
 
     fillRequiredFields();
-    fireEvent.click(screen.getByText('Sign Up & Setup Organization'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(screen.queryByText('Sign Up & Setup Organization')).not.toBeInTheDocument();
 

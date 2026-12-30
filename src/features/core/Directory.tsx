@@ -67,11 +67,11 @@ const OrgNode: React.FC<{
           
         `}
       >
-        <Avatar name={node.name} src={node.avatar} size="lg" />
+        <Avatar name={[node.name, node.lastName].filter(Boolean).join(" ")} src={node.avatar} size="lg" />
         <h3 className="font-semibold text-slate-900 text-sm">
           {node.name} {node.lastName}
         </h3>
-        <p className="text-xs font-medium text-indigo-600 mt-1 mb-2">
+        <p className="text-xs font-medium text-slate-500 mt-1 mb-2">
           {humanize(node.role)}
         </p>
         {node.location && (
@@ -159,6 +159,9 @@ const Directory: React.FC = () => {
           <div className="flex bg-slate-100 p-1 rounded-lg">
             <button
               onClick={() => setViewMode("tree")}
+              aria-label="Org chart"
+              aria-pressed={viewMode === "tree"}
+              title="Org chart"
               className={`p-2 rounded-lg transition-all ${
                 viewMode === "tree" ? "bg-white text-indigo-600" : "text-slate-500 hover:text-slate-700"
               }`}
@@ -167,6 +170,9 @@ const Directory: React.FC = () => {
             </button>
             <button
               onClick={() => setViewMode("list")}
+              aria-label="List"
+              aria-pressed={viewMode === "list"}
+              title="List"
               className={`p-2 rounded-lg transition-all ${
                 viewMode === "list" ? "bg-white text-indigo-600" : "text-slate-500 hover:text-slate-700"
               }`}
@@ -182,24 +188,30 @@ const Directory: React.FC = () => {
           <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" />
         </div>
       ) : viewMode === "tree" ? (
-        <div className="h-[calc(100vh-250px)] relative overflow-hidden bg-slate-50/50 rounded-xl border border-slate-200">
+        <div className="h-canvas relative overflow-hidden bg-slate-50/50 rounded-xl border border-slate-200">
           {/* Controls */}
           <div className="absolute top-6 left-6 z-30 flex flex-col gap-2">
             <div className="bg-white p-2 rounded-lg flex flex-col gap-2">
               <button
                 onClick={() => setScale((s) => Math.min(s + 0.1, 2))}
+                aria-label="Zoom in"
+                title="Zoom in"
                 className="btn btn-ghost btn-icon btn-sm"
               >
                 <ZoomIn size={20} />
               </button>
               <button
                 onClick={() => setScale((s) => Math.max(s - 0.1, 0.5))}
+                aria-label="Zoom out"
+                title="Zoom out"
                 className="btn btn-ghost btn-icon btn-sm"
               >
                 <ZoomOut size={20} />
               </button>
               <button
                 onClick={() => setScale(1)}
+                aria-label="Reset zoom"
+                title="Reset zoom"
                 className="btn btn-ghost btn-icon btn-sm"
               >
                 <Maximize size={20} />
@@ -248,7 +260,7 @@ const Directory: React.FC = () => {
                   <tr key={emp.id} className="hover:bg-slate-50/50 transition-colors border-b border-slate-200 last:border-0 cursor-pointer" onClick={() => setSelectedNode(emp)}>
                     <td className="py-3 px-6">
                       <div className="flex items-center gap-4">
-                        <Avatar name={emp.name} src={emp.avatar} />
+                        <Avatar name={[emp.name, emp.lastName].filter(Boolean).join(" ")} src={emp.avatar} />
                         <div>
                           <p className="font-medium text-slate-900 text-sm">{emp.name} {emp.lastName}</p>
                           <p className="text-xs text-slate-500 font-medium">{emp.id}</p>
@@ -298,11 +310,11 @@ const Directory: React.FC = () => {
               className="fixed top-4 right-4 bottom-4 w-96 bg-white rounded-xl shadow-lg z-50 p-6 overflow-y-auto border border-slate-200"
             >
               <div className="flex flex-col items-center text-center mt-6">
-                <Avatar name={selectedNode.name} src={selectedNode.avatar} size="lg" />
+                <Avatar name={[selectedNode.name, selectedNode.lastName].filter(Boolean).join(" ")} src={selectedNode.avatar} size="lg" />
                 <h2 className="text-xl font-semibold text-slate-900">
                   {selectedNode.name} {selectedNode.lastName}
                 </h2>
-                <p className="text-sm font-medium text-indigo-600 mt-2">
+                <p className="text-sm font-medium text-slate-500 mt-2">
                   {humanize(selectedNode.role)}
                 </p>
                 <p className="text-xs font-medium text-slate-500 mt-1">

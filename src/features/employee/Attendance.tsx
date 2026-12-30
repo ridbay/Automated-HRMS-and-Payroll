@@ -6,11 +6,8 @@ import {
   Clock,
   MapPin,
   Calendar as CalendarIcon,
-  ChevronRight,
-  Plus,
   Download,
   Sun,
-  ChevronLeft,
   History,
   Timer,
   BadgeCheck,
@@ -432,14 +429,6 @@ const Attendance: React.FC = () => {
                 {monthName} {currentYear}
               </p>
             </div>
-            <div className="flex gap-2">
-              <button className="btn btn-ghost btn-icon btn-sm">
-                <ChevronLeft size={20} />
-              </button>
-              <button className="btn btn-ghost btn-icon btn-sm">
-                <ChevronRight size={20} />
-              </button>
-            </div>
           </div>
 
           <div className="grid grid-cols-7 gap-4 mb-6">
@@ -582,7 +571,7 @@ const Attendance: React.FC = () => {
                   <div className="p-6 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-start gap-4">
                     <FileText size={16} className="text-indigo-600 mt-1" />
                     <div>
-                      <p className="text-xs font-medium text-indigo-600 mb-1">
+                      <p className="text-xs font-medium text-slate-500 mb-1">
                         Entry Notes
                       </p>
                       <p className="text-xs font-medium text-indigo-800">
@@ -657,9 +646,6 @@ const Attendance: React.FC = () => {
             Log additional work hours for approval and compensation.
           </p>
         </div>
-        <button className="btn btn-primary">
-          <Plus size={20}  /> Log New Request
-        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -890,7 +876,7 @@ const Attendance: React.FC = () => {
       {/* Action Modal */}
       <AnimatePresence>
         {showClockModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -966,20 +952,19 @@ const Attendance: React.FC = () => {
       {/* Celebration Overlay */}
       <AnimatePresence>
         {showConfetti && (
-          <div className="fixed inset-0 z-[150] pointer-events-none flex items-center justify-center">
+          <div className="fixed inset-0 z-modal pointer-events-none flex items-center justify-center">
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ opacity: 0 }}
               className="bg-white/90 p-6 rounded-xl border border-white/50 text-center relative overflow-hidden"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-indigo-500/10" />
               <motion.div
                 className="mb-6 relative z-10"
                 animate={{ rotate: [0, 10, -10, 0] }}
                 transition={{ repeat: Infinity, duration: 0.5 }}
               >
-                <div className="w-24 h-24 bg-gradient-to-tr from-amber-400 to-amber-500 rounded-full flex items-center justify-center mx-auto text-white">
+                <div className="w-24 h-24 bg-amber-50 rounded-full flex items-center justify-center mx-auto text-white">
                   <PartyPopper size={24}  />
                 </div>
               </motion.div>

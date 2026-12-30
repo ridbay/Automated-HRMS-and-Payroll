@@ -7,7 +7,6 @@ import {
   Search,
   Filter,
   UserPlus,
-  Plus,
   X,
   Briefcase,
   User,
@@ -485,9 +484,6 @@ const Workforce: React.FC = () => {
                       <span className="font-semibold text-slate-900">{a.v}</span>
                     </div>
                   ))}
-                  <button className="btn btn-secondary w-full mt-6">
-                    <Plus size={16} /> Add Custom Allowance
-                  </button>
                 </div>
               </div>
             </div>
@@ -605,7 +601,7 @@ const Workforce: React.FC = () => {
                         <p className="text-sm font-medium">
                           Auto-generate Employment Contract
                         </p>
-                        <p className="text-xs text-indigo-600">
+                        <p className="text-xs text-slate-500">
                           Based on Corporate Template V4
                         </p>
                       </div>
@@ -618,7 +614,7 @@ const Workforce: React.FC = () => {
                         <p className="text-sm font-medium">
                           Initiate Welcome Drip Sequence
                         </p>
-                        <p className="text-xs text-indigo-600">
+                        <p className="text-xs text-slate-500">
                           7-day culture immersion emails
                         </p>
                       </div>
@@ -676,7 +672,7 @@ const Workforce: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4"
+            className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
@@ -693,7 +689,7 @@ const Workforce: React.FC = () => {
               </p>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 mb-6 text-center space-y-4">
                 <p className="text-xs font-medium text-slate-500">Temporary Password</p>
-                <p className="text-2xl font-mono font-semibold text-indigo-600 select-all">
+                <p className="text-2xl font-mono font-semibold text-slate-500 select-all">
                   {createdEmployeePassword.pass}
                 </p>
                 <p className="text-xs font-medium text-amber-700 bg-amber-50 py-2 rounded-lg">
@@ -789,7 +785,7 @@ const Workforce: React.FC = () => {
                 <th className="hidden px-3 py-3 font-medium lg:table-cell">Manager</th>
                 <th className="hidden px-3 py-3 font-medium lg:table-cell">Joined</th>
                 <th className="px-3 py-3 font-medium">Status</th>
-                <th className="py-3 pr-6"><span className="sr-only">Actions</span></th>
+                <th className="hidden py-3 pr-6 sm:table-cell"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -836,7 +832,7 @@ const Workforce: React.FC = () => {
                       {formatDate(emp.hireDate)}
                     </td>
                     <td className="px-3 py-3"><StatusBadge status={emp.status} /></td>
-                    <td className="py-3 pr-6">
+                    <td className="hidden py-3 pr-6 sm:table-cell">
                       <div className="flex justify-end gap-1">
                         <button
                           aria-label={`Edit ${fullName}`}
@@ -888,13 +884,13 @@ const Workforce: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsFilterSidebarOpen(false)}
-              className="fixed inset-0 z-[180] bg-slate-900/40"
+              className="fixed inset-0 z-dialog bg-slate-900/40"
             />
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl z-[190] p-6 flex flex-col"
+              className="fixed right-0 top-0 h-full w-full max-w-md bg-white shadow-xl z-dialog p-6 flex flex-col"
             >
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-xl font-semibold text-slate-900">
@@ -991,7 +987,7 @@ const Workforce: React.FC = () => {
       {/* Hiring Wizard Modal */}
       <AnimatePresence>
         {isWizardOpen && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1006,7 +1002,7 @@ const Workforce: React.FC = () => {
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-6xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-6xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
@@ -1054,7 +1050,7 @@ const Workforce: React.FC = () => {
                 ].map((s) => (
                   <div
                     key={s.id}
-                    className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-4 text-xs font-medium border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}
+                    className={`flex-1 min-w-32 flex items-center justify-center gap-2 py-4 text-xs font-medium border-b-2 transition-all ${wizardStep === s.id ? "bg-white border-indigo-600 text-indigo-600" : "border-transparent text-slate-500"}`}
                   >
                     {s.icon} {s.label}
                   </div>

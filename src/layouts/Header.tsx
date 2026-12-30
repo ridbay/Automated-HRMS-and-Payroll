@@ -148,13 +148,13 @@ const Header: React.FC = () => {
           <AnimatePresence>
             {showProfileMenu && (
               <>
-                <div className="fixed inset-0 z-[60]" onClick={() => setShowProfileMenu(false)} />
+                <div className="fixed inset-0 z-drawer" onClick={() => setShowProfileMenu(false)} />
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 z-[70] mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+                  className="absolute right-0 z-drawer mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
                 >
                   <div className="mb-2 border-b border-slate-200 px-3 pb-3 pt-1">
                     <p className="truncate text-sm text-slate-900">{user.email}</p>

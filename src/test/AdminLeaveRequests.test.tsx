@@ -8,6 +8,10 @@ const mockMutate = vi.fn();
 
 vi.mock('../api/client', () => ({
   useAdminLeaveRequests: vi.fn(() => ({ data: [], isLoading: false })),
+  useEmployees: vi.fn(() => ({ data: [
+    { id: 'EMP-1', name: 'Grace', lastName: 'Hopper', department: 'Engineering' },
+    { id: 'EMP-2', name: 'Bob', lastName: 'Marley', department: 'Sales' },
+  ] })),
   useUpdateLeaveRequest: vi.fn(() => ({ mutate: mockMutate, isPending: false })),
 }));
 
@@ -29,31 +33,31 @@ describe('AdminLeaveRequests', () => {
     const { container } = render(<AdminLeaveRequests />);
 
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
-    expect(screen.queryByText('Leave Approvals')).not.toBeInTheDocument();
+    expect(screen.queryByText('Leave requests')).not.toBeInTheDocument();
   });
 
-  it('lists all requests with a status badge each', () => {
+  it('names the person behind each request and shows its status', () => {
     render(<AdminLeaveRequests />);
 
-    expect(screen.getByText('LR-1')).toBeInTheDocument();
-    expect(screen.getByText('LR-2')).toBeInTheDocument();
-    expect(screen.getByText('PENDING')).toBeInTheDocument();
-    expect(screen.getByText('APPROVED')).toBeInTheDocument();
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    expect(screen.getByText('Bob Marley')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+    expect(screen.getByText('Approved')).toBeInTheDocument();
   });
 
-  it('filters requests by id or type, case-insensitively', () => {
+  it('filters requests by name or type, case-insensitively', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.change(screen.getByPlaceholderText('Search requests...'), { target: { value: 'sick' } });
+    fireEvent.change(screen.getByPlaceholderText('Search by name, type or status'), { target: { value: 'sick' } });
 
-    expect(screen.queryByText('LR-1')).not.toBeInTheDocument();
-    expect(screen.getByText('LR-2')).toBeInTheDocument();
+    expect(screen.queryByText('Grace Hopper')).not.toBeInTheDocument();
+    expect(screen.getByText('Bob Marley')).toBeInTheDocument();
   });
 
   it('shows an empty state when the search matches nothing', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.change(screen.getByPlaceholderText('Search requests...'), { target: { value: 'nonexistent' } });
+    fireEvent.change(screen.getByPlaceholderText('Search by name, type or status'), { target: { value: 'nonexistent' } });
 
     expect(screen.getByText('No leave requests found.')).toBeInTheDocument();
   });
@@ -61,9 +65,9 @@ describe('AdminLeaveRequests', () => {
   it('pre-fills the review modal with the request\'s requested days and existing manager comment', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[1]); // LR-2
+    fireEvent.click(screen.getByText('Change')); // LR-2 is already decided
 
-    expect(screen.getByText('Review Request LR-2')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bob Marley' })).toBeInTheDocument();
     expect(screen.getByDisplayValue('2')).toBeInTheDocument(); // approvedDays defaults to req.days
     expect(screen.getByDisplayValue('Get well soon')).toBeInTheDocument();
   });
@@ -71,19 +75,19 @@ describe('AdminLeaveRequests', () => {
   it('closes the modal via Cancel without calling the mutation', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[0]);
-    expect(screen.getByText('Review Request LR-1')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Review'));
+    expect(screen.getByRole('heading', { name: 'Grace Hopper' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Cancel'));
 
-    expect(screen.queryByText('Review Request LR-1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Grace Hopper' })).not.toBeInTheDocument();
     expect(mockMutate).not.toHaveBeenCalled();
   });
 
   it('approves with the requested days when the manager does not edit the duration', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[0]); // LR-1, 5 days requested
+    fireEvent.click(screen.getByText('Review')); // LR-1, 5 days requested
     fireEvent.click(screen.getByText('Approve'));
 
     expect(mockMutate).toHaveBeenCalledWith(
@@ -95,9 +99,9 @@ describe('AdminLeaveRequests', () => {
   it('submits a manager-adjusted duration instead of the originally requested days', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[0]); // LR-1, 5 days requested
+    fireEvent.click(screen.getByText('Review')); // LR-1, 5 days requested
     fireEvent.change(screen.getByDisplayValue('5'), { target: { value: '3' } });
-    fireEvent.change(screen.getByPlaceholderText('Add a note about this decision...'), { target: { value: 'Partial approval only' } });
+    fireEvent.change(screen.getByPlaceholderText('The employee will see this'), { target: { value: 'Partial approval only' } });
     fireEvent.click(screen.getByText('Approve'));
 
     expect(mockMutate).toHaveBeenCalledWith(
@@ -109,7 +113,7 @@ describe('AdminLeaveRequests', () => {
   it('declines with status "rejected" via the Decline button', () => {
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[0]);
+    fireEvent.click(screen.getByText('Review'));
     fireEvent.click(screen.getByText('Decline'));
 
     expect(mockMutate).toHaveBeenCalledWith(
@@ -122,9 +126,9 @@ describe('AdminLeaveRequests', () => {
     mockMutate.mockImplementation((_payload, { onSuccess }) => onSuccess());
     render(<AdminLeaveRequests />);
 
-    fireEvent.click(screen.getAllByText('Review')[0]);
+    fireEvent.click(screen.getByText('Review'));
     fireEvent.click(screen.getByText('Approve'));
 
-    expect(screen.queryByText('Review Request LR-1')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Grace Hopper' })).not.toBeInTheDocument();
   });
 });

@@ -73,7 +73,7 @@ export const PopupProvider = ({ children }: { children: ReactNode }) => {
     <PopupContext.Provider value={{ alert, confirm, prompt }}>
       {children}
       {popup && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-slate-900/40 transition-opacity"
             onClick={handleCancel}

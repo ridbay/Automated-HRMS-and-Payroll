@@ -285,7 +285,7 @@ const BenefitsAdmin: React.FC = () => {
               {plans.map((plan: any) => (
                 <motion.div key={plan.id} className="bg-white p-6 rounded-xl border border-slate-200 relative group">
                   <div className="flex justify-between items-start mb-4">
-                    <div className={`w-12 h-12 bg-${plan.color}-50 text-${plan.color}-600 rounded-lg flex items-center justify-center `}>
+                    <div className={`w-12 h-12 bg-slate-50 text-slate-700 rounded-lg flex items-center justify-center `}>
                       {PLAN_ICONS[plan.icon] || <Shield size={20} />}
                     </div>
                     <span className={`px-3 py-1 rounded-lg text-xs font-medium ${plan.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
@@ -428,7 +428,7 @@ const BenefitsAdmin: React.FC = () => {
                 onClick={() => setClaimStatusFilter(s)}
                 className={`tab ${claimStatusFilter === s ? "tab-active" : ""}`}
               >
-                {s || "All"}
+                {s ? humanize(s) : "All"}
               </button>
             ))}
           </div>
@@ -469,8 +469,8 @@ const BenefitsAdmin: React.FC = () => {
                         <td className="px-6 py-3 text-right">
                           {c.status === "pending" ? (
                             <div className="flex gap-2 justify-end">
-                              <button onClick={() => handleReviewClaim(c, "approved")} className="btn btn-ghost btn-icon btn-sm"><CheckCircle2 size={16} /></button>
-                              <button onClick={() => handleReviewClaim(c, "rejected")} className="btn btn-danger-quiet btn-icon"><XCircle size={16} /></button>
+                              <button aria-label="Approve" title="Approve" onClick={() => handleReviewClaim(c, "approved")} className="btn btn-ghost btn-icon btn-sm"><CheckCircle2 size={16} /></button>
+                              <button aria-label="Reject" title="Reject" onClick={() => handleReviewClaim(c, "rejected")} className="btn btn-danger-quiet btn-icon"><XCircle size={16} /></button>
                             </div>
                           ) : (
                             <span className="text-xs font-medium text-slate-500">{c.reviewedByName ? `by ${c.reviewedByName}` : "—"}</span>
@@ -491,8 +491,8 @@ const BenefitsAdmin: React.FC = () => {
       {/* Plan modal */}
       <AnimatePresence>
         {planModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-[90vh] overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">{editingPlanId ? "Edit Plan" : "New Benefit Plan"}</h3>
                 <button onClick={() => setPlanModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
@@ -572,7 +572,7 @@ const BenefitsAdmin: React.FC = () => {
       {/* Enroll modal */}
       <AnimatePresence>
         {enrollModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
             <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">Enroll Employee</h3>
@@ -615,8 +615,8 @@ const BenefitsAdmin: React.FC = () => {
       {/* Program modal */}
       <AnimatePresence>
         {programModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-[90vh] overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-2xl w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">{editingProgramId ? "Edit Program" : "New Wellness Program"}</h3>
                 <button onClick={() => setProgramModalOpen(false)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>
@@ -675,8 +675,8 @@ const BenefitsAdmin: React.FC = () => {
       {/* Participants modal */}
       <AnimatePresence>
         {viewingParticipantsFor && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 p-4">
-            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl max-h-[80vh] overflow-y-auto">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-modal flex items-center justify-center bg-slate-900/40 p-4">
+            <motion.div initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }} className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl max-h-dialog overflow-y-auto">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-base font-semibold text-slate-900">Participants</h3>
                 <button onClick={() => setViewingParticipantsFor(null)} className="btn btn-ghost btn-icon btn-sm"><X size={20} /></button>

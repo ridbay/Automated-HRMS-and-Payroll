@@ -123,7 +123,7 @@ const AdminLeaveRequests = () => {
       {/* Review Modal */}
       {selectedRequest && (
         <div className="fixed inset-0 bg-slate-900/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-white rounded-xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col max-h-dialog">
             <div className="border-b border-slate-200 p-6">
               <h2 className="text-xl font-semibold text-slate-900">{nameOf(selectedRequest.employeeId)}</h2>
               <p className="mt-1 text-sm text-slate-500">

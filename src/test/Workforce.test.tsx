@@ -72,44 +72,40 @@ describe('Workforce (admin)', () => {
     vi.mocked(client.useRoles).mockReturnValue({ data: [] } as any);
   });
 
-  it('filters the employee grid by name or id, case-insensitively', () => {
+  it('filters the employee list by name or id, case-insensitively', () => {
     vi.mocked(client.useEmployees).mockReturnValue({
       data: [employee(), employee({ id: 'EMP-2', name: 'Bob', lastName: 'Marley' })],
     } as any);
     render(<Workforce />);
 
     fireEvent.change(screen.getByPlaceholderText(/Search by name, ID/), { target: { value: 'grace' } });
-    expect(screen.getByText('Grace')).toBeInTheDocument();
-    expect(screen.queryByText('Bob')).not.toBeInTheDocument();
+    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    expect(screen.queryByText('Bob Marley')).not.toBeInTheDocument();
   });
 
-  it('switches between Gallery, Roster, and Org Map views', () => {
+  it('opens a profile when the row is clicked, without selecting it for bulk actions', () => {
     vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
     render(<Workforce />);
 
-    // Gallery (grid) is default: shows the card's "Profile" button
-    expect(screen.getByText('Profile')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Grace Hopper').closest('tr')!);
+    expect(screen.getByText('Employee Detail: Grace')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Roster'));
-    expect(screen.getByText('Employee Info')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Org Map'));
-    expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Back'));
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument();
   });
 
-  it('shows "No employees available to map" for an empty org chart', () => {
+  it('invites the first hire when there are no employees', () => {
     render(<Workforce />);
-    fireEvent.click(screen.getByText('Org Map'));
-    expect(screen.getByText('No employees available to map.')).toBeInTheDocument();
+    expect(screen.getByText(/No employees yet/)).toBeInTheDocument();
   });
 
   describe('Selection and bulk actions', () => {
-    it('selects an employee via the grid card and shows the floating bulk bar', () => {
+    it('selects an employee with the checkbox and shows the bulk actions', () => {
       vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
       render(<Workforce />);
 
-      fireEvent.click(screen.getByText('Grace').closest('.cursor-pointer')!);
-      expect(screen.getByText('1 Members Selected')).toBeInTheDocument();
+      fireEvent.click(screen.getByLabelText('Select Grace Hopper'));
+      expect(screen.getByText('1 selected')).toBeInTheDocument();
     });
 
     it('deletes the selected employees after confirmation via the bulk bar', async () => {
@@ -119,8 +115,8 @@ describe('Workforce (admin)', () => {
       mockDeleteEmployee.mockResolvedValue(undefined);
       render(<Workforce />);
 
-      fireEvent.click(screen.getByText('Grace').closest('.cursor-pointer')!);
-      fireEvent.click(screen.getByText('Bob').closest('.cursor-pointer')!);
+      fireEvent.click(screen.getByLabelText('Select Grace Hopper'));
+      fireEvent.click(screen.getByLabelText('Select Bob Marley'));
       fireEvent.click(screen.getByText('Delete'));
 
       await vi.waitFor(() => expect(mockConfirm).toHaveBeenCalledWith('Are you sure you want to delete 2 employees?'));
@@ -128,21 +124,20 @@ describe('Workforce (admin)', () => {
     });
   });
 
-  describe('Roster row actions', () => {
+  describe('Row actions', () => {
     const openRoster = () => {
       render(<Workforce />);
-      fireEvent.click(screen.getByText('Roster'));
     };
 
     it('opens the employee profile detail view', () => {
       vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
       openRoster();
 
-      fireEvent.click(document.querySelector('.lucide-eye')!.closest('button')!);
+      fireEvent.click(screen.getByRole('button', { name: 'Grace Hopper' }));
       expect(screen.getByText('Employee Detail: Grace')).toBeInTheDocument();
 
       fireEvent.click(screen.getByText('Back'));
-      expect(screen.getByText('Employee Info')).toBeInTheDocument();
+      expect(screen.getByText('Employees')).toBeInTheDocument();
     });
 
     it('asks for confirmation before deleting a single employee, skipping when declined', async () => {
@@ -150,7 +145,7 @@ describe('Workforce (admin)', () => {
       mockConfirm.mockResolvedValueOnce(false);
       openRoster();
 
-      fireEvent.click(document.querySelector('.lucide-trash')!.closest('button')!);
+      fireEvent.click(screen.getByLabelText('Delete Grace Hopper'));
       await vi.waitFor(() => expect(mockConfirm).toHaveBeenCalled());
       expect(mockDeleteEmployee).not.toHaveBeenCalled();
     });
@@ -159,7 +154,7 @@ describe('Workforce (admin)', () => {
       vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
       openRoster();
 
-      fireEvent.click(document.querySelector('.lucide-trash')!.closest('button')!);
+      fireEvent.click(screen.getByLabelText('Delete Grace Hopper'));
       await vi.waitFor(() => expect(mockDeleteEmployee).toHaveBeenCalledWith('EMP-1'));
     });
 
@@ -167,7 +162,7 @@ describe('Workforce (admin)', () => {
       vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
       openRoster();
 
-      fireEvent.click(document.querySelector('.lucide-settings-2')!.closest('button')!);
+      fireEvent.click(screen.getByLabelText('Edit Grace Hopper'));
       expect(screen.getByDisplayValue('Grace')).toBeInTheDocument();
       expect(screen.getByText('Onboard New Talent')).toBeInTheDocument();
     });
@@ -184,22 +179,22 @@ describe('Workforce (admin)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sales' }));
       fireEvent.click(screen.getByText('Apply Filters'));
 
-      expect(screen.queryByText('Grace')).not.toBeInTheDocument();
-      expect(screen.getByText('Bob')).toBeInTheDocument();
+      expect(screen.queryByText('Grace Hopper')).not.toBeInTheDocument();
+      expect(screen.getByText('Bob Marley')).toBeInTheDocument();
 
       fireEvent.click(screen.getByText('Filters'));
       fireEvent.click(screen.getByText('Reset All'));
       fireEvent.click(screen.getByText('Apply Filters'));
 
-      expect(screen.getByText('Grace')).toBeInTheDocument();
-      expect(screen.getByText('Bob')).toBeInTheDocument();
+      expect(screen.getByText('Grace Hopper')).toBeInTheDocument();
+      expect(screen.getByText('Bob Marley')).toBeInTheDocument();
     });
   });
 
   describe('Onboarding wizard', () => {
     const openWizard = () => {
       render(<Workforce />);
-      fireEvent.click(screen.getByText('Add Employee'));
+      fireEvent.click(screen.getByText('Add employee'));
     };
 
     it('blocks advancing past step 1 without name and email', () => {
@@ -305,8 +300,7 @@ describe('Workforce (admin)', () => {
       mockUpdateEmployee.mockImplementation((_payload, { onSuccess }) => onSuccess({}));
       vi.mocked(client.useEmployees).mockReturnValue({ data: [employee()], isLoading: false } as any);
       render(<Workforce />);
-      fireEvent.click(screen.getByText('Roster'));
-      fireEvent.click(document.querySelector('.lucide-settings-2')!.closest('button')!);
+      fireEvent.click(screen.getByLabelText('Edit Grace Hopper'));
 
       fireEvent.click(screen.getByText('Next: Continue'));
       fireEvent.click(screen.getByText('Next: Continue'));

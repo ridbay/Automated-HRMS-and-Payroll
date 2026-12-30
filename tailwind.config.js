@@ -41,7 +41,15 @@ export default {
       lg: '0 8px 24px -4px rgb(15 23 42 / 0.12)', // floating: menus, popovers
       xl: '0 24px 48px -12px rgb(15 23 42 / 0.24)', // modal: dialogs, drawers
     },
+    zIndex: {
+      auto: 'auto', 0: '0', 10: '10', 20: '20', 30: '30', 40: '40', 50: '50',
+      drawer: '60', modal: '100', dialog: '200', toast: '300',
+    },
     extend: {
+      height: { panel: '60vh', canvas: 'calc(100vh - 256px)' },
+      minHeight: { panel: '60vh' },
+      maxHeight: { panel: '60vh', dialog: '90vh' },
+      maxWidth: { bubble: '80%' },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },

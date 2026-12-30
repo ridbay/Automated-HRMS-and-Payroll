@@ -165,14 +165,15 @@ const Leave: React.FC = () => {
                 const away = (teamLeavesData || []).filter(
                   (req: any) => req.status === "approved" && req.endDate >= today,
                 );
+                const nameOf = (req: any) => [req.name, req.lastName].filter(Boolean).join(" ") || "Colleague";
                 if (away.length === 0) return <EmptyNote>No colleagues are away.</EmptyNote>;
                 return (
                   <ul className="space-y-3">
                     {away.slice(0, 5).map((req: any, i: number) => (
                       <li key={req.id || i} className="flex items-center gap-3">
-                        <Avatar name={req.employeeName || "Colleague"} />
+                        <Avatar name={nameOf(req)} src={req.avatar} />
                         <div>
-                          <p className="text-sm font-medium text-slate-900">{req.employeeName || "Colleague"}</p>
+                          <p className="text-sm font-medium text-slate-900">{nameOf(req)}</p>
                           <p className="text-sm text-slate-500">{formatDateRange(req.startDate, req.endDate)}</p>
                         </div>
                       </li>
@@ -200,7 +201,7 @@ const Leave: React.FC = () => {
         <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-center relative text-slate-900">
           <div className="relative z-10">
             <h2 className="text-xl font-semibold mb-1">New Leave Request</h2>
-            <p className="text-indigo-600 text-sm font-medium">
+            <p className="text-slate-500 text-sm font-medium">
               Step {requestStep} of 5
             </p>
           </div>
@@ -482,7 +483,7 @@ const Leave: React.FC = () => {
                     <span className="text-xs font-medium text-slate-500">
                       Reason
                     </span>
-                    <span className="text-sm font-medium text-slate-900 max-w-[200px] text-right truncate">
+                    <span className="text-sm font-medium text-slate-900 max-w-48 text-right truncate">
                       {reason}
                     </span>
                   </div>
@@ -592,18 +593,18 @@ const Leave: React.FC = () => {
                   {teamLeavesData.map((req: any) => (
                     <div key={req.id} className="bg-slate-50 border border-slate-200 p-6 rounded-xl flex flex-col items-center text-center">
                       <div className="w-16 h-16 rounded-full bg-indigo-100 border-4 border-white overflow-hidden mb-4 flex items-center justify-center font-semibold text-indigo-600 text-xl">
-                        {req.avatar ? <Avatar name={req.name} src={req.avatar} /> : req.name.charAt(0)}
+                        <Avatar name={`${req.name} ${req.lastName || ""}`} src={req.avatar} />
                       </div>
                       <h3 className="font-semibold text-slate-900 text-base">{req.name} {req.lastName}</h3>
                       <span className="px-3 py-1 bg-indigo-100 text-indigo-700 font-medium text-xs rounded-full mt-2 mb-4">{humanize(req.type)}</span>
                       <div className="text-sm text-slate-500 w-full flex flex-col gap-2">
                         <div className="flex justify-between border-b border-slate-200 pb-2">
                           <span className="font-medium text-slate-500">Duration</span>
-                          <span className="font-semibold text-slate-700">{req.days} days</span>
+                          <span className="font-semibold text-slate-700">{formatDays(req.days)}</span>
                         </div>
                         <div className="flex justify-between pt-1">
                           <span className="font-medium text-slate-500">Dates</span>
-                          <span className="font-medium text-slate-700 text-xs">{req.startDate} to {req.endDate}</span>
+                          <span className="font-medium text-slate-700 text-xs">{formatDateRange(req.startDate, req.endDate)}</span>
                         </div>
                       </div>
                     </div>

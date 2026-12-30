@@ -87,30 +87,20 @@ describe('ManagerDashboard', () => {
     vi.mocked(client.useTeamPendingPeerApprovals).mockReturnValue({ data: [] } as any);
   });
 
-  it('greets with the count of pending actions, summed across leave, reviews, and peer approvals', () => {
+  it('says what is waiting, broken down by leave, reviews, and peer approvals', () => {
     vi.mocked(client.useTeamPendingLeaves).mockReturnValue({ data: [{ id: 'LR-1' }] } as any);
     vi.mocked(client.useTeamPendingAssessments).mockReturnValue({ data: { pending: [{ id: 'A-1' }, { id: 'A-2' }], ratingScale: [] } } as any);
     vi.mocked(client.useTeamPendingPeerApprovals).mockReturnValue({ data: [{ id: 'P-1' }] } as any);
 
     render(<ManagerDashboard />);
 
-    // Scoped to <b> because a KPI stat card elsewhere on the same dashboard
-    // can coincidentally also render the text "4".
-    expect(screen.getByText('4', { selector: 'b' })).toBeInTheDocument(); // 1 leave + 2 reviews + 1 peer approval
-    expect(screen.getByText('4 Approvals')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for you: 1 leave request, 2 performance reviews, 1 peer reviewer choice')).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument(); // the Pending figure
   });
 
-  it('shows "all caught up" when there is nothing pending', () => {
+  it('says so when there is nothing pending', () => {
     render(<ManagerDashboard />);
-    // The time-of-day greeting and this message are adjacent text nodes
-    // within the same <p>, not one text node — match the <p>'s exact combined
-    // content (a substring/.includes matcher would also match every ancestor,
-    // since textContent aggregates upward).
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    expect(screen.getByText(
-      (_, el) => el?.tagName.toLowerCase() === 'p' && el.textContent === `Good ${greeting}, Jane. You're all caught up — no pending actions today.`
-    )).toBeInTheDocument();
+    expect(screen.getByText('Nothing is waiting for you.')).toBeInTheDocument();
   });
 
   it('forwards a leave approval from the Approvals section to updateTeamLeaveStatus', () => {

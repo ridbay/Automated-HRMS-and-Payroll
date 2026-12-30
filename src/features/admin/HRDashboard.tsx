@@ -36,7 +36,7 @@ const HRDashboard: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
+      <div className="flex h-panel items-center justify-center">
         <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );

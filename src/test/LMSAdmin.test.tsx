@@ -52,7 +52,7 @@ describe('LMSAdmin', () => {
     vi.mocked(learningClient.useAdminCourses).mockReturnValue({ data: [course()], isLoading: false } as any);
 
     render(<LMSAdmin />);
-    const editButton = screen.getByText('Onboarding 101').closest('.rounded-\\[2rem\\]')!.querySelectorAll('button')[0];
+    const editButton = screen.getByTitle('Edit Course');
     fireEvent.click(editButton);
 
     expect(screen.getByText('Editing: Onboarding 101')).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('LMSAdmin', () => {
     vi.mocked(learningClient.useAdminCourses).mockReturnValue({ data: [course()], isLoading: false } as any);
 
     render(<LMSAdmin />);
-    const editButton = screen.getByText('Onboarding 101').closest('.rounded-\\[2rem\\]')!.querySelectorAll('button')[0];
+    const editButton = screen.getByTitle('Edit Course');
     fireEvent.click(editButton);
     expect(screen.getByText('Editing: Onboarding 101')).toBeInTheDocument();
 
@@ -77,7 +77,7 @@ describe('LMSAdmin', () => {
     vi.mocked(window.confirm).mockReturnValue(false);
 
     render(<LMSAdmin />);
-    const deleteButton = screen.getByText('Onboarding 101').closest('.rounded-\\[2rem\\]')!.querySelectorAll('button')[1];
+    const deleteButton = screen.getByTitle('Delete Course');
     fireEvent.click(deleteButton);
     expect(mockDeleteCourse).not.toHaveBeenCalled();
 

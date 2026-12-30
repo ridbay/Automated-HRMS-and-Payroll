@@ -75,7 +75,7 @@ const SurveysAdmin: React.FC = () => {
                   <div className={`px-3 py-1 rounded-lg text-xs font-medium ${getStatusColor(survey.status)}`}>
                     {humanize(survey.status)}
                   </div>
-                  <button 
+                  <button aria-label="Delete" title="Delete" 
                     onClick={() => {
                       if (window.confirm("Are you sure you want to delete this survey?")) {
                         deleteSurvey.mutate(survey.id);

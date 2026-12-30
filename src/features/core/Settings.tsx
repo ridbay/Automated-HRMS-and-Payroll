@@ -678,7 +678,7 @@ const Settings: React.FC = () => {
                       <span className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-500">
                         {d.memberCount || 0} {d.memberCount === 1 ? 'member' : 'members'}
                       </span>
-                      <button
+                      <button aria-label="Delete" title="Delete"
                         onClick={async () => {
                           if (await confirm(`Delete "${d.name}"? Members will be unassigned, not deleted.`, 'Delete Department')) {
                             deleteDept.mutate(d.id);
@@ -819,7 +819,7 @@ const Settings: React.FC = () => {
                   <h4 className="font-semibold text-slate-900">{l.name}</h4>
                   <p className="text-xs font-medium text-slate-500">{l.city}, {l.country}</p>
                 </div>
-                <button
+                <button aria-label="Delete" title="Delete"
                   onClick={async () => {
                     if (await confirm(`Remove location "${l.name}"?`, 'Remove Location')) {
                       deleteLoc.mutate(l.id);
@@ -1156,7 +1156,7 @@ const Settings: React.FC = () => {
        )}
 
        {showSlackModal && (
-         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+         <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
            <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
              <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Slack</h3>
              <p className="text-sm text-slate-500 font-medium mb-6">
@@ -1198,7 +1198,7 @@ const Settings: React.FC = () => {
        )}
 
        {showMailgunModal && (
-         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/40 p-6">
+         <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
            <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
              <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Mailgun</h3>
              <p className="text-sm text-slate-500 font-medium mb-6">
@@ -1640,7 +1640,7 @@ const Settings: React.FC = () => {
                             placeholder="Assignee"
                             className="field w-28 shrink-0"
                           />
-                          <button
+                          <button aria-label="Add" title="Add"
                             onClick={() => {
                               if (!newStepName.trim()) return;
                               setWorkflowStepsDraft((prev) => [...prev, { id: `s${Date.now()}`, name: newStepName.trim(), assignee: newStepAssignee.trim() || 'Unassigned' }]);
@@ -1818,7 +1818,7 @@ const Settings: React.FC = () => {
                     >
                       {copiedKeyId === key.id ? <CheckCheck size={16} className="text-emerald-700" /> : <Copy size={16} />}
                     </button>
-                    <button
+                    <button aria-label="Delete" title="Delete"
                       onClick={async () => {
                         if (await confirm(`Revoke API key "${key.name}"? Anything using it will stop working immediately.`, 'Revoke API Key')) {
                           deleteApiKeyMutation.mutate(key.id);
@@ -1888,7 +1888,7 @@ const Settings: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center text-center py-12 px-4 min-h-[60vh]">
+      <div className="flex flex-col items-center justify-center text-center py-12 px-4 min-h-panel">
         <div className="w-28 h-28 bg-indigo-50 rounded-full flex items-center justify-center mb-6 border-4 border-white">
           <ShieldCheck size={24} className="text-indigo-300" />
         </div>

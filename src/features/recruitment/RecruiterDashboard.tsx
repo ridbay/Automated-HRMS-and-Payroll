@@ -28,7 +28,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigation } from "../../context/NavigationContext";
 import { useRecruitmentReport, useJobRequisitions } from "../../api/client";
 import { StatStrip } from "../../components/ui";
-import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
+import { CHART, axisTick, tooltipStyle, CHART_SERIES } from "../../utils/chart";
 
 const PRIORITY_STYLES: Record<string, string> = {
   High: "bg-rose-50 text-rose-600",
@@ -44,7 +44,7 @@ const RecruiterDashboard: React.FC = () => {
 
   if (reportLoading || reqLoading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
+      <div className="flex h-panel items-center justify-center">
         <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
@@ -103,14 +103,14 @@ const RecruiterDashboard: React.FC = () => {
               Hiring
             </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Welcome, {user?.name || "Recruiter"}. Here's where hiring stands today.
+            {openRequisitions.length} open positions
           </p>
         </div>
         <button
           onClick={() => setActiveTab("recruitment")}
           className="btn btn-primary"
         >
-          Open Hiring Tool <ArrowRight size={16} />
+          Open recruitment <ArrowRight size={16} />
         </button>
       </section>
 
@@ -195,7 +195,7 @@ const RecruiterDashboard: React.FC = () => {
         <div className="space-y-6">
           {/* Status Breakdown */}
           <section className="bg-white p-6 rounded-xl border border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-500 mb-6">
+            <h3 className="text-base font-semibold text-slate-900 mb-6">
               Requisition Status
             </h3>
             {statusBreakdown.length === 0 ? (
@@ -206,7 +206,7 @@ const RecruiterDashboard: React.FC = () => {
                   <PieChart>
                     <Pie data={statusBreakdown} innerRadius={55} outerRadius={75} paddingAngle={5} dataKey="value">
                       {statusBreakdown.map((entry: any, index: number) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} strokeWidth={0} />
+                        <Cell key={`cell-${index}`} fill={CHART_SERIES[index % CHART_SERIES.length]} strokeWidth={0} />
                       ))}
                     </Pie>
                     <Tooltip contentStyle={tooltipStyle} />
@@ -217,7 +217,7 @@ const RecruiterDashboard: React.FC = () => {
             <div className="flex flex-wrap gap-2 mt-4">
               {statusBreakdown.map((s: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: s.fill }} />
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: CHART_SERIES[i % CHART_SERIES.length] }} />
                   {s.name} ({s.value})
                 </div>
               ))}
@@ -226,7 +226,7 @@ const RecruiterDashboard: React.FC = () => {
 
           {/* By Department */}
           <section className="bg-white p-6 rounded-xl border border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-500 mb-6">
+            <h3 className="text-base font-semibold text-slate-900 mb-6">
               By Department
             </h3>
             {byDepartment.length === 0 ? (
@@ -238,9 +238,9 @@ const RecruiterDashboard: React.FC = () => {
                     <XAxis type="number" hide />
                     <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={90} tick={axisTick} />
                     <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={16}>
+                    <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={16}>
                       {byDepartment.map((entry: any, index: number) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                        <Cell key={`cell-${index}`} fill={CHART.primary} />
                       ))}
                     </Bar>
                   </BarChart>

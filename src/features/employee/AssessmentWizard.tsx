@@ -310,7 +310,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
                     <h4 className="font-semibold text-slate-900">{skill.skill}</h4>
                     <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((rating) => (
-                        <button
+                        <button aria-label="Rate" title="Rate"
                           key={rating}
                           onClick={() => updateSkillRating(index, 'rating', rating)}
                           className={`transition-all ${rating <= skill.rating ? 'text-amber-700' : 'text-slate-300'}`}
@@ -437,7 +437,7 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -449,14 +449,14 @@ const AssessmentWizard: React.FC<AssessmentWizardProps> = ({
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="relative bg-white w-full max-w-3xl rounded-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+          className="relative bg-white w-full max-w-3xl rounded-xl shadow-xl overflow-hidden max-h-dialog flex flex-col"
         >
           <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
             <div>
               <h2 className="text-xl font-semibold mb-1">
                 Self-Assessment: {cycleName}
               </h2>
-              <p className="text-indigo-600 text-sm font-medium">
+              <p className="text-slate-500 text-sm font-medium">
                 Step {currentStep + 1} of {steps.length}
               </p>
             </div>

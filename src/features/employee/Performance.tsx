@@ -36,7 +36,6 @@ import {
   Award,
   Calendar,
   Star,
-  MessageSquare,
   Plus,
   CheckCircle2,
   Zap,
@@ -63,6 +62,7 @@ import {
 import Celebration from "../../components/Celebration";
 import { CHART, axisTick, tooltipStyle } from "../../utils/chart";
 import { StatStrip, Avatar } from "../../components/ui";
+import { formatDate, formatDateRange } from "../../utils/formatDate";
 
 const Performance: React.FC = () => {
   const { user } = useAuth();
@@ -314,7 +314,7 @@ const Performance: React.FC = () => {
                 My Goals at a Glance
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                Progress on your most recently updated objectives.
+                Your most recently updated goals.
               </p>
             </div>
             <button
@@ -328,7 +328,7 @@ const Performance: React.FC = () => {
             <div className="py-12 text-center">
               <Target size={24} className="text-slate-400 mx-auto mb-4" />
               <p className="text-slate-500 font-medium">
-                No goals set yet — head to Objectives to create one.
+                No goals set yet — add one from the Goals tab.
               </p>
             </div>
           ) : (
@@ -405,7 +405,7 @@ const Performance: React.FC = () => {
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">My Self-Assessment</p>
               <p className="text-xs text-slate-500 font-medium mb-4">
-                {activeCycle.selfReviewDueDate ? `Due ${activeCycle.selfReviewDueDate}` : "No due date set"}
+                {activeCycle.selfReviewDueDate ? `Due ${formatDate(activeCycle.selfReviewDueDate)}` : "No due date set"}
               </p>
               <span
                 className={`px-3 py-1 rounded-lg text-xs font-medium ${summary?.myCycleStatus === "completed"
@@ -415,19 +415,19 @@ const Performance: React.FC = () => {
                     : "bg-slate-100 text-slate-500"
                   }`}
               >
-                {summary?.myCycleStatus ? summary.myCycleStatus.replace("_", " ") : "Not started"}
+                {summary?.myCycleStatus ? humanize(summary.myCycleStatus) : "Not started"}
               </span>
             </div>
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">Manager Reviews Due</p>
               <p className="text-xs text-slate-500 font-medium">
-                {activeCycle.managerReviewDueDate || "No due date set"}
+                {activeCycle.managerReviewDueDate ? formatDate(activeCycle.managerReviewDueDate) : "No due date set"}
               </p>
             </div>
             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-900 mb-1">Cycle Window</p>
               <p className="text-xs text-slate-500 font-medium">
-                {activeCycle.startDate || "—"} → {activeCycle.endDate || "—"}
+                {formatDateRange(activeCycle.startDate, activeCycle.endDate)}
               </p>
             </div>
           </div>
@@ -554,7 +554,7 @@ const Performance: React.FC = () => {
 
               <div className="flex items-center justify-between pt-6 border-t border-slate-200">
                 <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <Calendar size={16} /> {goal.dueDate ? `Due ${goal.dueDate}` : "No due date"}
+                  <Calendar size={16} /> {goal.dueDate ? `Due ${formatDate(goal.dueDate)}` : "No due date"}
                 </div>
                 {goal.status !== "completed" && (
                   <button
@@ -741,11 +741,6 @@ const Performance: React.FC = () => {
                               #{humanize(fb.type)}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3">
-                            <button className="text-slate-500 hover:text-indigo-600 transition-colors">
-                              <MessageSquare size={16} />
-                            </button>
-                          </div>
                         </div>
                       </div>
                     </motion.div>
@@ -779,7 +774,7 @@ const Performance: React.FC = () => {
                           <div className="absolute -top-4 -right-4 w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-lg text-indigo-600 transition-transform">
                             <Target size={20} />
                           </div>
-                          <p className="text-xs font-medium text-indigo-600 mb-3">
+                          <p className="text-xs font-medium text-slate-500 mb-3">
                             {humanize(dg.category) || "Development"}
                           </p>
                           <h5 className="text-base font-semibold text-slate-900 mb-3">
@@ -815,11 +810,11 @@ const Performance: React.FC = () => {
                       </div>
                     </div>
                     {skillRadarData.length === 0 ? (
-                      <div className="h-[200px] w-full bg-slate-50/50 rounded-xl flex items-center justify-center">
+                      <div className="h-48 w-full bg-slate-50/50 rounded-xl flex items-center justify-center">
                         <p className="text-sm text-slate-500 font-medium">Rate your skills in a self-assessment to see them here.</p>
                       </div>
                     ) : (
-                      <div className="h-[450px] w-full bg-slate-50/50 rounded-xl p-6 flex items-center justify-center">
+                      <div className="h-panel w-full bg-slate-50/50 rounded-xl p-6 flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart data={skillRadarData}>
                             <PolarGrid stroke={CHART.grid} strokeWidth={2} />
@@ -869,14 +864,14 @@ const Performance: React.FC = () => {
                         <div className="flex items-center gap-6 mb-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
                           <Avatar name={profile.managerName} src={managerRecord?.avatar} size="lg" />
                           <div>
-                            <p className="text-xs font-medium text-indigo-600 mb-1">
+                            <p className="text-xs font-medium text-slate-500 mb-1">
                               Growth Partner
                             </p>
                             <p className="text-base font-semibold">
                               {profile.managerName}
                             </p>
                             {managerRecord?.role && (
-                              <p className="text-xs text-indigo-600 font-medium">{humanize(managerRecord.role)}</p>
+                              <p className="text-xs text-slate-500 font-medium">{humanize(managerRecord.role)}</p>
                             )}
                           </div>
                         </div>
@@ -896,7 +891,7 @@ const Performance: React.FC = () => {
                         </button>
                       </>
                     ) : (
-                      <p className="text-sm text-indigo-600 font-medium">
+                      <p className="text-sm text-slate-500 font-medium">
                         No manager is assigned to you yet.
                       </p>
                     )}
@@ -949,7 +944,7 @@ const Performance: React.FC = () => {
                     )}
                     {activeAssessment.status === 'completed' && activeAssessment.managerRating && (
                       <div className="mt-6 w-full max-w-md p-6 bg-slate-50 rounded-xl text-left">
-                        <p className="text-xs font-medium text-indigo-600 mb-2">Manager Rating</p>
+                        <p className="text-xs font-medium text-slate-500 mb-2">Manager Rating</p>
                         <p className="text-base font-semibold text-slate-900 mb-4">{activeAssessment.managerRating.replace(/_/g, ' ')}</p>
                         {activeAssessment.managerComment && (
                           <p className="text-sm text-slate-600 font-medium">"{activeAssessment.managerComment}"</p>
@@ -1146,7 +1141,7 @@ const Performance: React.FC = () => {
       {/* Goal Creation Modal */}
       <AnimatePresence>
         {showGoalModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1165,7 +1160,7 @@ const Performance: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     Set Strategic Objective
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     Define high-impact goals that drive growth.
                   </p>
                 </div>
@@ -1176,7 +1171,7 @@ const Performance: React.FC = () => {
                   <X size={20} />
                 </button>
               </div>
-              <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto scrollbar-hide">
+              <div className="p-6 space-y-6 max-h-panel overflow-y-auto scrollbar-hide">
                 <div className="space-y-3">
                   <label className="label">
                     Objective Title
@@ -1252,7 +1247,7 @@ const Performance: React.FC = () => {
       {/* Give Feedback Modal */}
       <AnimatePresence>
         {showFeedbackModal && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1269,7 +1264,7 @@ const Performance: React.FC = () => {
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">Send a Shoutout</h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     Appreciation is the catalyst for brilliance.
                   </p>
                 </div>
@@ -1401,7 +1396,7 @@ const Performance: React.FC = () => {
       {/* Write Peer/Upward Review Modal */}
       <AnimatePresence>
         {writingReview && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1420,7 +1415,7 @@ const Performance: React.FC = () => {
                   <h2 className="text-xl font-semibold mb-1">
                     {writingReview.direction === "upward" ? "Upward Review" : "Peer Review"}
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     For {writingReview.revieweeName} {writingReview.revieweeLastName || ""}
                   </p>
                 </div>

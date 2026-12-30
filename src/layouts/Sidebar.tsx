@@ -116,7 +116,7 @@ const Sidebar: React.FC = () => {
       )}
 
       <aside
-        className={`${isOpen ? "w-60" : "w-16"} z-30 hidden shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 md:flex`}
+        className={`${isOpen ? "w-60" : "w-16"} z-30 hidden shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200 md:flex`}
       >
         <div className={`flex h-16 shrink-0 items-center border-b border-slate-200 ${isOpen ? "px-6" : "justify-center"}`}>
           <Brand compact={!isOpen} />

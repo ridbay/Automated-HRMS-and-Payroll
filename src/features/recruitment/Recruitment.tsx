@@ -2,7 +2,6 @@ import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Star,
   MoreHorizontal,
   Search,
   Plus,
@@ -397,8 +396,8 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
     const stages: { key: Candidate["status"]; name: string; fill: string }[] = [
       { key: "applied", name: "Applied", fill: CHART.primary },
       { key: "screening", name: "Screening", fill: CHART.primary },
-      { key: "interview", name: "Interview", fill: CHART.warning },
-      { key: "offer", name: "Offer", fill: CHART.positive },
+      { key: "interview", name: "Interview", fill: CHART.primary },
+      { key: "offer", name: "Offer", fill: CHART.primary },
       { key: "hired", name: "Hired", fill: CHART.primary },
     ];
     return stages.map((s) => ({
@@ -648,7 +647,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
     );
   };
 
-  const teamMembers = directory.slice(0, 3);
   const filteredTeamMembers = useMemo(
     () =>
       directory
@@ -771,13 +769,13 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
             Where candidates come from
           </h3>
           {sourceData.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center min-h-[250px] text-center">
+            <div className="flex-1 flex items-center justify-center min-h-64 text-center">
               <p className="text-xs font-medium text-slate-400">
                 No candidates yet
               </p>
             </div>
           ) : (
-            <div className="flex-1 min-h-[250px]">
+            <div className="flex-1 min-h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -844,19 +842,19 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
     <div className="space-y-6 pb-12">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="flex gap-1 bg-white p-1 rounded-xl border border-slate-200">
-          <button
+          <button aria-label="Grid view" title="Grid view"
             onClick={() => setViewMode("grid")}
             className={`p-2 rounded-lg transition-all ${viewMode === "grid" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
             <LayoutGrid size={16} />
           </button>
-          <button
+          <button aria-label="List view" title="List view"
             onClick={() => setViewMode("list")}
             className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
             <List size={16} />
           </button>
-          <button
+          <button aria-label="Board view" title="Board view"
             onClick={() => setViewMode("kanban")}
             className={`p-2 rounded-lg transition-all ${viewMode === "kanban" ? "bg-indigo-600 text-white" : "text-slate-500 hover:bg-slate-50"}`}
           >
@@ -947,9 +945,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
               <div key={status} className="shrink-0 w-80 flex flex-col gap-6">
                 <div className="flex justify-between items-center px-4">
                   <div className="flex items-center gap-2">
-                    <span
-                      className={`w-2 h-2 rounded-full bg-${statusColor}-500`}
-                    />
                     <h3 className="text-sm font-semibold text-slate-900">
                       {status}
                     </h3>
@@ -959,7 +954,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                   </span>
                 </div>
 
-                <div className="flex-1 space-y-4 min-h-[500px] p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
+                <div className="flex-1 space-y-4 min-h-panel p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
                   {items.map((req) => (
                     <motion.div
                       layoutId={req.id}
@@ -1123,12 +1118,12 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                 ].map((s, i) => (
                   <div
                     key={i}
-                    className={`py-4 bg-${s.c}-50 rounded-lg text-center border border-${s.c}-100/50`}
+                    className={`py-4 bg-slate-50 rounded-lg text-center border border-slate-200/50`}
                   >
                     <p className="text-xs font-medium text-slate-500 mb-1">
                       {s.l}
                     </p>
-                    <p className={`text-base font-semibold text-${s.c}-600`}>
+                    <p className={`text-base font-semibold text-slate-700`}>
                       {s.v}
                     </p>
                   </div>
@@ -1151,7 +1146,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                   >
                     {req.daysOpen}d Open
                   </span>
-                  <button
+                  <button aria-label="Open pipeline" title="Open pipeline"
                     onClick={() => {
                       setActiveJobId(req.id);
                       setActiveTab("pipeline");
@@ -1308,7 +1303,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                         </>
                       )}
                       {canManageRequisitions && (
-                        <button
+                        <button aria-label="Delete" title="Delete"
                           onClick={() => {
                             if (window.confirm(`Delete requisition "${req.title}"? This can't be undone.`)) {
                               deleteRequisitionMutation.mutate(req.id);
@@ -1319,7 +1314,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                           <Trash2 size={16} />
                         </button>
                       )}
-                      <button
+                      <button aria-label="Open pipeline" title="Open pipeline"
                         onClick={() => {
                           setActiveJobId(req.id);
                           setActiveTab("pipeline");
@@ -1348,12 +1343,12 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
 
   const renderPipeline = () => {
     const columns = [
-      { id: "applied", label: "New Apps", color: "indigo" },
-      { id: "screening", label: "Screening", color: "sky" },
-      { id: "interview", label: "Interview", color: "amber" },
-      { id: "offer", label: "Offer", color: "emerald" },
-      { id: "hired", label: "Hired", color: "violet" },
-      { id: "rejected", label: "Rejected", color: "rose" },
+      { id: "applied", label: "Applied" },
+      { id: "screening", label: "Screening" },
+      { id: "interview", label: "Interview" },
+      { id: "offer", label: "Offer" },
+      { id: "hired", label: "Hired" },
+      { id: "rejected", label: "Rejected" },
     ];
 
     return (
@@ -1365,13 +1360,13 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
             </div>
             <div>
               <p className="text-xs font-medium text-slate-500 mb-1">
-                Active Pipeline
+                Position
               </p>
               <div className="flex items-center gap-3">
                 <select
                   value={currentJob?.id || ""}
                   onChange={(e) => setActiveJobId(e.target.value)}
-                  className="text-2xl font-semibold text-slate-900 bg-transparent border-none p-0 cursor-pointer"
+                  className="cursor-pointer border-none bg-transparent p-0 text-xl font-semibold text-slate-900"
                 >
                   {requisitions.map((r) => (
                     <option key={r.id} value={r.id} className="text-sm font-medium">
@@ -1380,18 +1375,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                   ))}
                 </select>
               </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex -space-x-3">
-              {teamMembers.map((m) => (
-                <Avatar key={m.id} name={m.name} src={m.avatar} />
-              ))}
-              {directory.length > teamMembers.length && (
-                <div className="w-10 h-10 bg-indigo-600 rounded-lg border-4 border-white flex items-center justify-center text-white text-xs font-semibold">
-                  +{directory.length - teamMembers.length}
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -1406,9 +1389,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                 <div key={col.id} className="shrink-0 w-80 flex flex-col gap-6">
                   <div className="flex justify-between items-center px-4">
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`w-2 h-2 rounded-full bg-${col.color}-500`}
-                      />
                       <h3 className="text-sm font-semibold text-slate-900">
                         {col.label}
                       </h3>
@@ -1418,7 +1398,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     </span>
                   </div>
 
-                  <div className="flex-1 space-y-4 min-h-[600px] p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
+                  <div className="flex-1 space-y-4 min-h-panel p-2 bg-slate-50/50 rounded-xl border-2 border-dashed border-slate-200">
                     {pipelineCandidates
                       .filter((c: Candidate) => c.status === col.id)
                       .map((cand: Candidate) => (
@@ -1440,13 +1420,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                         updateCandidateStatus.mutate({ id: cand.id, status: nextCol.id });
                       }
                     }}
-                    whileHover={{
-                      scale: 1.02,
-                      y: -4,
-                      boxShadow:
-                        "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
-                      zIndex: 10,
-                    }}
                     whileDrag={{
                       scale: 1.1,
                       zIndex: 50,
@@ -1456,19 +1429,9 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     onClick={() => setSelectedCandidate(cand)}
                     className="bg-white p-6 rounded-xl border border-slate-200 cursor-grab active:cursor-grabbing group hover:border-indigo-400 transition-all relative overflow-hidden"
                   >
-                    <div
-                      className={`absolute top-0 right-0 w-12 h-12 bg-${col.color}-50 rounded-bl-xl -mr-6 -mt-6 transition-transform`}
-                    />
                     <div className="flex items-center gap-4 mb-6">
                       <div className="relative">
                         <Avatar name={cand.name} src={cand.avatar} />
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-white rounded-lg flex items-center justify-center">
-                          <Star
-                            size={16}
-                            fill={CHART.warning}
-                            className="text-amber-700"
-                          />
-                        </div>
                       </div>
                       <div>
                         <h4 className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors pointer-events-none">
@@ -1586,12 +1549,9 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                 key={offer.id}
                 className="bg-white p-6 rounded-xl border border-slate-200 relative overflow-hidden group"
               >
-                <div
-                  className={`absolute top-0 right-0 w-16 h-16 bg-${color}-50 rounded-full -mr-6 -mt-6 transition-transform`}
-                />
                 <div className="flex justify-between items-start mb-6">
                   <div className="w-14 h-14 bg-slate-50 rounded-lg flex items-center justify-center">
-                    <Zap size={24} className={`text-${color}-500`} fill="currentColor" />
+                    <Zap size={24} className={`text-slate-700`} fill="currentColor" />
                   </div>
                   <span
                     className={`px-4 py-2 rounded-lg text-xs font-medium border ${
@@ -1604,7 +1564,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                   </span>
                 </div>
                 <h3 className="text-base font-semibold text-slate-900 mb-1">{candidate?.name || "Unknown candidate"}</h3>
-                <p className="text-xs font-medium text-indigo-600 mb-6">{offer.title}</p>
+                <p className="text-xs font-medium text-slate-500 mb-6">{offer.title}</p>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-xs font-medium">
                     <span className="text-slate-500">Annual Package</span>
@@ -1722,7 +1682,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     Global Interview Calendar
                   </h3>
                   <div className="flex gap-2">
-                    <button
+                    <button aria-label="Previous" title="Previous"
                       onClick={() => setCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
                       className="btn btn-ghost btn-icon btn-sm"
                     >
@@ -1731,7 +1691,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     <span className="px-6 py-3 bg-slate-900 text-white rounded-lg font-medium text-xs">
                       {calendarCursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                     </span>
-                    <button
+                    <button aria-label="Next" title="Next"
                       onClick={() => setCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
                       className="btn btn-ghost btn-icon btn-sm"
                     >
@@ -1809,7 +1769,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                           if (c) setSelectedCandidate(c);
                         }}
                       >
-                        <p className="text-xs font-medium text-indigo-600 mb-1">
+                        <p className="text-xs font-medium text-slate-500 mb-1">
                           {humanize(it.stage)} Round
                         </p>
                         <p className="text-sm font-semibold mb-6">
@@ -1822,9 +1782,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               {it.dateTime ? new Date(it.dateTime).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : "TBD"}
                             </span>
                           </div>
-                          <button className="btn btn-primary btn-icon">
-                            <ArrowRight size={16} />
-                          </button>
                         </div>
                       </div>
                     ))}
@@ -1845,7 +1802,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
       {/* Candidate Detail Slide-over */}
       <AnimatePresence>
         {candidateDetail && (
-          <div className="fixed inset-0 z-[150] overflow-hidden">
+          <div className="fixed inset-0 z-modal overflow-hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1874,7 +1831,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     <h2 className="text-xl font-semibold text-slate-900">
                       {candidateDetail.name}
                     </h2>
-                    <p className="text-sm font-medium text-indigo-600">
+                    <p className="text-sm font-medium text-slate-500">
                       {candidateDetail.currentTitle} •{" "}
                       {candidateDetail.experienceYears || 0}y Experience
                     </p>
@@ -2062,9 +2019,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                 {s}
                               </span>
                             ))}
-                            <button className="btn btn-ghost btn-icon btn-sm">
-                              <Plus size={20} />
-                            </button>
                           </div>
                         </section>
 
@@ -2083,7 +2037,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               </button>
                             )}
                           </div>
-                          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 min-h-[200px] relative flex items-center justify-center">
+                          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 min-h-48 relative flex items-center justify-center">
                             {candidateDetail.resumeFileKey ? (
                               <button
                                 type="button"
@@ -2129,7 +2083,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                 <div key={i} className="space-y-4">
                                   <div className="flex justify-between items-center text-xs font-medium">
                                     <span className="text-slate-500">{m.l}</span>
-                                    <span className={`text-${m.c}-600 font-mono`}>
+                                    <span className={`text-slate-700 font-mono`}>
                                       {m.v != null ? `${m.v.toFixed(1)} / 5.0` : "No ratings yet"}
                                     </span>
                                   </div>
@@ -2137,7 +2091,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                     <motion.div
                                       initial={{ width: 0 }}
                                       animate={{ width: `${((m.v || 0) / 5) * 100}%` }}
-                                      className={`h-full rounded-full bg-${m.c}-500 `}
+                                      className={`h-full rounded-full bg-indigo-600 `}
                                     />
                                   </div>
                                 </div>
@@ -2194,7 +2148,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               ? `Recommendation: ${scorecardSummary.overallRecommendation}`
                               : "No recommendation yet"}
                           </h3>
-                          <p className="text-indigo-600 text-sm font-medium mb-6 max-w-sm mx-auto">
+                          <p className="text-slate-500 text-sm font-medium mb-6 max-w-sm mx-auto">
                             {scorecardSummary.count > 0
                               ? `Based on ${scorecardSummary.count} interviewer scorecard${scorecardSummary.count === 1 ? "" : "s"}.`
                               : "Log interview feedback to build a recommendation."}
@@ -2219,7 +2173,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
 
                     {candidateDetailTab === "message" && (
                       <div className="space-y-6">
-                        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col h-[550px]">
+                        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col h-panel">
                           <div className="p-6 bg-slate-50 border-b border-slate-200">
                             <h3 className="text-sm font-semibold text-slate-500">
                               Email Log
@@ -2275,7 +2229,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                 placeholder="Write your message…"
                                 className="field flex-1 resize-none"
                               />
-                              <button
+                              <button aria-label="Send" title="Send"
                                 onClick={handleSendMessage}
                                 disabled={sendCandidateMessage.isPending}
                                 className="btn btn-primary btn-icon"
@@ -2351,7 +2305,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                 <div className="flex-1 space-y-6">
                                   <div className="flex justify-between items-start">
                                     <div>
-                                      <p className="text-xs font-medium text-indigo-600 mb-1">
+                                      <p className="text-xs font-medium text-slate-500 mb-1">
                                         {humanize(it.stage)} Round
                                       </p>
                                       <h4 className="text-base font-semibold text-slate-900">
@@ -2549,7 +2503,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
       {/* New Job Posting Modal */}
       <AnimatePresence>
         {showJobPostingModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -2561,14 +2515,14 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-4xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-4xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div>
                   <h2 className="text-xl font-semibold mb-1">
                     Draft Requisition
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     Define role parameters and sourcing strategy.
                   </p>
                 </div>
@@ -2841,7 +2795,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
       {/* Add Candidate Modal */}
       <AnimatePresence>
         {showAddCandidateModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -2860,7 +2814,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                   <h2 className="text-xl font-semibold mb-1">
                     Add Candidate
                   </h2>
-                  <p className="text-indigo-600 text-sm font-medium">
+                  <p className="text-slate-500 text-sm font-medium">
                     {currentJob ? `Adding to ${currentJob.title}` : "Adding to the talent pool"}
                   </p>
                 </div>
@@ -2968,7 +2922,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
       {/* Interview Scheduling Wizard Modal */}
       <AnimatePresence>
         {showScheduleModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -2980,7 +2934,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-5xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start shrink-0 text-slate-900">
                 <div className="flex items-center gap-6">
@@ -2991,7 +2945,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                     <h2 className="text-xl font-semibold mb-1">
                       Schedule Interview
                     </h2>
-                    <p className="text-indigo-600 text-sm font-medium">
+                    <p className="text-slate-500 text-sm font-medium">
                       Orchestrate the perfect meeting panel.
                     </p>
                   </div>
@@ -3222,14 +3176,14 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               {scheduleCalendarCursor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
                             </h4>
                             <div className="flex gap-2">
-                              <button
+                              <button aria-label="Previous" title="Previous"
                                 type="button"
                                 onClick={() => setScheduleCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))}
                                 className="btn btn-ghost btn-icon btn-sm"
                               >
                                 <ChevronLeft size={16} />
                               </button>
-                              <button
+                              <button aria-label="Next" title="Next"
                                 type="button"
                                 onClick={() => setScheduleCalendarCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))}
                                 className="btn btn-ghost btn-icon btn-sm"
@@ -3415,7 +3369,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
       {/* Offer Creation Wizard Modal */}
       <AnimatePresence>
         {showOfferModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-6">
+          <div className="fixed inset-0 z-dialog flex items-center justify-center p-6">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -3427,7 +3381,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white w-full max-w-5xl max-h-[90vh] rounded-xl shadow-xl overflow-hidden flex flex-col"
+              className="relative bg-white w-full max-w-5xl max-h-dialog rounded-xl shadow-xl overflow-hidden flex flex-col"
             >
               <div className="bg-emerald-700 p-6 text-white flex justify-between items-start shrink-0">
                 <div className="flex items-center gap-6">
@@ -3635,19 +3589,14 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               </div>
                             ))}
                           </div>
-                          <div className="mt-8 text-center">
-                            <button className="btn btn-primary">
-                              Trigger Approval Request
-                            </button>
-                          </div>
                         </div>
                       </section>
                     )}
 
                     {offerStep === 3 && (
-                      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[500px]">
+                      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-panel">
                         <div className="lg:col-span-2 bg-slate-50 p-6 rounded-xl border border-slate-200 overflow-y-auto scrollbar-hide">
-                          <div className="bg-white p-6 min-h-[800px] max-w-2xl mx-auto">
+                          <div className="bg-white p-6 min-h-panel max-w-2xl mx-auto">
                             <div className="flex justify-between items-center mb-6">
                               <div className="w-12 h-12 bg-indigo-600 rounded-lg" />
                               <p className="text-xs font-medium text-slate-500">
@@ -3714,9 +3663,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               </div>
                             </div>
                           </div>
-                          <button className="btn btn-secondary w-full">
-                            <Download size={16} /> Download PDF
-                          </button>
                         </div>
                       </section>
                     )}

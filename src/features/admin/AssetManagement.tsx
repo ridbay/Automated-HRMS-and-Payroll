@@ -7,13 +7,10 @@ import {
   Smartphone,
   Car,
   Search,
-  Filter,
-  Download,
   Plus,
   AlertTriangle,
   CheckCircle2,
   Clock,
-  RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useDirectory } from "../../api/client";
@@ -21,6 +18,7 @@ import { useAdminAssets, useDeleteAsset } from "../../api/asset.client";
 import { useQueryClient } from "@tanstack/react-query";
 import { AssetModal } from "./AssetModal";
 import { StatStrip, Avatar } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 const AssetManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -156,12 +154,6 @@ const AssetManagement: React.FC = () => {
                 size={16}
               />
             </div>
-            <button className="btn btn-ghost btn-icon btn-sm">
-              <Filter size={16} />
-            </button>
-            <button className="btn btn-ghost btn-icon btn-sm">
-              <Download size={16} />
-            </button>
           </div>
         </div>
 
@@ -208,7 +200,7 @@ const AssetManagement: React.FC = () => {
                   </div>
                   <p className="text-xs font-medium text-slate-500">
                     SN: {asset.serialNumber} • Purchased:{" "}
-                    {new Date(asset.purchaseDate).toLocaleDateString()}
+                    {formatDate(asset.purchaseDate)}
                   </p>
                 </div>
 
@@ -216,10 +208,10 @@ const AssetManagement: React.FC = () => {
                 <div className="flex flex-col items-center md:items-end w-40">
                   {assignee ? (
                     <div className="flex items-center gap-2">
-                      <Avatar name={assignee.name} src={assignee.avatar} size="sm" />
+                      <Avatar name={[assignee.name, assignee.lastName].filter(Boolean).join(" ")} src={assignee.avatar} size="sm" />
                       <div className="text-right">
                         <p className="text-xs font-medium text-slate-700">
-                          {assignee.name}
+                          {[assignee.name, assignee.lastName].filter(Boolean).join(" ")}
                         </p>
                         <p className="text-xs text-slate-500 font-medium">
                           {assignee.department}
@@ -245,10 +237,7 @@ const AssetManagement: React.FC = () => {
 
                 {/* Actions */}
                 <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button className="btn btn-ghost btn-icon btn-sm">
-                    <RefreshCw size={16} />
-                  </button>
-                  <button 
+                  <button aria-label="Delete" title="Delete" 
                     onClick={() => {
                       if (window.confirm('Are you sure you want to delete this asset?')) {
                         deleteAsset.mutate(asset.id);

@@ -96,7 +96,7 @@ describe('Performance (employee)', () => {
   describe('Objectives (goals)', () => {
     const openObjectivesTab = () => {
       render(<Performance />);
-      fireEvent.click(screen.getByText('Objectives'));
+      fireEvent.click(screen.getByText('Goals'));
     };
 
     it('shows the empty state when there are no goals yet', () => {
@@ -167,7 +167,7 @@ describe('Performance (employee)', () => {
   describe('Shoutouts (recognition)', () => {
     const openShoutoutModal = () => {
       render(<Performance />);
-      fireEvent.click(screen.getByRole('button', { name: /Shoutouts/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Recognition' }));
       fireEvent.click(screen.getByText('Give Recognition'));
     };
 

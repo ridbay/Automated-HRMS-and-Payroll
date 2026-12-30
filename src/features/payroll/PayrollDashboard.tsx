@@ -51,7 +51,7 @@ const PayrollDashboard: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
+      <div className="flex h-panel items-center justify-center">
         <Loader2 className="animate-spin text-indigo-600" size={24} />
       </div>
     );
@@ -298,54 +298,14 @@ const PayrollDashboard: React.FC = () => {
             )}
           </section>
 
-          {/* Payroll Configuration & Management quick access */}
-          <section className="bg-white p-6 rounded-xl border border-slate-200">
-            <h3 className="text-base font-semibold text-slate-900 mb-4">
-              Payroll Setup & Rules
-            </h3>
-            <p className="text-xs text-slate-500 font-medium mb-6">
-              Configure statutory compliance, salary rules, pay grade bands, and staff loans.
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => navigateTo("loans")}
-                className="p-3 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-lg text-left transition-all group"
-              >
-                <span className="text-xs font-medium text-indigo-600 block mb-1">Loans & Adv</span>
-                <span className="text-xs font-medium text-slate-700 group-hover:text-indigo-900">Staff Loans →</span>
-              </button>
-              <button
-                onClick={() => navigateTo("settings", "general")}
-                className="p-3 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 border border-slate-200 rounded-lg text-left transition-all group"
-              >
-                <span className="text-xs font-medium text-emerald-700 block mb-1">Config</span>
-                <span className="text-xs font-medium text-slate-700 group-hover:text-emerald-900">General Rules →</span>
-              </button>
-              <button
-                onClick={() => navigateTo("settings", "components")}
-                className="p-3 bg-slate-50 hover:bg-amber-50 hover:border-amber-200 border border-slate-200 rounded-lg text-left transition-all group"
-              >
-                <span className="text-xs font-medium text-amber-700 block mb-1">Components</span>
-                <span className="text-xs font-medium text-slate-700 group-hover:text-amber-900">Components →</span>
-              </button>
-              <button
-                onClick={() => navigateTo("settings", "grades")}
-                className="p-3 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 border border-slate-200 rounded-lg text-left transition-all group"
-              >
-                <span className="text-xs font-medium text-indigo-600 block mb-1">Grading</span>
-                <span className="text-xs font-medium text-slate-700 group-hover:text-indigo-900">Pay Grades →</span>
-              </button>
-            </div>
-          </section>
-
           {/* Loans */}
           <section className="card p-6 relative text-slate-900">
-            <h3 className="text-sm font-semibold text-indigo-600 mb-6 relative z-10">
+            <h3 className="mb-3 text-base font-semibold">
               Active Loans
             </h3>
             <div className="relative z-10 space-y-3 mb-6 max-h-56 overflow-y-auto scrollbar-hide">
               {loans.filter((l: any) => l.status === "active").length === 0 ? (
-                <p className="text-xs text-indigo-600 font-medium">No active loans.</p>
+                <p className="text-xs text-slate-500 font-medium">No active loans.</p>
               ) : (
                 loans
                   .filter((l: any) => l.status === "active")

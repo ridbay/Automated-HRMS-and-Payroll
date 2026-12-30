@@ -64,7 +64,7 @@ describe('EmployeePortal', () => {
     mockClockIn.mockImplementation((_payload, { onSuccess }) => onSuccess());
     render(<EmployeePortal />);
 
-    fireEvent.click(screen.getByText('Clock In Now'));
+    fireEvent.click(screen.getByText('Clock in'));
     expect(mockClockIn).toHaveBeenCalledWith({}, expect.objectContaining({ onSuccess: expect.any(Function) }));
   });
 
@@ -72,7 +72,7 @@ describe('EmployeePortal', () => {
     vi.mocked(client.useMyAttendance).mockReturnValue({ data: { activeSession: { id: 'SESS-1' }, history: [] }, isLoading: false } as any);
     render(<EmployeePortal />);
 
-    fireEvent.click(screen.getAllByText('Clock Out')[0]);
+    fireEvent.click(screen.getByText('Clock out'));
     expect(mockClockOut).toHaveBeenCalledWith({});
   });
 
@@ -89,8 +89,8 @@ describe('EmployeePortal', () => {
     } as any);
     render(<EmployeePortal />);
 
-    expect(screen.getByText('Annual Leave')).toBeInTheDocument();
-    expect(screen.getAllByText('15')[0]).toBeInTheDocument(); // 20 - 5
+    expect(screen.getByText('Annual Leave left')).toBeInTheDocument();
+    expect(screen.getByText('15 days')).toBeInTheDocument(); // 20 - 5
   });
 
   it('computes the attendance percentage only from this month\'s records', () => {
@@ -116,9 +116,7 @@ describe('EmployeePortal', () => {
 
   it('shows an em dash for attendance when there are no records this month, not 0% or NaN', () => {
     render(<EmployeePortal />);
-    // Performance rating falls back to the same "—" when there's no summary
-    // yet, so scope to the Attendance stat card specifically.
-    expect(screen.getByText('Attendance').closest('div')!.textContent).toContain('—');
+    expect(screen.getByRole('button', { name: /^Attendance this month/ })).toHaveTextContent('—');
   });
 
   it('excludes rejected, cancelled, and already-past leave from "upcoming"', () => {
@@ -138,7 +136,9 @@ describe('EmployeePortal', () => {
     } as any);
     render(<EmployeePortal />);
 
-    expect(screen.getByText('2026-03-20 - 2026-03-21 • 2 Days')).toBeInTheDocument();
+    expect(screen.getByText('20–21 Mar 2026 · 2 days')).toBeInTheDocument();
+    expect(screen.queryByText(/18 Mar 2026 · /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/1–2 Jan 2026 · /)).not.toBeInTheDocument();
   });
 
   it('opens the survey modal when an active survey is clicked', () => {
@@ -148,7 +148,7 @@ describe('EmployeePortal', () => {
     } as any);
     render(<EmployeePortal />);
 
-    fireEvent.click(screen.getByText('Q1 Pulse Check'));
+    fireEvent.click(screen.getByLabelText('Start Q1 Pulse Check'));
     expect(screen.getByText('Survey Modal: SUR-1')).toBeInTheDocument();
   });
 
@@ -159,7 +159,7 @@ describe('EmployeePortal', () => {
     } as any);
     render(<EmployeePortal />);
 
-    fireEvent.click(screen.getByText('Security Basics'));
+    fireEvent.click(screen.getByLabelText('Resume Security Basics'));
     expect(screen.getByText('Course Modal: Security Basics')).toBeInTheDocument();
   });
 });

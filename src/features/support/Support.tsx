@@ -23,6 +23,7 @@ import {
 } from '../../api/client';
 import { usePopup } from '../../components/PopupProvider';
 import { Avatar } from "../../components/ui";
+import { formatDate } from "../../utils/formatDate";
 
 const Support: React.FC = () => {
   const { user } = useAuth();
@@ -143,13 +144,13 @@ const Support: React.FC = () => {
                     </span>
                   </div>
                   <span className={`text-xs font-medium ${selectedTicket?.id === ticket.id ? 'text-indigo-200' : 'text-slate-500'}`}>
-                    {new Date(ticket.createdAt).toLocaleDateString()}
+                    {formatDate(ticket.createdAt)}
                   </span>
                 </div>
               </motion.div>
             ))}
           </div>
-          <div className={`${!selectedTicket ? 'hidden lg:block' : ''} lg:col-span-2 h-[800px]`}>
+          <div className={`${!selectedTicket ? 'hidden lg:block' : ''} lg:col-span-2 h-panel`}>
             {selectedTicket ? (
               <TicketDetail 
                 ticket={selectedTicket} 
@@ -240,7 +241,7 @@ const TicketDetail = ({ ticket, onClose, isAdmin, onUpdateStatus }: any) => {
           return (
             <div key={msg.id} className={`flex gap-4 ${isMe ? 'flex-row-reverse' : ''}`}>
               <Avatar name={msg.senderName || 'U'} src={msg.senderAvatar} />
-              <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[70%]`}>
+              <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-bubble`}>
                 <span className="text-xs font-medium text-slate-500 mb-1">
                   {msg.senderName} • {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
@@ -288,7 +289,7 @@ const TicketDetail = ({ ticket, onClose, isAdmin, onUpdateStatus }: any) => {
 
 const CreateTicketModal = ({ onClose, onSubmit, isPending }: any) => {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-6">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -300,7 +301,7 @@ const CreateTicketModal = ({ onClose, onSubmit, isPending }: any) => {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-white rounded-xl shadow-xl overflow-hidden flex flex-col max-h-dialog"
       >
         <div className="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">

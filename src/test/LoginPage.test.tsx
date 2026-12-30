@@ -38,7 +38,7 @@ describe('LoginPage', () => {
     render(<LoginPage onLogin={onLogin} />);
 
     fillLogin();
-    fireEvent.click(screen.getByText('Sign in to Dashboard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(onLogin).toHaveBeenCalledWith({ id: 'emp-1', isPasswordChanged: true }, 'jwt-1'));
   });
@@ -52,7 +52,7 @@ describe('LoginPage', () => {
     render(<LoginPage onLogin={onLogin} />);
 
     fillLogin();
-    fireEvent.click(screen.getByText('Sign in to Dashboard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(screen.getByText(/change your temporary password/)).toBeInTheDocument());
     expect(onLogin).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe('LoginPage', () => {
     render(<LoginPage onLogin={onLogin} />);
 
     fillLogin();
-    fireEvent.click(screen.getByText('Sign in to Dashboard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     await waitFor(() => expect(screen.getByText('Invalid email or password')).toBeInTheDocument());
     expect(onLogin).not.toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe('LoginPage', () => {
       const onLogin = vi.fn();
       render(<LoginPage onLogin={onLogin} />);
       fillLogin('ada@acme.com', 'temp-pass');
-      fireEvent.click(screen.getByText('Sign in to Dashboard'));
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
       await waitFor(() => expect(screen.getByPlaceholderText('New password')).toBeInTheDocument());
       return onLogin;
     };

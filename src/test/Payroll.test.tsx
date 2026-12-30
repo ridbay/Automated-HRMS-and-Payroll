@@ -159,7 +159,7 @@ describe('Payroll (admin) dashboard and tab routing', () => {
 
     render(<Payroll />);
 
-    expect(screen.getByText(/\(Read-only access\)/)).toBeInTheDocument();
+    expect(screen.getByText(/read-only access/)).toBeInTheDocument();
     expect(screen.queryByText('Start Payroll Run')).not.toBeInTheDocument();
     expect(screen.queryByText('Salary Setup')).not.toBeInTheDocument();
   });
@@ -182,7 +182,7 @@ describe('Payroll (admin) dashboard and tab routing', () => {
     render(<Payroll initialTab="compliance" />);
 
     expect(screen.getByText('PAYE Remittance')).toBeInTheDocument();
-    expect(screen.getByText('pending')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
   });
 
   it('navigates from Dashboard to Compliance via the tab bar', () => {
@@ -338,7 +338,7 @@ describe('Payroll Administration: Loans & Advances', () => {
 
     render(<Payroll initialTab="loans" />);
 
-    expect(screen.getByText('Active Loans')).toBeInTheDocument();
+    expect(screen.getByText('Active loans')).toBeInTheDocument();
     expect(screen.getByText('John Doe')).toBeInTheDocument();
     expect(screen.getByText('Emergency home repair')).toBeInTheDocument();
     expect(screen.getAllByText('₦300,000').length).toBeGreaterThan(0);

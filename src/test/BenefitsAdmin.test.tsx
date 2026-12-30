@@ -304,9 +304,9 @@ describe('BenefitsAdmin', () => {
 
     it('defaults the status filter to "pending" and refetches on filter change', () => {
       openClaimsTab();
-      expect(screen.getByText('pending')).toHaveClass('bg-slate-800');
+      expect(screen.getByText('Pending')).toHaveClass('tab-active');
 
-      fireEvent.click(screen.getByText('approved'));
+      fireEvent.click(screen.getByText('Approved'));
       expect(vi.mocked(client.useAdminBenefitClaims)).toHaveBeenLastCalledWith({ status: 'approved' });
     });
 
