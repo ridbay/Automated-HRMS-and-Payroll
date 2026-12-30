@@ -7,59 +7,80 @@ import {
   Users2,
   CheckCircle2,
   Upload,
-  Paperclip,
   ArrowRight,
   LogOut,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { useUpdateAdminEmployee } from "../../api/client";
+import { useCompleteOnboarding, useMyProfile, useUploadDocumentMutation } from "../../api/client";
 import { usePopup } from "../../components/PopupProvider";
 import Celebration from "../../components/Celebration";
 
+const BANKS = ["Access Bank", "Ecobank", "Fidelity Bank", "First Bank", "FCMB", "GTBank", "Stanbic IBTC", "Standard Chartered", "Sterling Bank", "UBA", "Union Bank", "Wema Bank", "Zenith Bank"];
+const PFAS = ["ARM Pension", "Leadway Pensure", "Premium Pension", "Stanbic IBTC Pension"];
+const FIELDS = ["tin", "pfa", "pensionId", "bankName", "accountNumber", "accountName"];
+const REQUIRED_DOCUMENTS = ["Resume / CV", "National ID / Passport"];
+const MAX_UPLOAD_MB = 9; // the API rejects uploads over 10 MB in total
+
 const EmployeeOnboarding: React.FC = () => {
   const { user, logout, updateUser } = useAuth();
-  const updateMutation = useUpdateAdminEmployee();
+  const { data: me } = useMyProfile();
+  const completeOnboarding = useCompleteOnboarding();
+  const uploadDocument = useUploadDocumentMutation();
   const { alert: popupAlert } = usePopup();
 
   const [step, setStep] = useState(1);
   const [celebrating, setCelebrating] = useState(false);
-  const [formData, setFormData] = useState<any>({
-    tin: user?.tin || "",
-    pfa: user?.pfa || "",
-    pensionId: user?.pensionId || "",
-    bankName: user?.bankName || "",
-    accountNumber: user?.accountNumber || "",
-    accountName: user?.accountName || "",
-    payoutMethod: "Bank Transfer (Standard)",
-    emergencyContacts: user?.emergencyContacts || [{ name: "", relationship: "Spouse", phone: "", email: "", isPrimary: true }],
-  });
+  const [uploading, setUploading] = useState<string | null>(null);
+  // Only what the person has typed. Everything else falls back to what HR already entered.
+  const [edits, setFormData] = useState<any>({});
+  const [contact, setContact] = useState({ name: "", relationship: "Spouse", phone: "", email: "" });
+  const formData = {
+    tin: "", pfa: "", pensionId: "", bankName: "", accountNumber: "", accountName: "",
+    ...Object.fromEntries(FIELDS.map((f) => [f, me?.[f] ?? ""])),
+    ...edits,
+  };
+
+  const uploaded = new Set((me?.employeeDocuments ?? []).map((d: any) => d.name));
+
+  const handleUpload = (name: string, file?: File) => {
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      popupAlert(`That file is too large. The limit is ${MAX_UPLOAD_MB} MB.`);
+      return;
+    }
+    const body = new FormData();
+    body.append("file", file);
+    body.append("name", name);
+    body.append("type", file.type.includes("pdf") ? "PDF" : "Image");
+    setUploading(name);
+    uploadDocument.mutate(body, {
+      onError: (err: Error) => { popupAlert(err.message); },
+      onSettled: () => setUploading(null),
+    });
+  };
 
   const handleSave = () => {
     if (!formData.bankName || !formData.accountNumber) {
       popupAlert("Please provide your Bank Name and Account Number to proceed.");
       return;
     }
+    const missing = REQUIRED_DOCUMENTS.filter((d) => !uploaded.has(d));
+    if (missing.length > 0) {
+      popupAlert(`Please upload: ${missing.join(", ")}.`);
+      return;
+    }
 
-    const payload = {
-      ...formData,
-      status: "active", 
-    };
-
-    updateMutation.mutate(
-      { id: user!.id, data: payload },
+    completeOnboarding.mutate(
+      { ...formData, emergencyContact: contact },
       {
-        onSuccess: (updatedUser) => {
+        onSuccess: () => {
           setCelebrating(true);
           popupAlert("Welcome aboard! Your profile is complete.");
-          setTimeout(() => {
-            // This is a profile update on the existing session, not a new login —
-            // there's no fresh token to swap in. Patch the current user in place
-            // (status: 'active' is what flips App.tsx out of the onboarding view).
-            updateUser({ ...updatedUser, status: "active" });
-          }, 3000);
+          // Patches the current session. `status` is what moves App.tsx on to the portal.
+          setTimeout(() => updateUser({ status: "active" }), 3000);
         },
-        onError: (err: any) => {
-          popupAlert(err.message || "Failed to update profile.");
+        onError: (err: Error) => {
+          popupAlert(err.message);
         },
       }
     );
@@ -83,7 +104,7 @@ const EmployeeOnboarding: React.FC = () => {
                 <input
                   type="text"
                   value={formData.tin}
-                  onChange={(e) => setFormData({ ...formData, tin: e.target.value })}
+                  onChange={(e) => setFormData({ ...edits, tin: e.target.value })}
                   placeholder="TIN-XXXXXX"
                   className="field"
                 />
@@ -91,14 +112,13 @@ const EmployeeOnboarding: React.FC = () => {
               <div className="space-y-2">
                 <label className="label">Pension Fund Admin (PFA)</label>
                 <select
-                  value={formData.pfa || "Select PFA..."}
-                  onChange={(e) => setFormData({ ...formData, pfa: e.target.value })}
+                  value={formData.pfa}
+                  onChange={(e) => setFormData({ ...edits, pfa: e.target.value })}
                   className="field"
                 >
-                  <option>Select PFA...</option>
-                  <option>Stanbic IBTC Pension</option>
-                  <option>ARM Pension</option>
-                  <option>Leadway Pensure</option>
+                  <option value="">Select PFA...</option>
+                  {formData.pfa && !PFAS.includes(formData.pfa) && <option>{formData.pfa}</option>}
+                  {PFAS.map((p) => <option key={p}>{p}</option>)}
                 </select>
               </div>
               <div className="space-y-2">
@@ -106,7 +126,7 @@ const EmployeeOnboarding: React.FC = () => {
                 <input
                   type="text"
                   value={formData.pensionId}
-                  onChange={(e) => setFormData({ ...formData, pensionId: e.target.value })}
+                  onChange={(e) => setFormData({ ...edits, pensionId: e.target.value })}
                   placeholder="PEN-XXXXXX"
                   className="field"
                 />
@@ -124,20 +144,18 @@ const EmployeeOnboarding: React.FC = () => {
               <h3 className="text-base font-semibold text-slate-900">2. Bank Details</h3>
             </div>
             <p className="text-slate-500 font-medium">Where should we send your salary?</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="max-w-md">
               <div className="space-y-6">
                 <div className="space-y-2">
                   <label className="label">Bank Name <span className="text-rose-600">*</span></label>
                   <select
-                    value={formData.bankName || "Select Bank..."}
-                    onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
+                    value={formData.bankName}
+                    onChange={(e) => setFormData({ ...edits, bankName: e.target.value })}
                     className="field"
                   >
-                    <option>Select Bank...</option>
-                    <option>Standard Chartered</option>
-                    <option>Chase Bank</option>
-                    <option>Zenith Bank</option>
-                    <option>HSBC</option>
+                    <option value="">Select Bank...</option>
+                    {formData.bankName && !BANKS.includes(formData.bankName) && <option>{formData.bankName}</option>}
+                    {BANKS.map((b) => <option key={b}>{b}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">
@@ -145,7 +163,7 @@ const EmployeeOnboarding: React.FC = () => {
                   <input
                     type="text"
                     value={formData.accountNumber}
-                    onChange={(e) => setFormData({ ...formData, accountNumber: e.target.value })}
+                    onChange={(e) => setFormData({ ...edits, accountNumber: e.target.value })}
                     placeholder="10 digits"
                     className="field"
                   />
@@ -155,25 +173,10 @@ const EmployeeOnboarding: React.FC = () => {
                   <input
                     type="text"
                     value={formData.accountName}
-                    onChange={(e) => setFormData({ ...formData, accountName: e.target.value })}
+                    onChange={(e) => setFormData({ ...edits, accountName: e.target.value })}
                     placeholder="Full name on account"
                     className="field"
                   />
-                </div>
-              </div>
-              <div className="card p-6 relative flex flex-col justify-center text-slate-900">
-                <p className="text-xs font-medium text-slate-500 mb-6">Payout Method Selection</p>
-                <div className="space-y-4">
-                  {["Bank Transfer (Standard)", "Automated Wallet (Instant)", "Cash / Cheque"].map((method, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setFormData({ ...formData, payoutMethod: method })}
-                      className={`w-full p-6 rounded-lg border-2 flex items-center justify-between transition-all ${formData.payoutMethod === method ? "border-slate-200 bg-indigo-50" : "border-slate-200 bg-slate-50 hover:border-slate-200"}`}
-                    >
-                      <span className="text-sm font-medium">{method}</span>
-                      {formData.payoutMethod === method && <CheckCircle2 size={20} className="text-indigo-600" />}
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
@@ -190,25 +193,34 @@ const EmployeeOnboarding: React.FC = () => {
             </div>
             <p className="text-slate-500 font-medium">Upload your supporting documents.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                { l: "Resume / CV", req: true },
-                { l: "National ID / Passport", req: true },
-              ].map((doc, i) => (
-                <div key={i} className="p-6 bg-slate-50 rounded-xl border border-slate-200 group hover:border-indigo-400 transition-all flex items-center justify-between cursor-pointer">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center text-slate-400 group-hover:text-indigo-600 transition-colors">
-                      <Paperclip size={20} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{doc.l}</p>
-                      <p className="text-xs font-medium text-slate-500">{doc.req ? "Required" : "Optional"}</p>
-                    </div>
-                  </div>
-                  <button className="btn btn-ghost btn-icon btn-sm">
-                    <Upload size={16} className="text-slate-500" />
-                  </button>
-                </div>
-              ))}
+              {REQUIRED_DOCUMENTS.map((name) => {
+                const done = uploaded.has(name);
+                return (
+                  <label
+                    key={name}
+                    className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-6 transition-colors focus-within:border-indigo-600 hover:border-indigo-400"
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-slate-900">{name}</span>
+                      <span className="block text-xs text-slate-500">
+                        {uploading === name ? "Uploading…" : done ? "Uploaded. Choose again to add another." : "Required. PDF, JPG or PNG."}
+                      </span>
+                    </span>
+                    {done ? <CheckCircle2 size={20} className="text-emerald-700" /> : <Upload size={20} className="text-slate-500" />}
+                    <input
+                      type="file"
+                      aria-label={name}
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      disabled={uploading !== null}
+                      className="sr-only"
+                      onChange={(e) => {
+                        handleUpload(name, e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                );
+              })}
             </div>
           </div>
         );
@@ -232,24 +244,16 @@ const EmployeeOnboarding: React.FC = () => {
                     <label className="label">Full Name</label>
                     <input
                       type="text"
-                      value={formData.emergencyContacts[0]?.name || ""}
-                      onChange={(e) => {
-                        const ec = [...formData.emergencyContacts];
-                        ec[0] = { ...ec[0], name: e.target.value };
-                        setFormData({ ...formData, emergencyContacts: ec });
-                      }}
+                      value={contact.name}
+                      onChange={(e) => setContact({ ...contact, name: e.target.value })}
                       className="field"
                     />
                   </div>
                   <div className="space-y-2">
                     <label className="label">Relationship</label>
                     <select
-                      value={formData.emergencyContacts[0]?.relationship || "Spouse"}
-                      onChange={(e) => {
-                        const ec = [...formData.emergencyContacts];
-                        ec[0] = { ...ec[0], relationship: e.target.value };
-                        setFormData({ ...formData, emergencyContacts: ec });
-                      }}
+                      value={contact.relationship}
+                      onChange={(e) => setContact({ ...contact, relationship: e.target.value })}
                       className="field"
                     >
                       <option>Spouse</option>
@@ -262,12 +266,8 @@ const EmployeeOnboarding: React.FC = () => {
                     <label className="label">Phone Number</label>
                     <input
                       type="tel"
-                      value={formData.emergencyContacts[0]?.phone || ""}
-                      onChange={(e) => {
-                        const ec = [...formData.emergencyContacts];
-                        ec[0] = { ...ec[0], phone: e.target.value };
-                        setFormData({ ...formData, emergencyContacts: ec });
-                      }}
+                      value={contact.phone}
+                      onChange={(e) => setContact({ ...contact, phone: e.target.value })}
                       className="field"
                     />
                   </div>
@@ -275,12 +275,8 @@ const EmployeeOnboarding: React.FC = () => {
                     <label className="label">Email Address</label>
                     <input
                       type="email"
-                      value={formData.emergencyContacts[0]?.email || ""}
-                      onChange={(e) => {
-                        const ec = [...formData.emergencyContacts];
-                        ec[0] = { ...ec[0], email: e.target.value };
-                        setFormData({ ...formData, emergencyContacts: ec });
-                      }}
+                      value={contact.email}
+                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
                       className="field"
                     />
                   </div>
@@ -346,6 +342,7 @@ const EmployeeOnboarding: React.FC = () => {
               if (step < 4) setStep(step + 1);
               else handleSave();
             }}
+            disabled={completeOnboarding.isPending || celebrating}
             className="btn btn-primary"
           >
             {step === 4 ? "Complete Profile" : "Continue"} <ArrowRight size={16} />

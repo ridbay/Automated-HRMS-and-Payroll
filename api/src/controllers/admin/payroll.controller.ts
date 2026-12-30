@@ -5,8 +5,10 @@ import { AppEnv } from '../../types';
 import { PayrollService } from '../../services/payroll.service';
 import { EmployeeService } from '../../services/employee.service';
 import { MonnifyService, NIGERIAN_BANK_CODES } from '../../services/monnify.service';
-import { MailgunService } from '../../services/mailgun.service';
+import { ResendService } from '../../services/resend.service';
+import { runInBackground } from '../../utils/background';
 import { NotificationService } from '../../services/controlCenter.service';
+import { InboxService } from '../../services/inbox.service';
 import * as schema from '../../db/schema';
 
 const currentPeriod = (c: Context) => {
@@ -50,6 +52,11 @@ export const updateTaxBrackets = async (c: Context<AppEnv>) => {
   try {
     const service = new PayrollService(c.env.DB);
     const { brackets } = await c.req.json();
+    // Saving replaces every band, so bad input would silently zero everyone's PAYE.
+    const isNumber = (v: unknown) => v !== null && v !== '' && Number.isFinite(Number(v));
+    if (!Array.isArray(brackets) || brackets.length === 0 || !brackets.every((b) => isNumber(b?.minIncome) && isNumber(b?.ratePercent))) {
+      return c.json({ error: 'Each tax band needs a starting income and a rate' }, 400);
+    }
     return c.json({ data: await service.replaceTaxBrackets((c.get('companyId') as string), brackets) });
   } catch (error: any) {
     return c.json({ error: error.message }, 500);
@@ -252,6 +259,11 @@ export const submitPayrollRun = async (c: Context<AppEnv>) => {
     }
     const service = new PayrollService(c.env.DB);
     const run = await service.submitRun((c.get('companyId') as string), c.get('employeeId'), payload);
+    if (run) {
+      await new InboxService(c.env.DB).send(c.get('companyId') as string,
+        { roles: ['SUPER_ADMIN', 'HR_ADMIN', 'PAYROLL_OFFICER'], except: c.get('employeeId') },
+        { type: 'payroll', title: 'Payroll waiting for approval', message: `The ${periodName(run)} payroll for ${run.employeeCount} employees is ready to review.`, targetTab: 'payroll' });
+    }
     return c.json({ data: run }, 201);
   } catch (error: any) {
     console.error('Error submitting payroll run:', error);
@@ -280,11 +292,26 @@ export const getPayrollRun = async (c: Context<AppEnv>) => {
   }
 };
 
+const periodName = (run: { periodMonth: number; periodYear: number }) =>
+  new Date(run.periodYear, run.periodMonth - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+// Tells whoever submitted a run that someone else has decided it.
+const notifySubmitter = async (c: Context<AppEnv>, run: { submittedBy: string | null; periodMonth: number; periodYear: number }, decision: 'approved' | 'rejected') => {
+  if (!run.submittedBy || run.submittedBy === c.get('employeeId')) return;
+  await new InboxService(c.env.DB).send(c.get('companyId') as string, { employeeIds: [run.submittedBy] }, {
+    type: 'payroll',
+    title: `Payroll ${decision}`,
+    message: `The ${periodName(run)} payroll you submitted was ${decision}.`,
+    targetTab: 'payroll',
+  });
+};
+
 export const approvePayrollRun = async (c: Context<AppEnv>) => {
   try {
     const service = new PayrollService(c.env.DB);
     const run = await service.approveRun((c.get('companyId') as string), (c.req.param('id') as string), c.get('employeeId'));
     if (!run) return c.json({ error: 'Not found' }, 404);
+    await notifySubmitter(c, run, 'approved');
     return c.json({ data: run });
   } catch (error: any) {
     return c.json({ error: error.message }, 400);
@@ -297,6 +324,7 @@ export const rejectPayrollRun = async (c: Context<AppEnv>) => {
     const { reason } = await c.req.json().catch(() => ({ reason: undefined }));
     const run = await service.rejectRun((c.get('companyId') as string), (c.req.param('id') as string), reason);
     if (!run) return c.json({ error: 'Not found' }, 404);
+    await notifySubmitter(c, run, 'rejected');
     return c.json({ data: run });
   } catch (error: any) {
     return c.json({ error: error.message }, 400);
@@ -317,24 +345,17 @@ export const markPayrollRunPaid = async (c: Context<AppEnv>) => {
       `💰 Payroll for *${period}* has been paid — ${run.employeeCount} employees, net ₦${run.totalNet.toLocaleString()}`
     );
 
-    service.getRun(companyId, run.id).then(async (runDetail) => {
-      if (!runDetail?.payslips) return;
-      const mailgun = new MailgunService(c.env.DB, c.env);
-      const empService = new EmployeeService(c.env.DB);
-      for (const slip of runDetail.payslips) {
-        try {
-          const emp = await empService.getEmployeeProfile(companyId, slip.employeeId);
-          if (emp?.email) {
-            await mailgun.sendPayslipNotification(companyId, {
-              email: emp.email,
-              firstName: emp.name,
-              payPeriod: period,
-              netPay: `₦${slip.netPay.toLocaleString()}`,
-            });
-          }
-        } catch {}
-      }
-    }).catch(() => {});
+    runInBackground(c, service.getPayslipRecipients(companyId, run.id).then((recipients) =>
+      new ResendService(c.env.DB, c.env).sendPayslipNotifications(
+        companyId,
+        recipients.map((r) => ({
+          email: r.email,
+          firstName: r.firstName,
+          payPeriod: period,
+          netPay: `₦${r.netPay.toLocaleString()}`,
+        }))
+      )
+    ));
 
     return c.json({ data: run });
   } catch (error: any) {
@@ -425,11 +446,15 @@ export const getEmployeePayslips = async (c: Context<AppEnv>) => {
         id: schema.payslips.id,
         runId: schema.payslips.runId,
         basicSalary: schema.payslips.basicSalary,
+        housingAllowance: schema.payslips.housingAllowance,
+        transportAllowance: schema.payslips.transportAllowance,
+        otherAllowances: schema.payslips.otherAllowances,
         allowances: schema.payslips.allowances,
         bonuses: schema.payslips.bonuses,
         grossPay: schema.payslips.grossPay,
         taxDeductions: schema.payslips.taxDeductions,
         pensionDeductions: schema.payslips.pensionDeductions,
+        nhfDeductions: schema.payslips.nhfDeductions,
         loanDeductions: schema.payslips.loanDeductions,
         otherDeductions: schema.payslips.otherDeductions,
         netPay: schema.payslips.netPay,

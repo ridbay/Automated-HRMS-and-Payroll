@@ -146,7 +146,7 @@ export class AtsService {
   }
 
   // Records an outbound email to a candidate on their timeline. The actual
-  // send (Mailgun) happens in the controller, same split as sendOffer — this
+  // send (Resend) happens in the controller, same split as sendOffer — this
   // just validates the candidate exists and leaves an audit trail.
   async logCandidateMessage(companyId: string, actor: AtsActor | undefined, candidateId: string, subject: string, body: string) {
     const candidate = await this.db.query.candidates.findFirst({

@@ -54,7 +54,7 @@ const CAREERS_PATH_MATCH = /^\/careers\/([^/]+)(?:\/([^/]+))?\/?$/;
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, login } = useAuth();
-  const { activeTab, setActiveTab } = useNavigation();
+  const { activeTab, setActiveTab, visit } = useNavigation();
 
   const careersMatch =
     typeof window !== "undefined" ? window.location.pathname.match(CAREERS_PATH_MATCH) : null;
@@ -117,16 +117,16 @@ const AppContent: React.FC = () => {
       case "payroll-settings":
         return <Payroll initialTab="settings" />;
       case "recruitment":
-        return <Recruitment key={activeTab} />;
+        return <Recruitment />;
       case "requisitions":
       case "pipeline":
       case "interviews":
       case "offers":
-        return <Recruitment key={activeTab} initialTab={activeTab} />;
+        return <Recruitment initialTab={activeTab} />;
       case "candidates":
       case "pool":
         // Old links: candidates are managed on the pipeline board.
-        return <Recruitment key={activeTab} initialTab="pipeline" />;
+        return <Recruitment initialTab="pipeline" />;
       case "analytics":
         return <RecruitmentAnalytics />;
       case "assets":
@@ -233,7 +233,9 @@ const AppContent: React.FC = () => {
           <div className="mx-auto max-w-7xl">
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
-              {renderContent()}
+              {/* Several addresses share a component (Payroll and Compliance, Profile and
+                  Documents). Without a key React keeps the old one and its open tab. */}
+              <React.Fragment key={`${activeTab}-${visit}`}>{renderContent()}</React.Fragment>
             </Suspense>
           </ErrorBoundary>
           </div>

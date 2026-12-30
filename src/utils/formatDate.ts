@@ -26,3 +26,15 @@ export const formatDateRange = (start?: string | null, end?: string | null): str
 };
 
 export const formatDays = (days: number): string => `${days} ${days === 1 ? 'day' : 'days'}`;
+
+/** "Just now", "12m ago", "3h ago", "2d ago", then the date. */
+export const timeAgo = (iso?: string | null): string => {
+  const date = parse(iso);
+  if (!date) return '';
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
+  if (minutes < 7 * 24 * 60) return `${Math.floor(minutes / (24 * 60))}d ago`;
+  return formatDate(iso);
+};

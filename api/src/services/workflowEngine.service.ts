@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/d1';
 import { eq, and, desc } from 'drizzle-orm';
 import * as schema from '../db/schema';
 import { Bindings } from '../types';
-import { MailgunService } from './mailgun.service';
+import { ResendService } from './resend.service';
 import { NotificationService } from './controlCenter.service';
 import { AuditService } from './audit.service';
 
@@ -92,7 +92,7 @@ export class WorkflowEngineService {
 
       const steps: WorkflowStep[] = Array.isArray(workflow.steps) ? (workflow.steps as WorkflowStep[]) : [];
 
-      const mailgun = new MailgunService(this.dbBinding, this.env);
+      const resend = new ResendService(this.dbBinding, this.env);
       const notifications = new NotificationService(this.dbBinding);
       const audit = new AuditService(this.dbBinding);
 
@@ -102,7 +102,7 @@ export class WorkflowEngineService {
         try {
           if (actionType === 'email' && data.email) {
             const templateKey = step.actionConfig?.templateKey || `${workflowKey}_step`;
-            await mailgun.sendEmail({
+            const result = await resend.sendEmail({
               companyId,
               to: data.email,
               templateKey,
@@ -110,6 +110,7 @@ export class WorkflowEngineService {
               subject: step.name,
               eventType: `workflow.${workflowKey}.${step.id}`,
             });
+            if (!result.success) throw new Error(result.error);
             actionsRun.push({ stepId: step.id, name: step.name, actionType: 'email', status: 'executed', detail: `Sent to ${data.email}` });
           } else if (actionType === 'notification') {
             const msg = `⚡ Workflow *${workflow.name}*: Step "${step.name}" executed for ${data.employeeName || data.name || entityId || 'record'}.`;

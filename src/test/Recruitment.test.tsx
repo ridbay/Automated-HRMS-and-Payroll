@@ -8,6 +8,7 @@ import * as client from '../api/client';
 // (view-mode swaps, the candidate detail slide-over, all three modals) —
 // see Payroll.test.tsx / Onboarding.test.tsx for why this needs stripping
 // down in jsdom (exit transitions never resolve, leaving stale DOM behind).
+vi.mock('../context/BrandingContext', () => ({ useBranding: () => ({ companyName: 'Ebony Crest Foods Ltd' }) }));
 vi.mock('framer-motion', () => {
   const stripMotionProps = ({
     initial, animate, exit, transition, whileHover, whileTap, layout, layoutId, variants, ...rest

@@ -282,6 +282,40 @@ export class EmployeeService {
     return this.getEmployeeProfile(companyId, employeeId);
   }
 
+  async completeOnboarding(companyId: string, employeeId: string, data: any) {
+    const text = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+
+    // Scoped to status = 'onboarding', so a terminated or suspended account
+    // can't use this to reactivate itself, and a repeat call changes nothing.
+    const [claimed] = await this.db
+      .update(schema.employees)
+      .set({
+        tin: text(data.tin),
+        pfa: text(data.pfa),
+        pensionId: text(data.pensionId),
+        bankName: text(data.bankName),
+        accountNumber: text(data.accountNumber),
+        accountName: text(data.accountName),
+        status: "active",
+        updatedAt: new Date().toISOString(),
+      })
+      .where(
+        and(
+          eq(schema.employees.id, employeeId),
+          eq(schema.employees.companyId, companyId),
+          eq(schema.employees.status, "onboarding"),
+        ),
+      )
+      .returning({ id: schema.employees.id });
+    if (!claimed) return null;
+
+    const contact = data.emergencyContact;
+    if (text(contact?.name) && text(contact?.phone)) {
+      await this.addEmergencyContact(companyId, employeeId, { ...contact, relationship: text(contact.relationship) ?? "Other", isPrimary: true });
+    }
+    return this.getEmployeeProfile(companyId, employeeId);
+  }
+
   async updateEmployeeByAdmin(
     companyId: string,
     employeeId: string,

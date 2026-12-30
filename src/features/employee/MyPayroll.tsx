@@ -16,6 +16,8 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useMyCompensation, useMyPayslips, useMyProfile } from "../../api/client";
+import { useBranding } from "../../context/BrandingContext";
+import { allowanceLines, deductionLines, totalDeductions } from "../../utils/payslip";
 import { CHART, axisTick } from "../../utils/chart";
 
 const formatCurrency = (val: number | undefined | null) =>
@@ -50,6 +52,7 @@ function numberToWords(n: number): string {
 const amountInWords = (naira: number) => `${numberToWords(Math.floor(naira))} Naira Only`;
 
 const MyPayroll: React.FC = () => {
+  const { companyName } = useBranding();
   const { data: profile, isLoading: isProfileLoading } = useMyProfile();
   const { data: compData, isLoading: isCompLoading } = useMyCompensation();
   const { data: payslips, isLoading: isPayslipsLoading } = useMyPayslips();
@@ -85,8 +88,6 @@ const MyPayroll: React.FC = () => {
 
   const isLoading = isProfileLoading || isCompLoading || isPayslipsLoading;
 
-  const deductionsOf = (p: any) =>
-    p.taxDeductions + p.pensionDeductions + (p.loanDeductions || 0) + (p.otherDeductions || 0);
   const money = (amount: number) => (showValues ? formatCurrency(amount) : "₦ ••••••");
   const openPayslip = (p: any) => {
     setSelectedPayslip(p);
@@ -134,7 +135,7 @@ const MyPayroll: React.FC = () => {
           <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 sm:grid-cols-3">
             {[
               { label: "Gross pay", value: latestPayslip.grossPay },
-              { label: "Deductions", value: deductionsOf(latestPayslip) },
+              { label: "Deductions", value: totalDeductions(latestPayslip) },
               { label: `Gross pay so far in ${latestPayslip.periodYear}`, value: ytdGross },
             ].map((item) => (
               <div key={item.label}>
@@ -177,7 +178,6 @@ const MyPayroll: React.FC = () => {
 
   const renderPayslip = () => {
     if (!displayedPayslip) return null;
-    const totalDeductions = displayedPayslip.taxDeductions + displayedPayslip.pensionDeductions + (displayedPayslip.loanDeductions || 0) + (displayedPayslip.otherDeductions || 0);
     return (
       <div className="max-w-4xl mx-auto pb-12">
         <button onClick={() => setActiveView("dashboard")} className="btn-link mb-6 print:hidden">
@@ -188,10 +188,10 @@ const MyPayroll: React.FC = () => {
           <div className="bg-white border-b border-slate-200 p-6 flex justify-between items-start print:bg-white print:text-black text-slate-900">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center print:border print:border-black">
-                <span className="font-semibold text-xl">Z</span>
+                <span className="font-semibold text-xl text-white print:text-black">{companyName.charAt(0)}</span>
               </div>
               <div>
-                <h2 className="text-xl font-semibold">ZenHR Systems</h2>
+                <h2 className="text-xl font-semibold">{companyName}</h2>
                 <p className="text-slate-500 text-xs font-medium print:text-slate-500">Payroll Department</p>
               </div>
             </div>
@@ -226,7 +226,7 @@ const MyPayroll: React.FC = () => {
               <div className="space-y-4">
                 {[
                   { l: "Basic Salary", v: displayedPayslip.basicSalary },
-                  { l: "Allowances", v: displayedPayslip.allowances },
+                  ...allowanceLines(displayedPayslip),
                   { l: "Bonuses", v: displayedPayslip.bonuses || 0 },
                 ].map((m, i) => (
                   <div key={i} className="flex justify-between items-center text-sm">
@@ -244,12 +244,7 @@ const MyPayroll: React.FC = () => {
             <div className="space-y-6">
               <h4 className="text-sm font-semibold text-slate-500 border-b border-slate-200 pb-2">Deductions</h4>
               <div className="space-y-4">
-                {[
-                  { l: "Income Tax (PAYE)", v: displayedPayslip.taxDeductions },
-                  { l: "Pension Contribution", v: displayedPayslip.pensionDeductions },
-                  ...(displayedPayslip.loanDeductions ? [{ l: "Loan Repayment", v: displayedPayslip.loanDeductions }] : []),
-                  ...(displayedPayslip.otherDeductions ? [{ l: "Other Deductions", v: displayedPayslip.otherDeductions }] : []),
-                ].map((m, i) => (
+                {deductionLines(displayedPayslip).map((m, i) => (
                   <div key={i} className="flex justify-between items-center text-sm">
                     <span className="font-semibold text-slate-600">{m.l}</span>
                     <span className="font-semibold text-rose-600 tabular-nums">-{formatCurrency(m.v)}</span>
@@ -258,7 +253,7 @@ const MyPayroll: React.FC = () => {
               </div>
               <div className="pt-4 border-t border-slate-200 flex justify-between items-center">
                 <span className="text-sm font-medium text-slate-900">Total Deductions</span>
-                <span className="text-base font-semibold text-rose-600">-{formatCurrency(totalDeductions)}</span>
+                <span className="text-base font-semibold text-rose-600">-{formatCurrency(totalDeductions(displayedPayslip))}</span>
               </div>
             </div>
           </div>
@@ -281,7 +276,7 @@ const MyPayroll: React.FC = () => {
           </div>
         </div>
         <p className="text-center mt-6 text-xs text-slate-500 font-medium print:hidden">
-          Confidential Document • Generated by ZenHR System • {new Date().toLocaleDateString()}
+          Confidential Document • Generated by ZenHR • {new Date().toLocaleDateString()}
         </p>
       </div>
     );
@@ -314,7 +309,7 @@ const MyPayroll: React.FC = () => {
                 <tr key={p.id} className="hover:bg-slate-50/50">
                   <td className="px-6 py-3 text-sm font-semibold text-slate-900">{periodLabel(p.periodMonth, p.periodYear)}</td>
                   <td className="px-6 py-3 text-sm font-medium text-slate-600">{formatCurrency(p.grossPay)}</td>
-                  <td className="px-6 py-3 text-sm font-medium text-rose-600">-{formatCurrency(p.taxDeductions + p.pensionDeductions + (p.loanDeductions || 0) + (p.otherDeductions || 0))}</td>
+                  <td className="px-6 py-3 text-sm font-medium text-rose-600">-{formatCurrency(totalDeductions(p))}</td>
                   <td className="px-6 py-3 text-sm font-semibold text-emerald-700">{formatCurrency(p.netPay)}</td>
                   <td className="px-6 py-3 text-right">
                     <button onClick={() => { setSelectedPayslip(p); setActiveView("payslip"); }} className="btn btn-secondary btn-sm">

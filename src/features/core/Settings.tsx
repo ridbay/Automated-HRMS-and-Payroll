@@ -58,7 +58,7 @@ import {
   useEmailTemplates, useUpdateEmailTemplate, useTestEmailTemplate,
   useIntegrations, useToggleIntegration,
   useConnectSlack, useDisconnectSlack, useTestSlack,
-  useConnectMailgun, useDisconnectMailgun, useTestMailgun,
+  useConnectResend, useDisconnectResend, useTestResend,
   useIntegrationEvents,
   useWorkflows, useUpdateWorkflow, useWorkflowExecutions,
   useDataStats, exportCompanyData,
@@ -197,16 +197,15 @@ const Settings: React.FC = () => {
   const slackConnected = integrations?.find((i: any) => i.key === 'slack')?.status === 'connected';
   const { data: slackEvents } = useIntegrationEvents('slack', isAdmin && slackConnected);
 
-  const connectMailgun = useConnectMailgun();
-  const disconnectMailgun = useDisconnectMailgun();
-  const testMailgun = useTestMailgun();
-  const [showMailgunModal, setShowMailgunModal] = useState(false);
-  const [mailgunApiKey, setMailgunApiKey] = useState('');
-  const [mailgunDomain, setMailgunDomain] = useState('');
-  const [mailgunFrom, setMailgunFrom] = useState('');
-  const [mailgunError, setMailgunError] = useState<string | null>(null);
-  const mailgunConnected = integrations?.find((i: any) => i.key === 'mailgun')?.status === 'connected';
-  const { data: mailgunEvents } = useIntegrationEvents('mailgun', isAdmin && mailgunConnected);
+  const connectResend = useConnectResend();
+  const disconnectResend = useDisconnectResend();
+  const testResend = useTestResend();
+  const [showResendModal, setShowResendModal] = useState(false);
+  const [resendApiKey, setResendApiKey] = useState('');
+  const [resendFrom, setResendFrom] = useState('');
+  const [resendError, setResendError] = useState<string | null>(null);
+  const resendConnected = integrations?.find((i: any) => i.key === 'resend')?.status === 'connected';
+  const { data: resendEvents } = useIntegrationEvents('resend', isAdmin && resendConnected);
 
   // Workflows
   const { data: workflows, isLoading: isWorkflowsLoading } = useWorkflows(isAdmin);
@@ -1017,15 +1016,15 @@ const Settings: React.FC = () => {
             {integrations?.map((app: any) => {
               const isConnected = app.status === 'connected';
               const isSlack = app.key === 'slack';
-              const isMailgun = app.key === 'mailgun';
-              // Slack (an Incoming Webhook) and Mailgun (API key + domain) both
+              const isResend = app.key === 'resend';
+              // Slack (an Incoming Webhook) and Resend (API key + from address) both
               // have a real connection behind them — everything else is still
               // just this on/off catalog state, so it's labeled honestly rather
               // than implying a live handshake that doesn't exist.
-              const isReal = isSlack || isMailgun;
+              const isReal = isSlack || isResend;
               const ICONS: Record<string, React.ReactNode> = {
                 google_calendar: <Calendar />, slack: <Smartphone />, paystack: <Globe />,
-                outlook: <Mail />, zoom: <Monitor />, quickbooks: <Database />, mailgun: <Mail />,
+                outlook: <Mail />, zoom: <Monitor />, quickbooks: <Database />, resend: <Mail />,
               };
               return (
                 <motion.div
@@ -1050,7 +1049,7 @@ const Settings: React.FC = () => {
                    {isSlack && isConnected && app.lastError && (
                      <p className="text-xs text-rose-600 font-medium mb-4">Last delivery failed: {app.lastError}</p>
                    )}
-                   {isMailgun && isConnected && app.lastError && (
+                   {isResend && isConnected && app.lastError && (
                      <p className="text-xs text-rose-600 font-medium mb-4">Last delivery failed: {app.lastError}</p>
                    )}
 
@@ -1080,19 +1079,19 @@ const Settings: React.FC = () => {
                          <Link2 size={16} /> Connect Slack
                        </button>
                      )
-                   ) : isMailgun ? (
+                   ) : isResend ? (
                      isConnected ? (
                        <div className="space-y-2">
                          <button
-                           onClick={() => testMailgun.mutate(undefined, { onError: (e: any) => popupAlert(e.message, 'Test Failed') })}
-                           disabled={testMailgun.isPending}
+                           onClick={() => testResend.mutate(undefined, { onError: (e: any) => popupAlert(e.message, 'Test Failed') })}
+                           disabled={testResend.isPending}
                            className="btn btn-secondary w-full"
                          >
-                           {testMailgun.isPending ? 'Sending…' : 'Send Test Email'}
+                           {testResend.isPending ? 'Sending…' : 'Send Test Email'}
                          </button>
                          <button
-                           onClick={() => disconnectMailgun.mutate()}
-                           disabled={disconnectMailgun.isPending}
+                           onClick={() => disconnectResend.mutate()}
+                           disabled={disconnectResend.isPending}
                            className="btn btn-secondary w-full"
                          >
                            <Unlink size={16} /> Disconnect
@@ -1100,10 +1099,10 @@ const Settings: React.FC = () => {
                        </div>
                      ) : (
                        <button
-                         onClick={() => { setMailgunApiKey(''); setMailgunDomain(''); setMailgunFrom(''); setMailgunError(null); setShowMailgunModal(true); }}
+                         onClick={() => { setResendApiKey(''); setResendFrom(''); setResendError(null); setShowResendModal(true); }}
                          className="btn btn-primary w-full"
                        >
-                         <Link2 size={16} /> Connect Mailgun
+                         <Link2 size={16} /> Connect Resend
                        </button>
                      )
                    ) : (
@@ -1139,11 +1138,11 @@ const Settings: React.FC = () => {
          </div>
        )}
 
-       {mailgunConnected && mailgunEvents?.length > 0 && (
+       {resendConnected && resendEvents?.length > 0 && (
          <div className="bg-white p-6 rounded-xl border border-slate-200">
-           <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Mailgun Activity</h3>
+           <h3 className="text-sm font-semibold text-slate-900 mb-6">Recent Resend Activity</h3>
            <div className="space-y-2">
-             {mailgunEvents.slice(0, 8).map((e: any) => (
+             {resendEvents.slice(0, 8).map((e: any) => (
                <div key={e.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                  <span className="text-xs font-medium text-slate-600 truncate">{e.payloadSummary}</span>
                  <span className={`text-xs font-medium px-2 py-1 rounded-lg shrink-0 ml-3 ${
@@ -1197,60 +1196,54 @@ const Settings: React.FC = () => {
          </div>
        )}
 
-       {showMailgunModal && (
+       {showResendModal && (
          <div className="fixed inset-0 z-toast flex items-center justify-center bg-slate-900/40 p-6">
            <div className="bg-white rounded-xl p-6 max-w-lg w-full shadow-xl">
-             <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Mailgun</h3>
+             <h3 className="text-base font-semibold text-slate-900 mb-2">Connect Resend</h3>
              <p className="text-sm text-slate-500 font-medium mb-6">
                Paste your{' '}
-               <a href="https://app.mailgun.com/app/account/security/api_keys" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
-                 Mailgun API key
+               <a href="https://resend.com/api-keys" target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+                 Resend API key
                </a>{' '}
-               and sending domain to enable transactional email delivery (leave requests, payslips, etc.).
+               and a from address on a domain you have verified in Resend. Leave, payslip and offer emails will be sent from it.
              </p>
-             {mailgunError && <p className="text-xs font-medium text-rose-600 mb-4">{mailgunError}</p>}
+             {resendError && <p className="text-xs font-medium text-rose-600 mb-4">{resendError}</p>}
              <div className="space-y-3 mb-6">
                <input
-                 value={mailgunApiKey}
-                 onChange={(e) => setMailgunApiKey(e.target.value)}
-                 placeholder="Mailgun API Key"
+                 value={resendApiKey}
+                 onChange={(e) => setResendApiKey(e.target.value)}
+                 placeholder="Resend API Key"
                  type="password"
                  className="field"
                />
                <input
-                 value={mailgunDomain}
-                 onChange={(e) => setMailgunDomain(e.target.value)}
-                 placeholder="mg.yourcompany.com"
-                 className="field"
-               />
-               <input
-                 value={mailgunFrom}
-                 onChange={(e) => setMailgunFrom(e.target.value)}
-                 placeholder="From address (optional) — hr@yourcompany.com"
+                 value={resendFrom}
+                 onChange={(e) => setResendFrom(e.target.value)}
+                 placeholder="From address, e.g. hr@yourcompany.com"
                  className="field"
                />
              </div>
              <div className="flex gap-3">
                <button
-                 onClick={() => setShowMailgunModal(false)}
+                 onClick={() => setShowResendModal(false)}
                  className="btn btn-secondary flex-1"
                >
                  Cancel
                </button>
                <button
-                 disabled={connectMailgun.isPending}
+                 disabled={connectResend.isPending}
                  onClick={() =>
-                   connectMailgun.mutate(
-                     { apiKey: mailgunApiKey, domain: mailgunDomain, from: mailgunFrom || undefined },
+                   connectResend.mutate(
+                     { apiKey: resendApiKey, from: resendFrom },
                      {
-                       onSuccess: () => setShowMailgunModal(false),
-                       onError: (e: any) => setMailgunError(e.message || 'Failed to connect Mailgun'),
+                       onSuccess: () => setShowResendModal(false),
+                       onError: (e: any) => setResendError(e.message || 'Failed to connect Resend'),
                      }
                    )
                  }
                  className="btn btn-primary flex-1"
                >
-                 {connectMailgun.isPending ? 'Connecting…' : 'Connect'}
+                 {connectResend.isPending ? 'Connecting…' : 'Connect'}
                </button>
              </div>
            </div>

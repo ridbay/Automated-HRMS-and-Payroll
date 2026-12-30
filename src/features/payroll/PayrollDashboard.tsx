@@ -96,8 +96,8 @@ const PayrollDashboard: React.FC = () => {
       bg: "bg-indigo-50",
     },
     {
-      label: "Tax + Pension",
-      value: formatCurrency(totalTaxes + totalPension),
+      label: "Total Deductions",
+      value: formatCurrency(totalGross - totalNet),
       icon: <Landmark className="text-amber-700" />,
       bg: "bg-amber-50",
     },

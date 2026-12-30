@@ -5,7 +5,8 @@ import * as schema from '../../db/schema';
 import { AtsService, AtsActor } from '../../services/ats.service';
 import { StorageService } from '../../services/storage.service';
 import { NotificationService } from '../../services/controlCenter.service';
-import { MailgunService } from '../../services/mailgun.service';
+import { ResendService } from '../../services/resend.service';
+import { runInBackground } from '../../utils/background';
 import { AppEnv } from '../../types';
 
 // Same shape/derivation as requisition.controller.ts's getActor — kept as a
@@ -122,7 +123,7 @@ export const sendCandidateMessage = async (c: Context<AppEnv>) => {
     const service = new AtsService(c.env.DB);
     const candidate = await service.logCandidateMessage(companyId, actor, (c.req.param('id') as string), subject.trim(), body.trim());
 
-    const result = await new MailgunService(c.env.DB, c.env).sendEmail({
+    const result = await new ResendService(c.env.DB, c.env).sendEmail({
       companyId,
       to: candidate.email,
       subject: subject.trim(),
@@ -181,13 +182,13 @@ export const scheduleInterview = async (c: Context<AppEnv>) => {
     if (payload.emailSubject?.trim() && payload.emailBody?.trim()) {
       const candidate = await service.getCandidate(companyId, created.candidateId);
       if (candidate?.email) {
-        new MailgunService(c.env.DB, c.env).sendEmail({
+        runInBackground(c, new ResendService(c.env.DB, c.env).sendEmail({
           companyId,
           to: candidate.email,
           subject: payload.emailSubject.trim(),
           text: payload.emailBody.trim(),
           eventType: 'ats.interview_invite',
-        }).catch(() => {});
+        }));
       }
     }
 
@@ -263,12 +264,12 @@ export const sendOffer = async (c: Context<AppEnv>) => {
     );
 
     if (candidate?.email) {
-      new MailgunService(c.env.DB, c.env).sendOfferLetter(companyId, {
+      runInBackground(c, new ResendService(c.env.DB, c.env).sendOfferLetter(companyId, {
         email: candidate.email,
         firstName: candidate.name,
         jobTitle: updated.title,
         startDate: updated.startDate || undefined,
-      }).catch(() => {});
+      }));
     }
 
     return c.json({ data: updated });

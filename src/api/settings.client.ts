@@ -602,25 +602,23 @@ export const useIntegrationEvents = (key: string, enabled: boolean = true) => {
   });
 };
 
-export interface MailgunConfig {
+export interface ResendConfig {
   apiKey: string;
-  domain: string;
-  from?: string;
-  baseUrl?: string;
+  from: string;
 }
 
-export const useConnectMailgun = () => {
+export const useConnectResend = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (config: MailgunConfig) => {
-      const res = await fetchWithTenant(`${API_URL}/admin/integrations/mailgun/connect`, {
+    mutationFn: async (config: ResendConfig) => {
+      const res = await fetchWithTenant(`${API_URL}/admin/integrations/resend/connect`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to connect Mailgun');
+        throw new Error(err.error || 'Failed to connect Resend');
       }
       return res.json();
     },
@@ -628,25 +626,25 @@ export const useConnectMailgun = () => {
   });
 };
 
-export const useDisconnectMailgun = () => {
+export const useDisconnectResend = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
       const res = await fetchWithTenant(
-        `${API_URL}/admin/integrations/mailgun/disconnect`,
+        `${API_URL}/admin/integrations/resend/disconnect`,
         { method: 'POST' }
       );
-      if (!res.ok) throw new Error('Failed to disconnect Mailgun');
+      if (!res.ok) throw new Error('Failed to disconnect Resend');
       return res.json();
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['integrations'] }),
   });
 };
 
-export const useTestMailgun = () => {
+export const useTestResend = () => {
   return useMutation({
     mutationFn: async (to?: string) => {
-      const res = await fetchWithTenant(`${API_URL}/admin/integrations/mailgun/test`, {
+      const res = await fetchWithTenant(`${API_URL}/admin/integrations/resend/test`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(to ? { to } : {}),

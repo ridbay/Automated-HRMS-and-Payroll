@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 import { LearningService } from '../../services/learning.service';
+import { InboxService } from '../../services/inbox.service';
 
 export class EmployeeLearningController {
   static async getMyCourses(c: Context<any>) {
@@ -37,5 +38,20 @@ export class EmployeeLearningController {
     const learningService = new LearningService(c.env.DB);
     const teamCourses = await learningService.getTeamCourses(employeeId, companyId);
     return c.json({ data: teamCourses });
+  }
+
+  // Limited to the caller's direct reports: getTeamCourses only returns theirs.
+  static async remindTeamMember(c: Context<any>) {
+    const employeeId = c.get('user')?.sub || c.get('employeeId');
+    const companyId = c.get('tenantId') || c.get('companyId');
+    if (!employeeId || !companyId) return c.json({ error: 'Missing employee or company context' }, 400);
+
+    const team = await new LearningService(c.env.DB).getTeamCourses(employeeId, companyId);
+    const row = team.find((r) => r.enrollment.id === c.req.param('id'));
+    if (!row) return c.json({ error: 'Enrollment not found' }, 404);
+    if (row.enrollment.progress >= 100) return c.json({ error: 'This course is already completed' }, 400);
+
+    await new InboxService(c.env.DB).sendCourseReminder(companyId, row.enrollment.employeeId, row.course.title, row.enrollment.progress);
+    return c.json({ success: true });
   }
 }

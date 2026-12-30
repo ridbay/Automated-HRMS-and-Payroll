@@ -23,6 +23,7 @@ vi.mock('framer-motion', () => {
   return { motion, AnimatePresence: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
 
+vi.mock('../context/BrandingContext', () => ({ useBranding: () => ({ companyName: 'Ebony Crest Foods Ltd' }) }));
 vi.mock('../api/client', () => ({
   useMyProfile: vi.fn(() => ({ data: undefined, isLoading: false })),
   useMyCompensation: vi.fn(() => ({ data: undefined, isLoading: false })),

@@ -18,6 +18,7 @@ import CommandPalette from "../components/CommandPalette";
 import { Avatar } from "../components/ui";
 import { humanize } from "../utils/humanize";
 import NotificationDropdown from "../components/NotificationDropdown";
+import { useNotifications } from "../api/notification.client";
 
 const Header: React.FC = () => {
   const { setActiveTab, toggleMobileSidebar } = useNavigation();
@@ -28,6 +29,7 @@ const Header: React.FC = () => {
   const [topbarAiInput, setTopbarAiInput] = useState("");
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const unread = useNotifications().data?.unread ?? 0;
 
   const handleAiSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -125,10 +127,12 @@ const Header: React.FC = () => {
           <button
             onClick={() => setShowNotifications(!showNotifications)}
             title="Notifications"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
             aria-expanded={showNotifications}
-            className="btn btn-ghost btn-icon"
+            className="btn btn-ghost btn-icon relative"
           >
             <Bell size={20} />
+            {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-600" />}
           </button>
           <NotificationDropdown isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
         </div>

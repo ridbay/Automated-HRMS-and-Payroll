@@ -38,7 +38,7 @@ Role/permission enforcement lives in [api/src/middlewares/role.middleware.ts](ap
 | Settings / Control Center | `features/core/Settings.tsx` | wired directly in `routes/admin.routes.ts` via `SettingsService`/`CompanyService`/`controlCenter.service.ts` (no dedicated controller file — see §6) |
 | Manager tools | `features/manager/ManagerDashboard.tsx`, `TeamReports.tsx`, `components/ApprovalCenter.tsx` | manager-scoped methods inside the leave/attendance/goal services above |
 
-**Known stub:** `controlCenter.service.ts`'s `integrations` and `workflows` tables are seeded on/off catalogs the Settings UI reads — there's no real OAuth handshake or webhook delivery behind them yet, with two exceptions: **Slack** (a real Incoming Webhook connection) and **Mailgun** (a real API-key-based email delivery connection, surfaced in Settings ▸ Integrations alongside Slack). Don't assume any other "integration shows as connected" means it's live.
+**Known stub:** `controlCenter.service.ts`'s `integrations` and `workflows` tables are seeded on/off catalogs the Settings UI reads — there's no real OAuth handshake or webhook delivery behind them yet, with two exceptions: **Slack** (a real Incoming Webhook connection) and **Resend** (a real API-key-based email delivery connection, implemented in `resend.service.ts`, surfaced in Settings ▸ Integrations alongside Slack). Don't assume any other "integration shows as connected" means it's live.
 
 ## 2. Tech stack
 

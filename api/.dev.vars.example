@@ -4,3 +4,10 @@ JWT_SECRET=replace-with-a-long-random-string
 # Copy this file to .dev.vars (gitignored) and fill in a real value — wrangler
 # dev reads .dev.vars automatically. authMiddleware refuses every request
 # with a 503 if JWT_SECRET is unset, so this is required for local dev.
+
+# Optional: real email delivery through Resend (https://resend.com/api-keys).
+# Without a key, emails are simulated: logged to integration_events, not sent.
+# RESEND_FROM must be on a domain verified in Resend. Without it, emails go out
+# from onboarding@resend.dev, which only delivers to your own Resend account.
+# RESEND_API_KEY=re_xxxxxxxxx
+# RESEND_FROM="ZenHR <notifications@yourdomain.com>"

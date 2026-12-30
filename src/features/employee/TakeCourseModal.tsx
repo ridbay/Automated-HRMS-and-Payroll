@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Celebration from '../../components/Celebration';
+import { fullName } from "../../utils/fullName";
+import { useAuth } from "../../context/AuthContext";
 import { CertificateModal } from '../lms/CertificateModal';
 
 interface TakeCourseModalProps {
@@ -23,7 +25,7 @@ interface TakeCourseModalProps {
 }
 
 export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClose, enrollment }) => {
-  const user = typeof window !== 'undefined' && localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user') || '{}') : null;
+  const { user } = useAuth();
   const [showCelebration, setShowCelebration] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
   const [activeTab, setActiveTab] = useState<'content' | 'modules' | 'quiz'>('content');
@@ -334,9 +336,10 @@ export const TakeCourseModal: React.FC<TakeCourseModalProps> = ({ isOpen, onClos
         isOpen={showCertificate}
         onClose={() => setShowCertificate(false)}
         certificate={{
-          recipientName: `${user?.name || 'Employee'}`,
+          recipientName: fullName(user),
           courseTitle: course.title,
           completedAt: enrollment.enrollment?.completedAt || new Date().toISOString(),
+          certificateId: enrollment.enrollment.id,
           duration: course.duration,
         }}
       />

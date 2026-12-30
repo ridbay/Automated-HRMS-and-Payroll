@@ -855,7 +855,7 @@ the original narrative.
   `/admin/payroll/*` request 401'd for the real frontend (which never sent that header), i.e. the
   payroll module — the platform's headline feature — was unreachable through the UI. This is now
   fixed by simply not re-deriving tenant scope for that route group.
-- **Mailgun is a second real (non-stub) integration**, alongside Slack — Chapter 4.14 and Chapter 8
+- **Resend (which replaced Mailgun) is a second real (non-stub) integration**, alongside Slack — Chapter 4.14 and Chapter 8
   item 3 undersold this; the backend integration was already fully implemented and has now been
   surfaced in Settings ▸ Integrations (it previously had no UI at all).
 - Several correctness gaps were also fixed: a payroll `markRunPaid` race condition (no

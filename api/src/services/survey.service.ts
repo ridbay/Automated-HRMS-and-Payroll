@@ -15,6 +15,7 @@ export class SurveyService {
 
   async createSurvey(data: {
     companyId: string;
+    createdBy: string;
     title: string;
     description?: string;
     type: string;
@@ -29,6 +30,7 @@ export class SurveyService {
     await this.db.insert(surveys).values({
       id: surveyId,
       companyId: data.companyId,
+      createdBy: data.createdBy,
       title: data.title,
       description: data.description,
       type: data.type,
@@ -133,7 +135,7 @@ export class SurveyService {
       .where(and(eq(surveys.companyId, companyId), eq(surveys.status, 'active')));
   }
 
-  async submitResponse(surveyId: string, employeeId: string | null, answers: { questionId: string; answer: string }[]) {
+  async submitResponse(surveyId: string, employeeId: string, answers: { questionId: string; answer: string }[]) {
     const responseId = `SR-${crypto.randomUUID().split('-')[0].toUpperCase()}`;
     
     await this.db.insert(surveyResponses).values({

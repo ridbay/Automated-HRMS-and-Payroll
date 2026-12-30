@@ -19,18 +19,18 @@ import {
   Eye,
   Send,
 } from "lucide-react";
-import { useAdminCourses, useDeleteCourse } from "../../api/learning.client";
+import { useAdminCourses, useDeleteCourse, useLMSOverview, useRemindLearner, useUnassignCourse } from "../../api/learning.client";
 import { CourseModal } from "./CourseModal";
 import { AssignCourseModal } from "./AssignCourseModal";
 import { CourseDetailModal } from "./CourseDetailModal";
 import { CertificateModal } from "../lms/CertificateModal";
-import { StatStrip } from "../../components/ui";
+import { fullName } from "../../utils/fullName";
 import { formatDate } from "../../utils/formatDate";
 
 const LMSAdmin: React.FC = () => {
   const popupAlert = (msg: string) => window.alert(msg);
 
-  const [activeTab, setActiveTab] = useState<"courses" | "roster" | "compliance" | "analytics">("courses");
+  const [activeTab, setActiveTab] = useState<"courses" | "roster">("courses");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<any | null>(null);
   const [assigningCourse, setAssigningCourse] = useState<{ id: string; title: string } | null>(null);
@@ -47,8 +47,10 @@ const LMSAdmin: React.FC = () => {
 
   const { data: courses = [], isLoading: isCoursesLoading } = useAdminCourses();
   const deleteCourse = useDeleteCourse();
-  const enrollmentsList: any[] = [];
-  const isOverviewLoading = false;
+  const { data: overview, isLoading: isOverviewLoading } = useLMSOverview();
+  const enrollmentsList: any[] = overview?.enrollments ?? [];
+  const remind = useRemindLearner();
+  const unassign = useUnassignCourse();
 
   // Compute stats
   const totalCourses = courses.length;
@@ -91,13 +93,19 @@ const LMSAdmin: React.FC = () => {
     });
   }, [enrollmentsList, rosterSearch, rosterStatusFilter]);
 
-  const handleRemindLearner = (empName: string, courseTitle: string) => {
-    popupAlert(`Reminder notification sent to ${empName} for "${courseTitle}".`);
+  const handleRemindLearner = (courseId: string, enrollmentId: string, empName: string) => {
+    remind.mutate(
+      { courseId, enrollmentId },
+      {
+        onSuccess: () => popupAlert(`${empName} has been reminded. It shows in their notifications.`),
+        onError: (err: Error) => popupAlert(err.message),
+      },
+    );
   };
 
-  const handleUnassignRoster = async (_courseId: string, _enrollmentId: string, empName: string) => {
-    if (window.confirm(`Unassign ${empName} from this course?`)) {
-      popupAlert(`Unassigned ${empName}.`);
+  const handleUnassignRoster = (courseId: string, enrollmentId: string, empName: string) => {
+    if (window.confirm(`Unassign ${empName} from this course? Their progress will be lost.`)) {
+      unassign.mutate({ courseId, enrollmentId }, { onError: (err: Error) => popupAlert(err.message) });
     }
   };
 
@@ -303,7 +311,7 @@ const LMSAdmin: React.FC = () => {
             <div>
               <h2 className="text-base font-semibold text-slate-900">Learner Rosters & Enrollment Tracking</h2>
               <p className="text-xs text-slate-500 font-medium">
-                Real-time progress overview across all employees and assigned courses.
+                Everyone's progress on the courses they were given.
               </p>
             </div>
 
@@ -417,9 +425,10 @@ const LMSAdmin: React.FC = () => {
                               <button
                                 onClick={() =>
                                   setViewingCertificate({
-                                    recipientName: `${emp?.name} ${emp?.lastName}`,
+                                    recipientName: fullName(emp),
                                     courseTitle: course?.title,
-                                    completedAt: enr.completedAt || enr.enrolledAt,
+                                    completedAt: enr.completedAt,
+                                    certificateId: enr.id,
                                     duration: course?.duration,
                                   })
                                 }
@@ -431,10 +440,12 @@ const LMSAdmin: React.FC = () => {
                               <button
                                 onClick={() =>
                                   handleRemindLearner(
-                                    `${emp?.name} ${emp?.lastName}`,
-                                    course?.title || "Assigned Course"
+                                    course.id,
+                                    enr.id,
+                                    fullName(emp),
                                   )
                                 }
+                                disabled={remind.isPending}
                                 className="btn btn-secondary btn-sm"
                               >
                                 <Send size={16} /> Remind
@@ -445,7 +456,7 @@ const LMSAdmin: React.FC = () => {
                                 handleUnassignRoster(
                                   course?.id,
                                   enr.id,
-                                  `${emp?.name} ${emp?.lastName}`
+                                  fullName(emp)
                                 )
                               }
                               className="btn btn-ghost btn-sm"

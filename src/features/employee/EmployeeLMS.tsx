@@ -13,8 +13,10 @@ import {
   Users,
   Send,
 } from "lucide-react";
-import { useMyCourses } from "../../api/learning.client";
+import { useMyCourses, useRemindLearner, useTeamCourses } from "../../api/learning.client";
 import { TakeCourseModal } from "./TakeCourseModal";
+import { fullName } from "../../utils/fullName";
+import { useAuth } from "../../context/AuthContext";
 import { CertificateModal } from "../lms/CertificateModal";
 
 const progressColor = (pct: number) => {
@@ -24,18 +26,15 @@ const progressColor = (pct: number) => {
 };
 
 const EmployeeLMS: React.FC = () => {
-  const user =
-    typeof window !== "undefined" && localStorage.getItem("user")
-      ? JSON.parse(localStorage.getItem("user") || "{}")
-      : null;
+  const { user } = useAuth();
   const popupAlert = (msg: string) => window.alert(msg);
 
   const isManager = user?.role === "MANAGER";
   const [managerViewTab, setManagerViewTab] = useState<"my" | "team">("my");
 
   const { data: enrollments = [], isLoading } = useMyCourses();
-  const teamEnrollments: any[] = [];
-  const isTeamLoading = false;
+  const { data: teamEnrollments = [], isLoading: isTeamLoading } = useTeamCourses(isManager);
+  const remind = useRemindLearner();
 
   const [activeEnrollment, setActiveEnrollment] = useState<any | null>(null);
   const [selectedCertificate, setSelectedCertificate] = useState<any | null>(
@@ -171,9 +170,10 @@ const EmployeeLMS: React.FC = () => {
               <button
                 onClick={() =>
                   setSelectedCertificate({
-                    recipientName: `${user?.name || "Employee"}`,
+                    recipientName: fullName(user),
                     courseTitle: course.title ?? course.name,
                     completedAt: enrollment.enrollment?.completedAt,
+                    certificateId: enrollment.enrollment.id,
                     duration: course.duration,
                   })
                 }
@@ -353,13 +353,18 @@ const EmployeeLMS: React.FC = () => {
                             {!isDone && (
                               <button
                                 onClick={() =>
-                                  popupAlert(
-                                    `Encouragement sent to ${emp?.name}.`,
+                                  remind.mutate(
+                                    { enrollmentId: item.enrollment.id },
+                                    {
+                                      onSuccess: () => popupAlert(`${fullName(emp)} has been reminded. It shows in their notifications.`),
+                                      onError: (err: Error) => popupAlert(err.message),
+                                    },
                                   )
                                 }
+                                disabled={remind.isPending}
                                 className="btn btn-secondary btn-sm inline-flex"
                               >
-                                <Send size={16} /> Nudge
+                                <Send size={16} /> Remind
                               </button>
                             )}
                           </td>

@@ -138,6 +138,24 @@ export class LearningService {
     return { success: true };
   }
 
+  // One enrolment with its course and learner, or null if it isn't this company's.
+  async getEnrollment(enrollmentId: string, courseId: string, companyId: string) {
+    const [row] = await this.db
+      .select({
+        employeeId: courseEnrollments.employeeId,
+        progress: courseEnrollments.progress,
+        courseTitle: courses.title,
+      })
+      .from(courseEnrollments)
+      .innerJoin(courses, eq(courseEnrollments.courseId, courses.id))
+      .where(and(
+        eq(courseEnrollments.id, enrollmentId),
+        eq(courseEnrollments.courseId, courseId),
+        eq(courses.companyId, companyId),
+      ));
+    return row ?? null;
+  }
+
   async getAllEnrollments(companyId: string) {
     const results = await this.db
       .select({
@@ -207,9 +225,9 @@ export class LearningService {
     const toAssign = employeeIds.filter(id => !existingIds.has(id));
 
     if (toAssign.length > 0) {
-      await this.assignCourse(courseId, toAssign);
+      await this.assignCourse(courseId, companyId, toAssign);
     }
-    return { success: true, count: toAssign.length };
+    return { success: true, count: toAssign.length, employeeIds: toAssign };
   }
 
   // --- Employee Methods ---

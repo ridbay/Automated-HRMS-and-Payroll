@@ -23,10 +23,19 @@ vi.mock('framer-motion', () => {
   return { motion, AnimatePresence: ({ children }: any) => React.createElement(React.Fragment, null, children) };
 });
 
-const { mockUpdateProgress } = vi.hoisted(() => ({ mockUpdateProgress: vi.fn() }));
+const { mockUpdateProgress, mockRemind, auth } = vi.hoisted(() => ({
+  mockUpdateProgress: vi.fn(),
+  mockRemind: vi.fn(),
+  auth: { user: { name: 'Amaka', lastName: 'Eze', role: 'EMPLOYEE' } },
+}));
+
+vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('../context/BrandingContext', () => ({ useBranding: () => ({ companyName: 'Ebony Crest Foods Ltd' }) }));
 
 vi.mock('../api/learning.client', () => ({
   useMyCourses: vi.fn(() => ({ data: [], isLoading: false })),
+  useTeamCourses: vi.fn(() => ({ data: [], isLoading: false })),
+  useRemindLearner: () => ({ mutate: mockRemind, isPending: false }),
   useUpdateCourseProgress: vi.fn(() => ({ mutate: mockUpdateProgress, isPending: false })),
 }));
 
@@ -39,6 +48,7 @@ const enrollment = (overrides: any = {}) => ({
 describe('EmployeeLMS', () => {
   beforeEach(() => {
     mockUpdateProgress.mockClear();
+    auth.user.role = 'EMPLOYEE';
     vi.spyOn(window, 'open').mockImplementation(() => null);
     vi.mocked(learningClient.useMyCourses).mockReturnValue({ data: [], isLoading: false } as any);
   });
@@ -47,6 +57,27 @@ describe('EmployeeLMS', () => {
     vi.mocked(learningClient.useMyCourses).mockReturnValue({ data: [], isLoading: true } as any);
     const { container } = render(<EmployeeLMS />);
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
+  });
+
+  it("puts the learner's own name on their certificate", () => {
+    vi.mocked(learningClient.useMyCourses).mockReturnValue({
+      data: [enrollment({ enrollment: { progress: 100, completedAt: '2026-11-05' } })], isLoading: false,
+    } as any);
+    render(<EmployeeLMS />);
+    fireEvent.click(screen.getByText('Certificate'));
+    expect(screen.getByText('Amaka Eze')).toBeInTheDocument();
+    expect(screen.getByText('ENR-1')).toBeInTheDocument();
+  });
+
+  it('lets a manager see and remind their direct reports', () => {
+    auth.user.role = 'MANAGER';
+    vi.mocked(learningClient.useTeamCourses).mockReturnValue({
+      data: [{ ...enrollment({ enrollment: { progress: 10 } }), employee: { name: 'Kunle', lastName: 'Adeyemi' } }], isLoading: false,
+    } as any);
+    render(<EmployeeLMS />);
+    fireEvent.click(screen.getByText(/Team Learning Progress/));
+    fireEvent.click(screen.getByText('Remind'));
+    expect(mockRemind).toHaveBeenCalledWith({ enrollmentId: 'ENR-1' }, expect.anything());
   });
 
   it('shows the empty state when no courses are assigned', () => {

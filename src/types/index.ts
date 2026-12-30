@@ -4,6 +4,7 @@ export type UserRole = 'SUPER_ADMIN' | 'HR_ADMIN' | 'MANAGER' | 'EMPLOYEE' | 'PA
 export interface User {
   id: string;
   name: string;
+  lastName?: string;
   email: string;
   role: UserRole;
   avatar?: string;

@@ -7,6 +7,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NavigationProvider } from '../context/NavigationContext';
 import { AuthContext } from '../context/AuthContext';
 
+const { mockMarkRead } = vi.hoisted(() => ({ mockMarkRead: vi.fn() }));
+vi.mock('../api/notification.client', () => ({
+  useNotifications: () => ({
+    data: {
+      unread: 1,
+      items: [
+        { id: 'NTF-1', type: 'leave', title: 'Leave request to review', message: 'Amaka Eze asked for Annual Leave.', targetTab: 'leave-approvals', readAt: null, createdAt: new Date().toISOString() },
+        { id: 'NTF-2', type: 'payroll', title: 'Payslip ready', message: 'Your November payslip is available.', targetTab: 'my-payroll', readAt: '2026-12-01', createdAt: '2026-12-01T08:00:00Z' },
+      ],
+    },
+  }),
+  useMarkNotificationsRead: () => ({ mutate: mockMarkRead }),
+}));
+
 describe('Header Component', () => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -85,7 +99,15 @@ describe('Header Component', () => {
 
     fireEvent.click(bellButton);
     expect(screen.getByText('Notifications')).toBeInTheDocument();
-    expect(screen.getByText(/Payroll Batch Prepared/i)).toBeInTheDocument();
+    expect(screen.getByText('Payslip ready')).toBeInTheDocument();
+    expect(bellButton).toHaveAccessibleName('Notifications, 1 unread');
+
+    fireEvent.click(screen.getByText('Mark all read'));
+    expect(mockMarkRead).toHaveBeenLastCalledWith(undefined);
+
+    fireEvent.click(screen.getByText('Leave request to review'));
+    expect(mockMarkRead).toHaveBeenLastCalledWith('NTF-1');
+    expect(screen.queryByText('Payslip ready')).not.toBeInTheDocument();
   });
 
   it('returns null when user is not authenticated', () => {

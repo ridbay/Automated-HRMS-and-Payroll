@@ -6,4 +6,4 @@ const row = [...document.querySelectorAll('main tbody tr')].find(r => /Amaka/.te
 if (!row) throw new Error('Amaka not found'); row.click();
 await sleep(2500);
 const t = (window.__TAB__ || '').toLowerCase();
-if (t) { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim().toLowerCase() === t); if (b) { b.click(); await sleep(1500); } else throw new Error('no tab ' + t); }
+if (t) { const b = [...document.querySelectorAll('main button')].find(x => x.textContent.trim().toLowerCase() === t); if (b) { b.click(); await sleep(1500); } else throw new Error('no tab ' + t); }

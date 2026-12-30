@@ -198,6 +198,18 @@ export const useUnassignCourse = () => {
   });
 };
 
+// HR reminds anyone (courseId given); a manager reminds a direct report.
+export const useRemindLearner = () =>
+  useMutation({
+    mutationFn: async ({ courseId, enrollmentId }: { courseId?: string; enrollmentId: string }) => {
+      const path = courseId
+        ? `/admin/courses/${courseId}/enrollments/${enrollmentId}/remind`
+        : `/employee/courses/team/enrollments/${enrollmentId}/remind`;
+      const res = await fetchWithTenant(`${API_URL}${path}`, { method: 'POST' });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || 'Failed to send the reminder');
+    },
+  });
+
 export const useAssignDepartment = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -224,8 +236,9 @@ export const useMyCourses = () => {
   });
 };
 
-export const useTeamCourses = () => {
+export const useTeamCourses = (enabled = true) => {
   return useQuery({
+    enabled,
     queryKey: ['team-courses'],
     queryFn: fetchTeamCourses,
   });

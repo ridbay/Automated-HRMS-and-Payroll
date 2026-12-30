@@ -35,7 +35,7 @@ export class HolidayService {
 }
 
 // ---------------- Email Templates ----------------
-const DEFAULT_EMAIL_TEMPLATES = [
+export const DEFAULT_EMAIL_TEMPLATES = [
   {
     key: 'welcome_email',
     name: 'Welcome Email',
@@ -108,15 +108,14 @@ export class EmailTemplateService {
 }
 
 // ---------------- Integrations ----------------
-// Slack is the one real integration (see connectSlack/NotificationService
-// below) — it now seeds as 'available' like everything else, since actually
-// reaching 'connected' requires an admin to paste a real webhook URL rather
-// than being pre-faked on. The rest of the catalog stays exactly what it
+// Slack (connectSlack/NotificationService below) and Resend (connectResend,
+// resend.service.ts) are the real integrations — they seed as 'available',
+// since reaching 'connected' requires an admin to supply real credentials. The rest of the catalog stays exactly what it
 // was: an on/off state with no live handshake behind it yet.
 const DEFAULT_INTEGRATIONS = [
   { key: 'google_calendar', name: 'Google Calendar', category: 'Scheduling', status: 'connected' },
   { key: 'slack', name: 'Slack Notifications', category: 'Communication', status: 'available' },
-  { key: 'mailgun', name: 'Mailgun Email Delivery', category: 'Communication', status: 'available' },
+  { key: 'resend', name: 'Resend Email Delivery', category: 'Communication', status: 'available' },
   { key: 'paystack', name: 'Paystack Bank', category: 'Fintech', status: 'connected' },
   { key: 'outlook', name: 'Microsoft Outlook', category: 'Communications', status: 'available' },
   { key: 'zoom', name: 'Zoom Conferencing', category: 'Video', status: 'available' },
@@ -162,6 +161,7 @@ export class IntegrationService {
     // Slack's "connected" state requires a real webhook URL — routed through
     // connectSlack/disconnect below, not the generic toggle.
     if (key === 'slack') throw new Error('Use the Slack connect flow (a webhook URL is required) instead of toggle');
+    if (key === 'resend') throw new Error('Use the Resend connect flow (an API key is required) instead of toggle');
 
     const nextStatus = current.status === 'connected' ? 'available' : 'connected';
     return this.db.update(schema.integrations)
@@ -193,22 +193,29 @@ export class IntegrationService {
       .get();
   }
 
-  async connectMailgun(companyId: string, config: { apiKey: string; domain: string; from?: string; baseUrl?: string }) {
-    if (!config.apiKey || !config.domain) {
-      throw new Error('Mailgun API Key and Domain are required.');
+  async connectResend(companyId: string, input: { apiKey?: string; from?: string }) {
+    const apiKey = input.apiKey?.trim();
+    const from = input.from?.trim();
+    if (!apiKey?.startsWith('re_')) {
+      throw new Error('That doesn\'t look like a Resend API key (should start with re_)');
     }
-    await this.list(companyId);
-    return this.db.update(schema.integrations)
+    if (!from || !/^([^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/.test(from)) {
+      throw new Error('A valid from address is required, e.g. hr@yourcompany.com or Acme HR <hr@yourcompany.com>');
+    }
+    await this.list(companyId); // ensure the row exists (seeds on first read)
+    const updated = await this.db.update(schema.integrations)
       .set({
         status: 'connected',
         connectedAt: new Date().toISOString(),
-        config,
+        config: { apiKey, from },
         lastError: null,
         updatedAt: new Date().toISOString(),
       })
-      .where(and(eq(schema.integrations.companyId, companyId), eq(schema.integrations.key, 'mailgun')))
+      .where(and(eq(schema.integrations.companyId, companyId), eq(schema.integrations.key, 'resend')))
       .returning()
       .get();
+    if (!updated) throw new Error('Resend is missing from this company\'s integrations — apply the latest database migrations');
+    return updated;
   }
 
   async disconnect(companyId: string, key: string) {

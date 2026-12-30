@@ -1,5 +1,18 @@
 import { Context } from 'hono';
 import { LearningService } from '../../services/learning.service';
+import { InboxService } from '../../services/inbox.service';
+
+const notifyAssigned = async (c: Context<any>, service: LearningService, courseId: string, companyId: string, employeeIds: string[]) => {
+  if (employeeIds.length === 0) return;
+  const course = await service.getCourseById(courseId, companyId);
+  if (!course) return;
+  await new InboxService(c.env.DB).send(companyId, { employeeIds }, {
+    type: 'learning',
+    title: 'New course assigned',
+    message: `"${course.title}" was added to your learning.`,
+    targetTab: 'lms',
+  });
+};
 
 export class AdminLearningController {
   static async createCourse(c: Context<any>) {
@@ -13,8 +26,8 @@ export class AdminLearningController {
 
     const learningService = new LearningService(c.env.DB);
     const course = await learningService.createCourse({
-      companyId,
       ...body,
+      companyId,
     });
     return c.json({ data: course }, 201);
   }
@@ -46,7 +59,7 @@ export class AdminLearningController {
     if (!companyId) return c.json({ error: 'Tenant not found' }, 400);
     const courseId = c.req.param('id');
     if (!courseId) return c.json({ error: 'Course ID is required' }, 400);
-    const body = await c.req.json();
+    const { id: _id, companyId: _companyId, ...body } = await c.req.json();
 
     const learningService = new LearningService(c.env.DB);
     const course = await learningService.updateCourse(courseId, companyId, body);
@@ -83,6 +96,7 @@ export class AdminLearningController {
     const result = await learningService.assignCourse(courseId, companyId, body.employeeIds);
     if (!result) return c.json({ error: 'Course not found' }, 404);
     if ('error' in result && result.error) return c.json({ error: result.error }, 400);
+    await notifyAssigned(c, learningService, courseId, companyId, body.employeeIds);
 
     return c.json({ data: result }, 201);
   }
@@ -133,7 +147,21 @@ export class AdminLearningController {
     }
 
     const learningService = new LearningService(c.env.DB);
-    const result = await learningService.assignDepartment(courseId, companyId, body.department);
+    if (!(await learningService.getCourseById(courseId, companyId))) return c.json({ error: 'Course not found' }, 404);
+    const { employeeIds = [], ...result } = await learningService.assignDepartment(courseId, companyId, body.department);
+    await notifyAssigned(c, learningService, courseId, companyId, employeeIds);
     return c.json({ data: result }, 201);
+  }
+
+  static async remindLearner(c: Context<any>) {
+    const companyId = c.get('tenantId') || c.get('companyId');
+    if (!companyId) return c.json({ error: 'Tenant not found' }, 400);
+    const enrollment = await new LearningService(c.env.DB)
+      .getEnrollment(c.req.param('enrollmentId') as string, c.req.param('id') as string, companyId);
+    if (!enrollment) return c.json({ error: 'Enrollment or course not found' }, 404);
+    if (enrollment.progress >= 100) return c.json({ error: 'This course is already completed' }, 400);
+
+    await new InboxService(c.env.DB).sendCourseReminder(companyId, enrollment.employeeId, enrollment.courseTitle, enrollment.progress);
+    return c.json({ success: true });
   }
 }

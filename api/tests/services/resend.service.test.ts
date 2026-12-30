@@ -1,170 +1,169 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { MailgunService } from '../../src/services/mailgun.service';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { ResendService } from '../../src/services/resend.service';
 
-describe('MailgunService', () => {
-  let service: MailgunService;
+const respond = (status: number, body: unknown) => ({
+  ok: status >= 200 && status < 300,
+  status,
+  text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+});
+
+describe('ResendService', () => {
   let mockDb: any;
-  let mockEnv: any;
+  let mockFetch: any;
+  const env = { RESEND_API_KEY: 're_env', RESEND_FROM: 'ZenHR <hello@zenhr.test>' };
+
+  const makeService = (bindings: any = env) => {
+    const service = new ResendService({} as any, bindings);
+    (service as any).db = mockDb;
+    return service;
+  };
+  const sentPayload = (call = 0) => JSON.parse(mockFetch.mock.calls[call][1].body);
+  const loggedEvent = (call = 0) => mockDb.values.mock.calls[call][0];
+  const connectCompany = (extra = {}) =>
+    mockDb.query.integrations.findFirst.mockResolvedValue({
+      config: { apiKey: 're_company', from: 'hr@acme.test' },
+      lastError: null,
+      ...extra,
+    });
 
   beforeEach(() => {
-    vi.clearAllMocks();
-
     mockDb = {
       query: {
-        integrations: {
-          findFirst: vi.fn(),
-        },
-        emailTemplates: {
-          findFirst: vi.fn(),
-        },
+        integrations: { findFirst: vi.fn().mockResolvedValue(undefined) },
+        emailTemplates: { findFirst: vi.fn().mockResolvedValue(undefined) },
       },
-      insert: vi.fn(() => ({
-        values: vi.fn().mockResolvedValue([]),
-      })),
-      update: vi.fn(() => ({
-        set: vi.fn(() => ({
-          where: vi.fn(() => ({
-            returning: vi.fn(() => ({
-              get: vi.fn().mockResolvedValue({ status: 'connected' }),
-            })),
-          })),
-        })),
-      })),
+      insert: vi.fn().mockReturnThis(),
+      values: vi.fn().mockResolvedValue([]),
+      update: vi.fn().mockReturnThis(),
+      set: vi.fn().mockReturnThis(),
+      where: vi.fn().mockResolvedValue([]),
     };
+    mockFetch = vi.fn().mockResolvedValue(respond(200, { id: 'email-1' }));
+    vi.stubGlobal('fetch', mockFetch);
+  });
+  afterEach(() => vi.unstubAllGlobals());
 
-    mockEnv = {
-      MAILGUN_API_KEY: 'test-mg-key',
-      MAILGUN_DOMAIN: 'mg.zenhr.test',
-      MAILGUN_FROM: 'ZenHR <notifications@mg.zenhr.test>',
-      MAILGUN_BASE_URL: 'https://api.mailgun.net/v3',
-    };
-
-    service = new MailgunService({} as any, mockEnv);
-    (service as any).db = mockDb;
+  it('interpolates template variables and blanks missing ones', () => {
+    expect(makeService().renderTemplate('Hi {{name}} {{ last }}, {{nope}}!', { name: 'Ada', last: 'L' })).toBe('Hi Ada L, !');
   });
 
-  describe('renderTemplate', () => {
-    it('should correctly interpolate template variables', () => {
-      const template = 'Hello {{employee_first_name}}, welcome to {{company_name}}!';
-      const rendered = service.renderTemplate(template, {
-        employee_first_name: 'Amaka',
-        company_name: 'Zenith Labs',
-      });
-      expect(rendered).toBe('Hello Amaka, welcome to Zenith Labs!');
+  describe('getConfig', () => {
+    it('uses the env credentials when the company has none', async () => {
+      expect(await makeService().getConfig('comp-1')).toMatchObject({ apiKey: 're_env', from: env.RESEND_FROM, source: 'env' });
     });
 
-    it('should support spacing inside brackets {{ name }}', () => {
-      const template = 'Dear {{ name }}, your net pay is {{ net_pay }}.';
-      const rendered = service.renderTemplate(template, {
-        name: 'Tunde',
-        net_pay: '₦350,000',
-      });
-      expect(rendered).toBe('Dear Tunde, your net pay is ₦350,000.');
+    it('prefers company credentials', async () => {
+      connectCompany();
+      expect(await makeService().getConfig('comp-1')).toMatchObject({ apiKey: 're_company', from: 'hr@acme.test', source: 'company' });
     });
 
-    it('should replace missing variables with empty string', () => {
-      const template = 'Hello {{first_name}} {{last_name}}!';
-      const rendered = service.renderTemplate(template, { first_name: 'Chioma' });
-      expect(rendered).toBe('Hello Chioma !');
+    it("never pairs a company's key with the env sender", async () => {
+      connectCompany({ config: { apiKey: 're_company' } });
+      expect((await makeService().getConfig('comp-1')).from).toBe('ZenHR <onboarding@resend.dev>');
+    });
+
+    it('reports unconfigured without any key', async () => {
+      expect(await makeService({}).isConfigured('comp-1')).toBe(false);
     });
   });
 
-  describe('configuration & credentials', () => {
-    it('should recognize configured credentials from env', async () => {
-      expect(await service.isConfigured()).toBe(true);
-      const config = await service.getConfig();
-      expect(config.apiKey).toBe('test-mg-key');
-      expect(config.domain).toBe('mg.zenhr.test');
-      expect(config.from).toBe('ZenHR <notifications@mg.zenhr.test>');
+  describe('sendEmail', () => {
+    const email = { companyId: 'comp-1', to: 'staff@acme.test', subject: 'Hello', text: 'Body' };
+
+    it('posts to Resend with bearer auth and the required User-Agent', async () => {
+      const result = await makeService().sendEmail(email);
+
+      expect(result).toMatchObject({ success: true, id: 'email-1' });
+      const [url, init] = mockFetch.mock.calls[0];
+      expect(url).toBe('https://api.resend.com/emails');
+      expect(init.headers).toMatchObject({ Authorization: 'Bearer re_env', 'User-Agent': expect.any(String) });
+      expect(sentPayload()).toEqual({ from: env.RESEND_FROM, to: ['staff@acme.test'], subject: 'Hello', text: 'Body' });
+      expect(loggedEvent()).toMatchObject({ companyId: 'comp-1', integrationKey: 'resend', status: 'sent' });
     });
 
-    it('should prioritize company-level integration over env', async () => {
-      mockDb.query.integrations.findFirst.mockResolvedValueOnce({
-        status: 'connected',
-        config: {
-          apiKey: 'custom-company-key',
-          domain: 'mail.customcompany.com',
-          from: 'Custom HR <hr@customcompany.com>',
-        },
+    it('simulates the send when unconfigured', async () => {
+      const result = await makeService({}).sendEmail(email);
+      expect(result).toMatchObject({ success: true, simulated: true });
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(loggedEvent().payloadSummary).toContain('[SIMULATED]');
+    });
+
+    it('returns and stores the reason when Resend refuses the email', async () => {
+      connectCompany();
+      mockFetch.mockResolvedValue(respond(403, { message: 'The acme.test domain is not verified.' }));
+
+      const result = await makeService().sendEmail(email);
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('domain is not verified');
+      expect(loggedEvent()).toMatchObject({ status: 'failed', responseCode: 403 });
+      expect(mockDb.set).toHaveBeenCalledWith({ lastError: result.error });
+    });
+
+    it('clears a stored error once a send succeeds', async () => {
+      connectCompany({ lastError: 'old failure' });
+      await makeService().sendEmail(email);
+      expect(mockDb.set).toHaveBeenCalledWith({ lastError: null });
+    });
+
+    it('does not throw on a network failure', async () => {
+      mockFetch.mockRejectedValue(new Error('offline'));
+      expect(await makeService().sendEmail(email)).toEqual({ success: false, error: 'offline' });
+    });
+
+    it('falls back to the built-in template when the company has no saved copy', async () => {
+      await makeService().sendWelcomeEmail('comp-1', {
+        email: 'ada@acme.test', firstName: 'Ada', lastName: 'L', jobTitle: 'Engineer', companyName: 'Acme',
       });
-
-      const config = await service.getConfig('comp-123');
-      expect(config.apiKey).toBe('custom-company-key');
-      expect(config.domain).toBe('mail.customcompany.com');
-      expect(config.from).toBe('Custom HR <hr@customcompany.com>');
+      expect(sentPayload().subject).toBe('Welcome to Acme, Ada!');
+      expect(sentPayload().text).toContain('Engineer');
     });
 
-    it('should fail connectMailgun if apiKey or domain is missing', async () => {
-      await expect(
-        service.connectMailgun('comp-123', { apiKey: '' } as any)
-      ).rejects.toThrow('Mailgun API Key and Domain are required.');
+    it('escapes variables in the HTML part only', async () => {
+      mockDb.query.emailTemplates.findFirst.mockResolvedValue({ subject: 'S', body: 'Reason: {{reason}}' });
+      await makeService().sendEmail({ ...email, templateKey: 'x', variables: { reason: '<b>A & B</b>' } });
+      expect(sentPayload().html).toContain('&lt;b&gt;A &amp; B&lt;/b&gt;');
+      expect(sentPayload().text).toBe('Reason: <b>A & B</b>');
+    });
+
+    it('sends the subject as the body when there is no other content', async () => {
+      await makeService().sendEmail({ companyId: 'comp-1', to: 'a@acme.test', subject: 'Step', templateKey: 'unknown' });
+      expect(sentPayload().text).toBe('Step');
     });
   });
 
-  describe('sendEmail simulated & live', () => {
-    it('should simulate dispatch when unconfigured', async () => {
-      const unconfigured = new MailgunService({} as any, {} as any);
-      (unconfigured as any).db = mockDb;
+  describe('sendPayslipNotifications', () => {
+    const payslips = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ email: `e${i}@acme.test`, firstName: `E${i}`, payPeriod: 'May 2026', netPay: `₦${i}` }));
 
-      const result = await unconfigured.sendEmail({
-        companyId: 'comp-1',
-        to: 'employee@test.com',
-        subject: 'Welcome to ZenHR',
-        text: 'Welcome!',
-      });
+    it('sends one private email each, in batches of 100, loading config and template once', async () => {
+      mockFetch.mockResolvedValue(respond(200, { data: [] }));
+      const result = await makeService().sendPayslipNotifications('comp-1', payslips(150));
 
-      expect(result.success).toBe(true);
-      expect(result.simulated).toBe(true);
-      expect(result.id).toMatch(/^sim_mg_/);
-      expect(mockDb.insert).toHaveBeenCalled();
+      expect(result).toEqual({ sent: 150, failed: 0 });
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(mockFetch.mock.calls[0][0]).toBe('https://api.resend.com/emails/batch');
+      expect(sentPayload(0)).toHaveLength(100);
+      expect(sentPayload(1)).toHaveLength(50);
+      expect(sentPayload(1)[0].to).toEqual(['e100@acme.test']);
+      expect(sentPayload(1)[0].text).toContain('₦100');
+      expect(mockDb.query.integrations.findFirst).toHaveBeenCalledTimes(1);
+      expect(mockDb.query.emailTemplates.findFirst).toHaveBeenCalledTimes(1);
     });
 
-    it('should make an HTTP Basic Auth POST request to Mailgun when configured', async () => {
-      const mockFetch = vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        text: async () => JSON.stringify({ id: '<mg-msg-123@mailgun.org>', message: 'Queued. Thank you.' }),
-      });
-      globalThis.fetch = mockFetch;
-
-      const result = await service.sendEmail({
-        companyId: 'comp-1',
-        to: 'staff@example.com',
-        subject: 'Payslip Ready',
-        text: 'Your payslip is available.',
-      });
-
-      expect(result.success).toBe(true);
-      expect(result.id).toBe('<mg-msg-123@mailgun.org>');
-      expect(mockFetch).toHaveBeenCalledWith(
-        'https://api.mailgun.net/v3/mg.zenhr.test/messages',
-        expect.objectContaining({
-          method: 'POST',
-          headers: expect.objectContaining({
-            Authorization: expect.stringContaining('Basic '),
-          }),
-        })
-      );
+    it('counts and logs individually rejected addresses', async () => {
+      mockFetch.mockResolvedValue(respond(200, { data: [{ id: '1' }], errors: [{ index: 1, message: 'Invalid `to`' }] }));
+      expect(await makeService().sendPayslipNotifications('comp-1', payslips(2))).toEqual({ sent: 1, failed: 1 });
+      expect(loggedEvent()).toMatchObject({ status: 'failed', payloadSummary: expect.stringContaining('e1@acme.test') });
     });
 
-    it('should format domain convenience methods properly', async () => {
-      const spy = vi.spyOn(service, 'sendEmail').mockResolvedValue({ success: true, id: 'test-id' });
+    it('counts the whole batch as failed when the call fails', async () => {
+      mockFetch.mockResolvedValue(respond(429, { message: 'daily quota' }));
+      expect(await makeService().sendPayslipNotifications('comp-1', payslips(3))).toEqual({ sent: 0, failed: 3 });
+    });
 
-      await service.sendWelcomeEmail('comp-1', {
-        email: 'john@example.com',
-        firstName: 'John',
-        lastName: 'Doe',
-        jobTitle: 'Developer',
-      });
-
-      expect(spy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          companyId: 'comp-1',
-          to: 'john@example.com',
-          templateKey: 'welcome_email',
-          eventType: 'employee.welcome',
-        })
-      );
+    it('does nothing for an empty run', async () => {
+      await makeService().sendPayslipNotifications('comp-1', []);
+      expect(mockFetch).not.toHaveBeenCalled();
     });
   });
 });

@@ -73,11 +73,13 @@ vi.mock('../components/PopupProvider', () => ({
 }));
 
 const mockMutate = vi.fn();
+const mockUpload = vi.fn();
+const REQUIRED = [{ name: 'Resume / CV' }, { name: 'National ID / Passport' }];
+const profile: any = { employeeDocuments: REQUIRED };
 vi.mock('../api/client', () => ({
-  useUpdateAdminEmployee: () => ({
-    mutate: mockMutate,
-    isPending: false,
-  }),
+  useMyProfile: () => ({ data: profile }),
+  useCompleteOnboarding: () => ({ mutate: mockMutate, isPending: false }),
+  useUploadDocumentMutation: () => ({ mutate: mockUpload, isPending: false }),
 }));
 
 describe('EmployeeOnboarding wizard', () => {
@@ -87,6 +89,8 @@ describe('EmployeeOnboarding wizard', () => {
     mockLogout.mockClear();
     mockAlert.mockClear();
     mockMutate.mockClear();
+    mockUpload.mockClear();
+    profile.employeeDocuments = REQUIRED;
   });
 
   afterEach(() => {
@@ -139,20 +143,13 @@ describe('EmployeeOnboarding wizard', () => {
     expect(mockMutate).not.toHaveBeenCalled();
   });
 
-  it('submits with status "active" once bank details are present, and patches the session via updateUser (not login) after the success delay', () => {
+  it('submits once bank details are present, and patches the session via updateUser (not login) after the success delay', () => {
     goToStep4WithBankDetails();
 
     fireEvent.click(screen.getByText('Complete Profile'));
 
     expect(mockMutate).toHaveBeenCalledWith(
-      {
-        id: 'emp-1',
-        data: expect.objectContaining({
-          status: 'active',
-          bankName: 'Zenith Bank',
-          accountNumber: '0123456789',
-        }),
-      },
+      expect.objectContaining({ bankName: 'Zenith Bank', accountNumber: '0123456789' }),
       expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
     );
 
@@ -171,7 +168,29 @@ describe('EmployeeOnboarding wizard', () => {
     });
 
     expect(mockUpdateUser).toHaveBeenCalledTimes(1);
-    expect(mockUpdateUser).toHaveBeenCalledWith({ id: 'emp-1', name: 'Ada Lovelace', status: 'active' });
+    expect(mockUpdateUser).toHaveBeenCalledWith({ status: 'active' });
+  });
+
+  it('uploads the chosen file under the document it was picked for', () => {
+    profile.employeeDocuments = [];
+    render(<EmployeeOnboarding />);
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Continue'));
+    const file = new File(['cv'], 'cv.pdf', { type: 'application/pdf' });
+    fireEvent.change(screen.getByLabelText('Resume / CV'), { target: { files: [file] } });
+
+    const body = mockUpload.mock.calls[0][0] as FormData;
+    expect(body.get('name')).toBe('Resume / CV');
+    expect(body.get('type')).toBe('PDF');
+    expect((body.get('file') as File).name).toBe('cv.pdf');
+  });
+
+  it('does not finish while a required document is missing', () => {
+    profile.employeeDocuments = [REQUIRED[0]];
+    goToStep4WithBankDetails();
+    fireEvent.click(screen.getByText('Complete Profile'));
+    expect(mockAlert).toHaveBeenCalledWith('Please upload: National ID / Passport.');
+    expect(mockMutate).not.toHaveBeenCalled();
   });
 
   it('surfaces the mutation error via popup instead of throwing', () => {

@@ -15,10 +15,17 @@ vi.mock('../features/admin/AssignCourseModal', () => ({
 }));
 
 const mockDeleteCourse = vi.fn();
+const mockRemind = vi.fn();
+const mockUnassign = vi.fn();
+
+vi.mock('../context/BrandingContext', () => ({ useBranding: () => ({ companyName: 'Ebony Crest Foods Ltd' }) }));
 
 vi.mock('../api/learning.client', () => ({
   useAdminCourses: vi.fn(() => ({ data: [], isLoading: false })),
   useDeleteCourse: vi.fn(() => ({ mutate: mockDeleteCourse, isPending: false })),
+  useLMSOverview: vi.fn(() => ({ data: undefined, isLoading: false })),
+  useRemindLearner: () => ({ mutate: mockRemind, isPending: false }),
+  useUnassignCourse: () => ({ mutate: mockUnassign, isPending: false }),
 }));
 
 const course = (overrides: any = {}) => ({
@@ -84,6 +91,44 @@ describe('LMSAdmin', () => {
     vi.mocked(window.confirm).mockReturnValue(true);
     fireEvent.click(deleteButton);
     expect(mockDeleteCourse).toHaveBeenCalledWith('CRS-1');
+  });
+
+  describe('learner roster', () => {
+    const row = (id: string, progress: number) => ({
+      enrollment: { id, courseId: 'CRS-1', progress, enrolledAt: '2026-10-01', completedAt: progress >= 100 ? '2026-11-05' : null },
+      course: { id: 'CRS-1', title: 'Food Safety', duration: 30 },
+      employee: { id: `EMP-${id}`, name: 'Amaka', lastName: 'Eze', email: 'a@x.test', department: 'Operations' },
+    });
+    const openRoster = (rows: any[]) => {
+      vi.mocked(learningClient.useLMSOverview).mockReturnValue({ data: { enrollments: rows }, isLoading: false } as any);
+      render(<LMSAdmin />);
+      fireEvent.click(screen.getByText(/Learner Rosters/));
+    };
+
+    it('lists real enrolments and sends a reminder for the clicked one', () => {
+      openRoster([row('CEN-1', 40)]);
+      expect(screen.getByText('Amaka Eze')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Remind'));
+      expect(mockRemind).toHaveBeenCalledWith({ courseId: 'CRS-1', enrollmentId: 'CEN-1' }, expect.anything());
+    });
+
+    it('unassigns only after confirmation', () => {
+      openRoster([row('CEN-1', 40)]);
+      vi.mocked(window.confirm).mockReturnValue(false);
+      fireEvent.click(screen.getByTitle('Unassign'));
+      expect(mockUnassign).not.toHaveBeenCalled();
+      vi.mocked(window.confirm).mockReturnValue(true);
+      fireEvent.click(screen.getByTitle('Unassign'));
+      expect(mockUnassign).toHaveBeenCalledWith({ courseId: 'CRS-1', enrollmentId: 'CEN-1' }, expect.anything());
+    });
+
+    it('issues a certificate from the company, numbered by the enrolment and dated on completion', () => {
+      openRoster([row('CEN-9', 100)]);
+      fireEvent.click(screen.getByText('Certificate'));
+      expect(screen.getByText('Ebony Crest Foods Ltd')).toBeInTheDocument();
+      expect(screen.getByText('CEN-9')).toBeInTheDocument();
+      expect(screen.getByText('5 Nov 2026')).toBeInTheDocument();
+    });
   });
 
   it('opens the assignment manager scoped to the clicked course', () => {

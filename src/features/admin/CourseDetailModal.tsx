@@ -306,8 +306,8 @@ export const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
                                   onViewCertificate({
                                     recipientName: `${emp?.name} ${emp?.lastName}`,
                                     courseTitle: course.title,
-                                    completedAt:
-                                      enr.completedAt || enr.enrolledAt,
+                                    completedAt: enr.completedAt,
+                                    certificateId: enr.id,
                                     duration: course.duration,
                                   })
                                 }

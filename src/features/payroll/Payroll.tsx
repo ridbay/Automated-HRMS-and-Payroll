@@ -1,3 +1,4 @@
+import { totalDeductions } from "../../utils/payslip";
 import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -341,7 +342,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
         items={[
           { label: "Total Employees", val: dashboard?.employeeCount, isCurrency: false },
           { label: "Gross Payroll", val: dashboard?.totalGross, isCurrency: true },
-          { label: "Total Deductions", val: (dashboard?.totalTaxes || 0) + (dashboard?.totalPension || 0) + (dashboard?.totalLoanDeductions || 0), isCurrency: true },
+          { label: "Total Deductions", val: (dashboard?.totalGross || 0) - (dashboard?.totalNet || 0), isCurrency: true },
           { label: "Net Payroll", val: dashboard?.totalNet, isCurrency: true },
         ].map((s) => ({ label: s.label, value: isDashboardLoading ? "—" : s.isCurrency ? formatCurrency(s.val) : (s.val ?? 0) }))}
       />
@@ -659,7 +660,7 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                             <td className="px-6 py-3"><p className="text-sm font-medium text-slate-900">{entry.employeeName}</p></td>
                             <td className="px-6 py-3 text-sm font-medium text-slate-600">{formatCurrency(entry.grossPay)}</td>
                             <td className="px-6 py-3 text-sm font-medium text-rose-600">
-                              -{formatCurrency(entry.taxDeductions + entry.pensionDeductions + entry.loanDeductions + (entry.otherDeductions || 0))}
+                              -{formatCurrency(totalDeductions(entry))}
                             </td>
                             <td className="px-6 py-3 text-sm font-semibold text-emerald-700">{formatCurrency(entry.netPay)}</td>
                           </tr>
@@ -684,8 +685,8 @@ const Payroll: React.FC<PayrollProps> = ({ initialTab = "dashboard" }) => {
                         <span className="text-xl font-semibold text-slate-900">{formatCurrency(wizardData?.totalGross)}</span>
                       </div>
                       <div className="flex justify-between items-center border-b border-slate-200 pb-6">
-                        <span className="text-sm font-medium text-slate-500">Total Tax + Pension</span>
-                        <span className="text-xl font-semibold text-rose-600">{formatCurrency((wizardData?.totalTaxes || 0) + (wizardData?.totalPension || 0))}</span>
+                        <span className="text-sm font-medium text-slate-500">Total Deductions</span>
+                        <span className="text-xl font-semibold text-rose-600">{formatCurrency((wizardData?.totalGross || 0) - (wizardData?.totalNet || 0))}</span>
                       </div>
                       <div className="flex justify-between items-center pt-4">
                         <span className="text-base font-medium text-slate-900">Final Net Payout</span>

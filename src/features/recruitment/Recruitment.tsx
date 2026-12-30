@@ -1,3 +1,4 @@
+import { useBranding } from "../../context/BrandingContext";
 import { humanize } from '../../utils/humanize';
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -107,6 +108,7 @@ const openExternalUrl = (url?: string) => {
 type RecruitmentTab = "dashboard" | "requisitions" | "pipeline" | "interviews" | "offers" | "analytics";
 
 const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "dashboard" }) => {
+  const { companyName } = useBranding();
   const [activeTab, setActiveTab] = useState<RecruitmentTab>(initialTab);
   const [viewMode, setViewMode] = useState<"grid" | "list" | "kanban">("grid");
   const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(
@@ -942,7 +944,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
             );
 
             return (
-              <div key={status} className="shrink-0 w-80 flex flex-col gap-6">
+              <div key={status} className="min-w-52 flex-1 flex flex-col gap-6">
                 <div className="flex justify-between items-center px-4">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-slate-900">
@@ -1384,9 +1386,9 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
             ? candidates.filter((c: Candidate) => c.requisitionId === currentJob.id)
             : candidates;
           return (
-            <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide px-2">
+            <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide">
               {columns.map((col) => (
-                <div key={col.id} className="shrink-0 w-80 flex flex-col gap-6">
+                <div key={col.id} className="min-w-52 flex-1 flex flex-col gap-6">
                   <div className="flex justify-between items-center px-4">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-slate-900">
@@ -1427,7 +1429,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                       boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.25)",
                     }}
                     onClick={() => setSelectedCandidate(cand)}
-                    className="bg-white p-6 rounded-xl border border-slate-200 cursor-grab active:cursor-grabbing group hover:border-indigo-400 transition-all relative overflow-hidden"
+                    className="bg-white p-4 rounded-xl border border-slate-200 cursor-grab active:cursor-grabbing group hover:border-indigo-400 transition-all relative overflow-hidden"
                   >
                     <div className="flex items-center gap-4 mb-6">
                       <div className="relative">
@@ -3628,7 +3630,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                               <div>
                                 <div className="h-10 border-b border-slate-800 mb-2" />
                                 <p className="text-xs font-serif">
-                                  For: ZenHR Systems
+                                  For: {companyName}
                                 </p>
                               </div>
                               <div>

@@ -1,5 +1,6 @@
 import { Context } from 'hono';
 import { LeaveService } from '../../services/leave.service';
+import { InboxService } from '../../services/inbox.service';
 import { AppEnv } from '../../types';
 
 export const getMyLeaveData = async (c: Context<AppEnv>) => {
@@ -63,6 +64,7 @@ export const updateTeamLeaveStatus = async (c: Context<AppEnv>) => {
   if (!updated) {
     return c.json({ error: 'Leave request not found, or you are not this employee\'s manager' }, 404);
   }
+  await new InboxService(c.env.DB).sendLeaveDecided(companyId, updated);
   return c.json(updated);
 };
 
@@ -78,6 +80,7 @@ export const applyForLeave = async (c: Context<AppEnv>) => {
     const leaveService = new LeaveService(c.env.DB);
     const data = await c.req.json();
     const request = await leaveService.createLeaveRequest(companyId, employeeId, data);
+    await new InboxService(c.env.DB).sendLeaveSubmitted(companyId, request);
     return c.json(request);
   } catch (error: any) {
     // e.g. insufficient balance or overlapping dates — a validation error, not a server fault.

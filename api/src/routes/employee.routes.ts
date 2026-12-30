@@ -8,7 +8,8 @@ import {
   deleteDocument,
   downloadDocument,
   getDirectory,
-  getMyDirectReports
+  getMyDirectReports,
+  completeOnboarding
 } from '../controllers/employee/profile.controller';
 import { EmployeeAssetController } from '../controllers/employee/asset.controller';
 import { EmployeeSurveyController } from '../controllers/employee/survey.controller';
@@ -25,6 +26,7 @@ import {
   updateTeamOvertimeStatus
 } from '../controllers/employee/attendance.controller';
 import { authMiddleware } from '../middlewares/auth.middleware';
+import { getMyNotifications, markNotificationsRead } from '../controllers/employee/notification.controller';
 import { getMyCompensation } from '../controllers/employee/compensation.controller';
 import { getMyPayslips } from '../controllers/employee/payslip.controller';
 import { sendShoutout, getShoutouts } from '../controllers/employee/feedback.controller';
@@ -89,6 +91,7 @@ employeeRoutes.post('/surveys/:id/responses', EmployeeSurveyController.submitSur
 // --- Learning Management System (LMS) ---
 employeeRoutes.get('/courses', EmployeeLearningController.getMyCourses);
 employeeRoutes.get('/courses/team', EmployeeLearningController.getTeamCourses);
+employeeRoutes.post('/courses/team/enrollments/:id/remind', EmployeeLearningController.remindTeamMember);
 employeeRoutes.put('/courses/enrollments/:id/progress', EmployeeLearningController.updateCourseProgress);
 
 // Manager-scoped: the caller's own direct reports (id/name/avatar/role/dept
@@ -101,8 +104,14 @@ employeeRoutes.get('/me', getMyProfile);
 employeeRoutes.get('/me/compensation', getMyCompensation);
 employeeRoutes.get('/me/payslips', getMyPayslips);
 employeeRoutes.put('/me', updateMyProfile);
+employeeRoutes.post('/me/complete-onboarding', completeOnboarding);
 employeeRoutes.post('/me/emergency-contacts', addEmergencyContact);
 employeeRoutes.delete('/me/emergency-contacts/:id', deleteEmergencyContact);
+
+// In-app notifications: always the caller's own.
+employeeRoutes.get('/notifications', getMyNotifications);
+employeeRoutes.post('/notifications/read', markNotificationsRead);
+employeeRoutes.post('/notifications/:id/read', markNotificationsRead);
 
 // Document Management
 employeeRoutes.post('/me/documents', uploadDocument);

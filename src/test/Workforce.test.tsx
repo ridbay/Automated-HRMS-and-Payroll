@@ -308,7 +308,7 @@ describe('Workforce (admin)', () => {
       fireEvent.click(screen.getByText('Confirm & Update Employee'));
 
       expect(mockUpdateEmployee).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'EMP-1', data: expect.objectContaining({ status: 'onboarding' }) }),
+        expect.objectContaining({ id: 'EMP-1', data: expect.objectContaining({ status: 'active' }) }),
         expect.objectContaining({ onSuccess: expect.any(Function) })
       );
       expect(mockCreateEmployee).not.toHaveBeenCalled();

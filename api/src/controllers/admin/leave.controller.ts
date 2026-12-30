@@ -1,7 +1,9 @@
 import { Context } from 'hono';
 import { LeaveService } from '../../services/leave.service';
 import { EmployeeService } from '../../services/employee.service';
-import { MailgunService } from '../../services/mailgun.service';
+import { ResendService } from '../../services/resend.service';
+import { runInBackground } from '../../utils/background';
+import { InboxService } from '../../services/inbox.service';
 import { AppEnv } from '../../types';
 
 export const getAllLeaves = async (c: Context<AppEnv>) => {
@@ -36,12 +38,14 @@ export const updateLeaveStatus = async (c: Context<AppEnv>) => {
     return c.json({ error: 'Leave request not found, or it has already been decided' }, 409);
   }
 
+  await new InboxService(c.env.DB).sendLeaveDecided(companyId, updated);
+
   if (updated && (payload.status === 'approved' || payload.status === 'rejected')) {
-    new EmployeeService(c.env.DB)
+    runInBackground(c, new EmployeeService(c.env.DB)
       .getEmployeeProfile(companyId, updated.employeeId)
       .then((emp) => {
         if (emp?.email) {
-          return new MailgunService(c.env.DB, c.env).sendLeaveStatusEmail(companyId, {
+          return new ResendService(c.env.DB, c.env).sendLeaveStatusEmail(companyId, {
             email: emp.email,
             firstName: emp.name,
             leaveType: updated.type,
@@ -52,8 +56,7 @@ export const updateLeaveStatus = async (c: Context<AppEnv>) => {
             rejectionReason: payload.managerComment,
           });
         }
-      })
-      .catch(() => {});
+      }));
   }
   
   return c.json(updated);

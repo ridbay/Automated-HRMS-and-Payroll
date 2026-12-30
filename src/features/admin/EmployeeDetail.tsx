@@ -1,3 +1,4 @@
+import { totalDeductions } from "../../utils/payslip";
 import { humanize } from '../../utils/humanize';
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -955,7 +956,7 @@ const EmployeeDetail: React.FC<Props> = ({ employee: initialEmployee, onBack }) 
                               {formatCurrency(row.allowances)}
                             </td>
                             <td className="py-3 font-medium text-rose-600">
-                              -{formatCurrency(row.taxDeductions + row.pensionDeductions)}
+                              -{formatCurrency(totalDeductions(row))}
                             </td>
                             <td className="py-3 font-semibold text-slate-900">
                               {formatCurrency(row.netPay)}

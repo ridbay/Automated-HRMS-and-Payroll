@@ -1,9 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useCallback, useContext, useState, useEffect, ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 interface NavigationContextType {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  /** Changes on every navigation, including to the page already open. Key a page on it to start it fresh. */
+  visit: number;
   isSidebarOpen: boolean;
   toggleSidebar: () => void;
   isMobileOpen: boolean;
@@ -38,6 +40,7 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({
   const navigate = useNavigate();
 
   const [activeTab, setActiveTabState] = useState(() => pathToTab(location.pathname));
+  const [visit, setVisit] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -47,14 +50,16 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({
     setActiveTabState((prev) => (prev !== tabFromUrl ? tabFromUrl : prev));
   }, [location.pathname]);
 
-  const setActiveTab = (tab: string) => {
+  // Stable between navigations: App redirects from an effect that depends on it.
+  const setActiveTab = useCallback((tab: string) => {
     setActiveTabState(tab);
+    setVisit((n) => n + 1);
     setIsMobileOpen(false); // Auto close drawer on mobile selection
     const targetPath = tabToPath(tab);
     if (location.pathname !== targetPath) {
       navigate(targetPath);
     }
-  };
+  }, [location.pathname, navigate]);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -69,6 +74,7 @@ export const NavigationProvider: React.FC<{ children: ReactNode }> = ({
       value={{
         activeTab,
         setActiveTab,
+        visit,
         isSidebarOpen,
         toggleSidebar,
         isMobileOpen,

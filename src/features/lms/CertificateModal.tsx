@@ -1,5 +1,7 @@
 import React from 'react';
 import { X, Award, Printer } from 'lucide-react';
+import { useBranding } from '../../context/BrandingContext';
+import { formatDate } from '../../utils/formatDate';
 
 interface CertificateModalProps {
   isOpen: boolean;
@@ -9,29 +11,14 @@ interface CertificateModalProps {
     courseTitle: string;
     completedAt?: string | null;
     duration?: number | string;
-    certificateId?: string;
-    issuerName?: string;
+    /** The enrolment's own ID, so the number is the same each time and can be looked up. */
+    certificateId: string;
   } | null;
 }
 
 export const CertificateModal: React.FC<CertificateModalProps> = ({ isOpen, onClose, certificate }) => {
+  const { companyName } = useBranding();
   if (!isOpen || !certificate) return null;
-
-  const dateFormatted = certificate.completedAt
-    ? new Date(certificate.completedAt).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : new Date().toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      });
-
-  const certId =
-    certificate.certificateId ||
-    `ZHR-${(certificate.courseTitle || 'CRS').substring(0, 3).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
   const handlePrint = () => {
     window.print();
@@ -62,16 +49,16 @@ export const CertificateModal: React.FC<CertificateModalProps> = ({ isOpen, onCl
 
           <div className="mt-12 grid grid-cols-3 items-end gap-4 border-t border-slate-200 pt-6 text-left text-sm">
             <div>
-              <p className="font-medium text-slate-900">{certificate.issuerName || 'Sarah Jenkins, VP of People'}</p>
+              <p className="font-medium text-slate-900">{companyName}</p>
               <p className="mt-1 text-xs text-slate-500">Issued by</p>
             </div>
             <div className="text-center">
-              <p className="font-mono text-xs text-slate-900">{certId}</p>
+              <p className="font-mono text-xs text-slate-900">{certificate.certificateId}</p>
               <p className="mt-1 text-xs text-slate-500">Certificate number</p>
             </div>
             <div className="text-right">
-              <p className="font-medium text-slate-900">{dateFormatted}</p>
-              <p className="mt-1 text-xs text-slate-500">Date of issue</p>
+              <p className="font-medium text-slate-900">{formatDate(certificate.completedAt)}</p>
+              <p className="mt-1 text-xs text-slate-500">Date completed</p>
             </div>
           </div>
         </div>

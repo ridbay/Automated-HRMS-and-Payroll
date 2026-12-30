@@ -135,6 +135,34 @@ describe('Control Center Services', () => {
       expect(setArgs.status).toBe('connected');
       expect(setArgs.config).toEqual({ webhookUrl: 'https://hooks.slack.com/services/T000/B000/XXXX' });
     });
+
+    it('rejects toggling resend directly, pointing at the dedicated connect flow', async () => {
+      mockDb.query.integrations.findFirst.mockResolvedValueOnce({ key: 'resend', status: 'available' });
+      await expect(service.toggle('comp-1', 'resend')).rejects.toThrow('Use the Resend connect flow');
+    });
+
+    it('connectResend validates the key and from address', async () => {
+      await expect(service.connectResend('comp-1', { apiKey: 'key-1', from: 'hr@acme.com' })).rejects.toThrow('Resend API key');
+      await expect(service.connectResend('comp-1', { apiKey: 're_1' })).rejects.toThrow('from address');
+      await expect(service.connectResend('comp-1', { apiKey: 're_1', from: 'Acme HR' })).rejects.toThrow('from address');
+      expect(mockDb.update).not.toHaveBeenCalled();
+    });
+
+    it('connectResend stores trimmed credentials and marks the integration connected', async () => {
+      mockDb.all.mockResolvedValueOnce([{ key: 'resend' }]);
+      mockDb.get.mockResolvedValueOnce({ key: 'resend', status: 'connected' });
+      await service.connectResend('comp-1', { apiKey: ' re_1 ', from: 'Acme HR <hr@acme.com>' });
+      expect(mockDb.set.mock.calls[0][0]).toMatchObject({
+        status: 'connected',
+        config: { apiKey: 're_1', from: 'Acme HR <hr@acme.com>' },
+      });
+    });
+
+    it('connectResend reports a missing catalog row instead of silently succeeding', async () => {
+      mockDb.all.mockResolvedValueOnce([{ key: 'slack' }]);
+      mockDb.get.mockResolvedValueOnce(undefined);
+      await expect(service.connectResend('comp-1', { apiKey: 're_1', from: 'hr@acme.com' })).rejects.toThrow('migrations');
+    });
   });
 
   describe('DataExportService', () => {

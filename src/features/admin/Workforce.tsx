@@ -1175,7 +1175,8 @@ const Workforce: React.FC = () => {
                         const payload = {
                           ...formData,
                           hireDate: formData.hireDate || new Date().toISOString().split("T")[0],
-                          status: "onboarding",
+                          // New people and finished drafts start onboarding. Anyone else keeps their status.
+                          status: formData.id && formData.status !== "draft" ? formData.status : "onboarding",
                         };
                         const handleSuccess = (data: any) => {
                           setIsWizardOpen(false);

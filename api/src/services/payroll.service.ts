@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/d1';
 import { eq, and, gte, lte, asc, desc, inArray, getTableColumns } from 'drizzle-orm';
 import * as schema from '../db/schema';
+import { InboxService } from './inbox.service';
 
 const genId = (prefix: string) => `${prefix}-${crypto.randomUUID().split('-')[0].toUpperCase()}`;
 
@@ -57,7 +58,7 @@ const nextPeriod = (month: number, year: number) =>
 export class PayrollService {
   private db;
 
-  constructor(dbBinding: any) {
+  constructor(private dbBinding: any) {
     this.db = drizzle(dbBinding, { schema });
   }
 
@@ -693,6 +694,9 @@ export class PayrollService {
       accountNumber: ps.accountNumber,
       accountName: ps.accountName,
       basicSalary: ps.basicSalary,
+      housingAllowance: ps.housingAllowance,
+      transportAllowance: ps.transportAllowance,
+      otherAllowances: ps.otherAllowances,
       allowances: ps.allowances,
       bonuses: ps.bonuses,
       grossPay: ps.grossPay,
@@ -742,6 +746,20 @@ export class PayrollService {
     if (!run) return null;
     const payslips = await this.db.query.payslips.findMany({ where: eq(schema.payslips.runId, runId) });
     return { ...run, payslips };
+  }
+
+  /** Email address and net pay for everyone paid in a run, in one query. */
+  async getPayslipRecipients(companyId: string, runId: string) {
+    return this.db
+      .select({
+        email: schema.employees.email,
+        firstName: schema.employees.name,
+        netPay: schema.payslips.netPay,
+      })
+      .from(schema.payslips)
+      .innerJoin(schema.employees, eq(schema.payslips.employeeId, schema.employees.id))
+      .where(and(eq(schema.payslips.runId, runId), eq(schema.employees.companyId, companyId)))
+      .all();
   }
 
   async approveRun(companyId: string, runId: string, approvedBy?: string) {
@@ -917,6 +935,14 @@ export class PayrollService {
     }
 
     await this.db.insert(schema.complianceTasks).values(tasksToInsert);
+
+    // Here rather than in a controller: a run is also marked paid by Monnify disbursement.
+    await new InboxService(this.dbBinding).send(companyId, { employeeIds: run.payslips.map((ps: any) => ps.employeeId) }, {
+      type: 'payroll',
+      title: 'Payslip ready',
+      message: `Your ${periodLabel} payslip is available.`,
+      targetTab: 'my-payroll',
+    });
 
     return this.getRun(companyId, runId);
   }

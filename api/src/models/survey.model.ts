@@ -8,6 +8,7 @@ export const surveys = sqliteTable('surveys', {
   type: text('type').notNull(), // 'eNPS', 'pulse', 'custom'
   status: text('status').notNull().default('draft'), // 'draft', 'active', 'closed'
   targetAudience: text('target_audience').default('all'), // 'all', or specific department ID
+  createdBy: text('created_by').notNull(), // employee id
   createdAt: text('created_at').notNull(),
   expiresAt: text('expires_at'),
 });
@@ -24,7 +25,7 @@ export const surveyQuestions = sqliteTable('survey_questions', {
 export const surveyResponses = sqliteTable('survey_responses', {
   id: text('id').primaryKey(),
   surveyId: text('survey_id').notNull(),
-  employeeId: text('employee_id'), // Optional for anonymity
+  employeeId: text('employee_id').notNull(),
   submittedAt: text('submitted_at').notNull(),
 });
 

@@ -16,7 +16,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const API = 'http://127.0.0.1:8788', WEB = process.env.WEB_URL || 'http://localhost:5199';
+const API = process.env.API_URL || 'http://127.0.0.1:8788', WEB = process.env.WEB_URL || 'http://localhost:5199';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const args = process.argv.slice(2);
@@ -38,7 +38,7 @@ if (!anon) {
 }
 const evalFile = opt('eval', null);
 
-const port = 9300 + Math.floor(Math.random() * 500);
+const port = 20000 + process.pid % 20000;   // unique per process, so parallel captures can't attach to each other
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cdp-'))}`,
   '--hide-scrollbars', '--no-first-run', `--window-size=${width},${height}`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));

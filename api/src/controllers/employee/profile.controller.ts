@@ -69,6 +69,24 @@ export const updateMyProfile = async (c: Context<AppEnv>) => {
   return c.json(profile);
 };
 
+// First sign-in setup. Separate from updateMyProfile because it is the one place
+// an employee may change their own status, and only from onboarding to active.
+export const completeOnboarding = async (c: Context<AppEnv>) => {
+  const employeeId = c.get('employeeId');
+  if (!employeeId) {
+    return c.json({ error: 'Unauthorized: No employee ID found' }, 401);
+  }
+
+  const data = await c.req.json();
+  if (!data.bankName || !data.accountNumber) {
+    return c.json({ error: 'Bank name and account number are required' }, 400);
+  }
+
+  const profile = await new EmployeeService(c.env.DB).completeOnboarding(c.get('companyId') as string, employeeId, data);
+  if (!profile) return c.json({ error: 'There is no onboarding to complete for this account' }, 409);
+  return c.json(profile);
+};
+
 export const addEmergencyContact = async (c: Context<AppEnv>) => {
   const companyId = c.get('companyId');
   const employeeId = c.get('employeeId');

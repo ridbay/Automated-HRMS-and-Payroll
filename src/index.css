@@ -54,6 +54,13 @@ body {
   }
 }
 
+@layer utilities {
+  /* space-y-* gives every child a top margin, which pushed backdrops and drawers down the page. */
+  .fixed {
+    margin: 0 !important;
+  }
+}
+
 @layer components {
   /* Buttons: one primary per view, everything else secondary or ghost. */
   .btn {

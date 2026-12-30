@@ -46,7 +46,7 @@ const {
   mockCreateLoc, mockDeleteLoc, mockCreateRole, mockUpdateRole, mockDeleteRole,
   mockCreateHoliday, mockDeleteHoliday, mockUpdateEmailTemplate, mockTestEmailTemplate,
   mockToggleIntegration, mockConnectSlack, mockDisconnectSlack, mockTestSlack,
-  mockConnectMailgun, mockDisconnectMailgun, mockTestMailgun, mockUpdateWorkflow,
+  mockConnectResend, mockDisconnectResend, mockTestResend, mockUpdateWorkflow,
   mockExportCompanyData, mockExportAuditLogsCsv,
 } = vi.hoisted(() => ({
   mockUpdateSettings: vi.fn(),
@@ -73,9 +73,9 @@ const {
   mockConnectSlack: vi.fn(),
   mockDisconnectSlack: vi.fn(),
   mockTestSlack: vi.fn(),
-  mockConnectMailgun: vi.fn(),
-  mockDisconnectMailgun: vi.fn(),
-  mockTestMailgun: vi.fn(),
+  mockConnectResend: vi.fn(),
+  mockDisconnectResend: vi.fn(),
+  mockTestResend: vi.fn(),
   mockUpdateWorkflow: vi.fn(),
   mockExportCompanyData: vi.fn(),
   mockExportAuditLogsCsv: vi.fn(),
@@ -118,9 +118,9 @@ vi.mock('../api/client', () => ({
   useConnectSlack: vi.fn(() => ({ mutate: mockConnectSlack, isPending: false })),
   useDisconnectSlack: vi.fn(() => ({ mutate: mockDisconnectSlack, isPending: false })),
   useTestSlack: vi.fn(() => ({ mutate: mockTestSlack, isPending: false })),
-  useConnectMailgun: vi.fn(() => ({ mutate: mockConnectMailgun, isPending: false })),
-  useDisconnectMailgun: vi.fn(() => ({ mutate: mockDisconnectMailgun, isPending: false })),
-  useTestMailgun: vi.fn(() => ({ mutate: mockTestMailgun, isPending: false })),
+  useConnectResend: vi.fn(() => ({ mutate: mockConnectResend, isPending: false })),
+  useDisconnectResend: vi.fn(() => ({ mutate: mockDisconnectResend, isPending: false })),
+  useTestResend: vi.fn(() => ({ mutate: mockTestResend, isPending: false })),
   useIntegrationEvents: vi.fn(() => ({ data: [] })),
   useWorkflows: vi.fn(() => ({ data: [], isLoading: false })),
   useUpdateWorkflow: vi.fn(() => ({ mutate: mockUpdateWorkflow, isPending: false })),
@@ -137,7 +137,7 @@ const allMocks = [
   mockCreateLoc, mockDeleteLoc, mockCreateRole, mockUpdateRole, mockDeleteRole,
   mockCreateHoliday, mockDeleteHoliday, mockUpdateEmailTemplate, mockTestEmailTemplate,
   mockToggleIntegration, mockConnectSlack, mockDisconnectSlack, mockTestSlack,
-  mockConnectMailgun, mockDisconnectMailgun, mockTestMailgun, mockUpdateWorkflow,
+  mockConnectResend, mockDisconnectResend, mockTestResend, mockUpdateWorkflow,
   mockExportCompanyData, mockExportAuditLogsCsv, mockAlert, mockConfirm, mockPrompt, mockApplyGlobalColor,
 ];
 
@@ -406,21 +406,21 @@ describe('Settings (core, admin Control Center)', () => {
       expect(mockDisconnectSlack).toHaveBeenCalled();
     });
 
-    it('connects Mailgun via the modal with api key, domain, and optional from address', () => {
+    it('connects Resend via the modal with api key and from address', () => {
       vi.mocked(client.useIntegrations).mockReturnValue({
-        data: [{ id: 'I-2', key: 'mailgun', name: 'Mailgun', category: 'Comms', status: 'available' }],
+        data: [{ id: 'I-2', key: 'resend', name: 'Resend', category: 'Comms', status: 'available' }],
         isLoading: false,
       } as any);
       render(<Settings />);
       goToSection('Integrations');
 
-      fireEvent.click(screen.getByText('Connect Mailgun'));
-      fireEvent.change(screen.getByPlaceholderText('Mailgun API Key'), { target: { value: 'key-123' } });
-      fireEvent.change(screen.getByPlaceholderText('mg.yourcompany.com'), { target: { value: 'mg.acme.com' } });
+      fireEvent.click(screen.getByText('Connect Resend'));
+      fireEvent.change(screen.getByPlaceholderText('Resend API Key'), { target: { value: 're_123' } });
+      fireEvent.change(screen.getByPlaceholderText('From address, e.g. hr@yourcompany.com'), { target: { value: 'hr@acme.com' } });
       fireEvent.click(screen.getByText('Connect'));
 
-      expect(mockConnectMailgun).toHaveBeenCalledWith(
-        { apiKey: 'key-123', domain: 'mg.acme.com', from: undefined },
+      expect(mockConnectResend).toHaveBeenCalledWith(
+        { apiKey: 're_123', from: 'hr@acme.com' },
         expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
       );
     });

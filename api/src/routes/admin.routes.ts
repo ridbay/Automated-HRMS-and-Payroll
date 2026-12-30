@@ -60,7 +60,8 @@ import {
   DataExportService,
   NotificationService,
 } from "../services/controlCenter.service";
-import { MailgunService } from "../services/mailgun.service";
+import { EmployeeService } from "../services/employee.service";
+import { ResendService } from "../services/resend.service";
 import { WorkflowEngineService } from "../services/workflowEngine.service";
 import { StorageService } from "../services/storage.service";
 import {
@@ -226,6 +227,7 @@ adminRoutes.delete("/courses/:id", adminOnly, edit("company"), AdminLearningCont
 adminRoutes.post("/courses/:id/assign", adminOnly, edit("company"), AdminLearningController.assignCourse);
 adminRoutes.post("/courses/:id/assign-department", adminOnly, edit("company"), AdminLearningController.assignByDepartment);
 adminRoutes.get("/courses/:id/enrollments", adminOnly, view("company"), AdminLearningController.getCourseEnrollments);
+adminRoutes.post("/courses/:id/enrollments/:enrollmentId/remind", adminOnly, edit("company"), AdminLearningController.remindLearner);
 adminRoutes.delete("/courses/:id/enrollments/:enrollmentId", adminOnly, edit("company"), AdminLearningController.unassignCourse);
 
 // --- AI knowledge base documents (admin-uploaded, searchable by the AI assistant) ---
@@ -654,13 +656,22 @@ adminRoutes.put("/email-templates/:key", adminOnly, edit("settings"), async (c: 
   return c.json(template);
 });
 
+// Test emails go to the signed-in admin unless a recipient is given. Resend
+// rejects placeholder domains such as example.com.
+const resolveTestRecipient = async (c: any, to?: string): Promise<string | undefined> => {
+  if (to) return to;
+  const admin = await new EmployeeService(c.env.DB).getEmployeeProfile(c.get("companyId"), c.get("employeeId"));
+  return admin?.email || undefined;
+};
+
 adminRoutes.post("/email-templates/:key/test", adminOnly, edit("settings"), async (c: any) => {
   const companyId = c.get("companyId");
   const key = c.req.param("key");
   const payload = await c.req.json().catch(() => ({}));
-  const toEmail = payload.to || "employee@example.com";
-  const mailgun = new MailgunService(c.env.DB, c.env);
-  const result = await mailgun.sendEmail({
+  const toEmail = await resolveTestRecipient(c, payload.to);
+  if (!toEmail) return c.json({ error: "No recipient: your account has no email address" }, 400);
+  const resend = new ResendService(c.env.DB, c.env);
+  const result = await resend.sendEmail({
     companyId,
     to: toEmail,
     templateKey: key,
@@ -761,16 +772,16 @@ adminRoutes.post("/integrations/slack/test", adminOnly, edit("settings"), async 
   return c.json({ success: true });
 });
 
-// Mailgun Email Delivery integration
-adminRoutes.put("/integrations/mailgun/connect", adminOnly, edit("settings"), async (c: any) => {
+// Resend Email Delivery integration
+adminRoutes.put("/integrations/resend/connect", adminOnly, edit("settings"), async (c: any) => {
   const companyId = c.get("companyId");
   const payload = await c.req.json();
   const service = new IntegrationService(c.env.DB);
   try {
-    const integration = await service.connectMailgun(companyId, payload);
+    const integration = await service.connectResend(companyId, payload);
     await new AuditService(c.env.DB).log(companyId, {
       actorId: c.get("employeeId"),
-      action: "Connected Mailgun Email Delivery",
+      action: "Connected Resend Email Delivery",
       module: "integrations",
       ip: c.req.header("cf-connecting-ip"),
     });
@@ -780,30 +791,31 @@ adminRoutes.put("/integrations/mailgun/connect", adminOnly, edit("settings"), as
   }
 });
 
-adminRoutes.post("/integrations/mailgun/disconnect", adminOnly, edit("settings"), async (c: any) => {
+adminRoutes.post("/integrations/resend/disconnect", adminOnly, edit("settings"), async (c: any) => {
   const companyId = c.get("companyId");
   const service = new IntegrationService(c.env.DB);
-  const integration = await service.disconnect(companyId, "mailgun");
+  const integration = await service.disconnect(companyId, "resend");
   await new AuditService(c.env.DB).log(companyId, {
     actorId: c.get("employeeId"),
-    action: "Disconnected Mailgun Email Delivery",
+    action: "Disconnected Resend Email Delivery",
     module: "integrations",
     ip: c.req.header("cf-connecting-ip"),
   });
   return c.json(integration);
 });
 
-adminRoutes.post("/integrations/mailgun/test", adminOnly, edit("settings"), async (c: any) => {
+adminRoutes.post("/integrations/resend/test", adminOnly, edit("settings"), async (c: any) => {
   const companyId = c.get("companyId");
   const payload = await c.req.json().catch(() => ({}));
-  const toEmail = payload.to || "test@example.com";
-  const mailgun = new MailgunService(c.env.DB, c.env);
-  const result = await mailgun.sendEmail({
+  const toEmail = await resolveTestRecipient(c, payload.to);
+  if (!toEmail) return c.json({ error: "No recipient: your account has no email address" }, 400);
+  const resend = new ResendService(c.env.DB, c.env);
+  const result = await resend.sendEmail({
     companyId,
     to: toEmail,
     subject: "Test Email from ZenHR",
-    text: "This is a test email confirming that your Mailgun email delivery integration is working correctly.",
-    eventType: "mailgun.test",
+    text: "This is a test email confirming that your Resend email delivery integration is working correctly.",
+    eventType: "resend.test",
   });
   if (!result.success) {
     return c.json({ error: result.error || "Failed to deliver test email" }, 502);

@@ -13,8 +13,9 @@ export class AdminSurveyController {
 
     const surveyService = new SurveyService(c.env.DB);
     const survey = await surveyService.createSurvey({
-      companyId,
       ...body,
+      companyId,
+      createdBy: c.get('employeeId'),
     });
     return c.json({ data: survey }, 201);
   }

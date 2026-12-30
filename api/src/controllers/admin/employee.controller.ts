@@ -1,7 +1,8 @@
 import { Context } from 'hono';
 import { EmployeeService } from '../../services/employee.service';
 import { AuditService } from '../../services/audit.service';
-import { MailgunService } from '../../services/mailgun.service';
+import { ResendService } from '../../services/resend.service';
+import { runInBackground } from '../../utils/background';
 import { WorkflowEngineService } from '../../services/workflowEngine.service';
 import { AppEnv } from '../../types';
 
@@ -50,16 +51,16 @@ export const createEmployee = async (c: Context<AppEnv>) => {
     });
 
     if (result.email) {
-      new MailgunService(c.env.DB, c.env).sendWelcomeEmail(companyId, {
+      runInBackground(c, new ResendService(c.env.DB, c.env).sendWelcomeEmail(companyId, {
         email: result.email,
         firstName: result.name,
         lastName: result.lastName || '',
         jobTitle: result.jobTitle || result.role,
         startDate: result.startDate,
-      }).catch(() => {});
+      }));
     }
 
-    new WorkflowEngineService(c.env.DB, c.env).trigger({
+    runInBackground(c, new WorkflowEngineService(c.env.DB, c.env).trigger({
       companyId,
       workflowKey: 'onboarding',
       triggerEvent: 'employee.created',
@@ -72,7 +73,7 @@ export const createEmployee = async (c: Context<AppEnv>) => {
         department: result.department,
         startDate: result.startDate,
       },
-    }).catch(() => {});
+    }));
 
     return c.json(result, 201);
   } catch (err: any) {

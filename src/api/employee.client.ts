@@ -251,6 +251,25 @@ export const useUpdateMyProfile = () => {
   });
 };
 
+// First sign-in setup: saves the details and moves the account from onboarding to active.
+export const useCompleteOnboarding = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetchWithTenant(`${API_URL}/employee/me/complete-onboarding`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || 'Failed to save your details');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+    },
+  });
+};
+
 export const useAddEmergencyContact = () => {
   const queryClient = useQueryClient();
   return useMutation({
