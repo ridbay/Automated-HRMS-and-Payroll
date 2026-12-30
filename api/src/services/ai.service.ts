@@ -96,6 +96,12 @@ const TOOL_SCHEMAS = [
   },
 ] as const;
 
+/** A role check refused the call. `ask` tells the person this itself instead of relying on the model to repeat it. */
+const denied = (error: string) => ({ error, accessDenied: true as const });
+
+const foundSomething = (output: any) =>
+  Array.isArray(output) ? output.length > 0 : !!output && !output.error && !(Array.isArray(output.results) && output.results.length === 0);
+
 const SYSTEM_PROMPT = (caller: AiCaller) =>
   `You are the ZenHR assistant, embedded in a Nigerian HRMS & payroll platform. The person asking is employee ${caller.employeeId} with role ${caller.role}. ` +
   `For simple greetings or general conversational pleasantries (like "hi", "hello", "hey"), greet the user politely and offer help without calling any tools or looking up their profile. ` +
@@ -103,6 +109,7 @@ const SYSTEM_PROMPT = (caller: AiCaller) =>
   `Once a tool provides the necessary information, synthesize the final answer directly without calling the tool again. ` +
   `Every employee, regardless of role, can ask about a coworker's public directory info (title, department, manager, work email) via getEmployee/searchEmployees — that's not privileged data. ` +
   `For questions about company policy, process, or "how does X work here", use searchCompanyDocuments before answering from general knowledge — this company's own documents take priority over anything you already know. ` +
+  `Never look for payroll totals, leave balances, headcount or compliance tasks in company documents: call the tool for that data, even if you expect it to be refused. ` +
   `If searchCompanyDocuments returns no matches, say plainly that nothing in the company's uploaded documents covers it rather than guessing. When you do answer from a document, name which document it came from. ` +
   `If a tool result contains an "error" field, that means the question is outside what this person is allowed to see — explain that plainly and don't try another tool to work around it. ` +
   `Keep answers concise and concrete.`;
@@ -228,9 +235,9 @@ export class AiService {
     if (!isPrivileged(caller.role) && targetId !== caller.employeeId) {
       if (caller.role === 'MANAGER') {
         const reports = await this.getManagedEmployeeIds(caller.companyId, caller.employeeId);
-        if (!reports.has(targetId)) return { error: "You can only view your own leave balance or your direct reports'." };
+        if (!reports.has(targetId)) return denied("You can only view your own leave balance or your direct reports'.");
       } else {
-        return { error: 'You can only view your own leave balance.' };
+        return denied('You can only view your own leave balance.');
       }
     }
 
@@ -255,7 +262,7 @@ export class AiService {
 
   private async getPendingLeaveRequests(caller: AiCaller) {
     if (!isPrivileged(caller.role) && caller.role !== 'MANAGER') {
-      return { error: 'Only managers and HR Admin/Super Admin can view pending leave requests.' };
+      return denied('Only managers and HR Admin/Super Admin can view pending leave requests.');
     }
 
     let rows = await this.db.query.leaveRequests.findMany({
@@ -304,7 +311,7 @@ export class AiService {
   }
 
   private async getPayrollSummary(caller: AiCaller, args: { month?: number; year?: number }) {
-    if (!hasPayrollAccess(caller.role)) return { error: 'Only administrative and payroll roles can access payroll data.' };
+    if (!hasPayrollAccess(caller.role)) return denied('Only administrative and payroll roles can access payroll data.');
 
     const now = new Date();
     const month = args.month || now.getMonth() + 1;
@@ -337,7 +344,7 @@ export class AiService {
   }
 
   private async getComplianceTasksDue(caller: AiCaller) {
-    if (!hasPayrollAccess(caller.role)) return { error: 'Only administrative and payroll roles can access compliance data.' };
+    if (!hasPayrollAccess(caller.role)) return denied('Only administrative and payroll roles can access compliance data.');
     const rows = await this.db.query.complianceTasks.findMany({
       where: and(eq(schema.complianceTasks.companyId, caller.companyId), eq(schema.complianceTasks.status, 'pending')),
     });
@@ -401,6 +408,8 @@ export class AiService {
       { role: 'user', content: question },
     ];
     const toolsUsed: string[] = [];
+    const refusals = new Set<string>();
+    let hasFindings = false;
 
     for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
       const result: any = await this.ai.run(MODEL, { messages, tools: TOOL_SCHEMAS as any });
@@ -430,12 +439,21 @@ export class AiService {
         toolsUsed.push(call.name);
         const fn = this.tools[call.name];
         const output = fn ? await fn(caller, call.arguments || {}).catch((err: any) => ({ error: err.message })) : { error: `Unknown tool "${call.name}"` };
+        if (output?.accessDenied) refusals.add(output.error);
+        else if (foundSomething(output)) hasFindings = true;
         messages.push({
           role: 'tool',
           name: call.name,
           tool_call_id: idsForCalls[idx],
           content: JSON.stringify(output),
         });
+      }
+
+      // Nothing to report except the refusal, so say exactly that. Left to the
+      // model, it sometimes went on to search documents and blamed those instead.
+      if (refusals.size > 0 && !hasFindings) {
+        await this.logQuery(caller, question, toolsUsed);
+        return { answer: [...refusals].join(' '), toolsUsed };
       }
     }
 

@@ -6,15 +6,13 @@
 <!--
   Figure 4.9: Generated payslip and statutory compliance calendar.
   Real screenshots (local stack, demo company Ebony Crest Foods Ltd).
-  (a) Generated employee payslip showing decomposed earnings (basic, allowances) and statutory deductions (PAYE, pension) with amount in words.
+  (a) Generated employee payslip showing decomposed earnings (basic, housing, transport and other allowances) and statutory deductions (PAYE, pension, NHF) with amount in words.
   (b) Statutory compliance calendar showing automatically generated remittance tasks (PAYE, pension, NHF, NSITF) with statutory deadlines and amounts.
   Capture:
-    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_9a_payslip.png --tab "my payroll" --eval scripts/demo/shots/fig4_9a_payslip.js --wait 3000 --width 1440 --height 1300
+    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_9a_payslip.png --tab pay --eval scripts/demo/shots/fig4_9a_payslip.js --wait 3000 --width 1440 --height 1300
     node scripts/demo/capture.mjs folake project/figures/screens/fig4_9b_compliance.png --tab "compliance" --wait 3000 --width 1440 --height 1000
-  Crops (2x):
-    a: sips -c 1950 1800 --cropOffset 180 780 project/figures/screens/fig4_9a_payslip.png --out project/figures/screens/fig4_9a_payslip_crop.png
-    b: sips -c 1200 2300 --cropOffset 160 536 project/figures/screens/fig4_9b_compliance.png --out project/figures/screens/fig4_9b_compliance_crop.png
-  Render: scripts/figures/render.sh figure_4_9 1100 1320
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_9 1100 1369
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

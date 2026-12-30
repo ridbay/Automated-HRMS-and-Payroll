@@ -944,7 +944,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
             );
 
             return (
-              <div key={status} className="min-w-52 flex-1 flex flex-col gap-6">
+              <div key={status} className="min-w-48 flex-1 flex flex-col gap-6">
                 <div className="flex justify-between items-center px-4">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-semibold text-slate-900">
@@ -1388,7 +1388,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
           return (
             <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide">
               {columns.map((col) => (
-                <div key={col.id} className="min-w-52 flex-1 flex flex-col gap-6">
+                <div key={col.id} className="min-w-48 flex-1 flex flex-col gap-6">
                   <div className="flex justify-between items-center px-4">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-semibold text-slate-900">
@@ -1823,11 +1823,6 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                 <div className="flex items-center gap-6">
                   <div className="relative">
                     <Avatar name={candidateDetail.name} src={candidateDetail.avatar} size="lg" />
-                    <div className="absolute -bottom-1 -right-1 w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-lg border-2 border-indigo-50 ring-4 ring-white">
-                      <span className="text-xs font-semibold text-indigo-600">
-                        {candidateDetail.rating}
-                      </span>
-                    </div>
                   </div>
                   <div>
                     <h2 className="text-xl font-semibold text-slate-900">
@@ -1844,6 +1839,11 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                       <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-medium">
                         {candidateDetail.source}
                       </span>
+                      {!!candidateDetail.rating && (
+                        <span className="px-3 py-1 bg-slate-100 text-slate-500 rounded-lg text-xs font-medium">
+                          Rating {candidateDetail.rating}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2119,7 +2119,7 @@ const Recruitment: React.FC<{ initialTab?: RecruitmentTab }> = ({ initialTab = "
                                   {sc.recommendation && (
                                     <span
                                       className={`px-3 py-1 rounded-lg text-xs font-medium ${
-                                        sc.recommendation === "Hire"
+                                        ["Hire", "Strong Hire"].includes(sc.recommendation)
                                           ? "bg-emerald-50 text-emerald-700"
                                           : sc.recommendation === "No Hire"
                                             ? "bg-rose-50 text-rose-600"

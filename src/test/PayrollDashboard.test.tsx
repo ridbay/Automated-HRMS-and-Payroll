@@ -75,9 +75,9 @@ describe('PayrollDashboard', () => {
     expect(container.querySelector('.animate-spin')).toBeInTheDocument();
   });
 
-  it('renders KPI values, including combined tax + pension and formatted active loans', () => {
+  it('renders KPI values, including total deductions and formatted active loans', () => {
     render(<PayrollDashboard />);
-    expect(screen.getByText('Tax + Pension').closest('div')!.textContent).toContain('₦3,000,000');
+    expect(screen.getByText('Total Deductions').closest('div')!.textContent).toContain('₦4,000,000');
     expect(screen.getByText('Employees on Payroll').closest('div')!.textContent).toContain('40');
   });
 

@@ -9,12 +9,11 @@
   (two approved requests from seed-demo.mjs); Adebola Okafor and Segun Bakare have pending requests
   to their manager, Tunde Okonkwo.
   Capture:
-    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_5a_balances.png --tab "my leaves" --wait 5000 --height 1100
-    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_5b_form.png --tab "my leaves" --eval scripts/demo/shots/fig4_5a_newrequest.js --wait 3000 --height 1100
+    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_5a_balances.png --tab leave --wait 5000 --height 1100
+    node scripts/demo/capture.mjs amaka project/figures/screens/fig4_5b_form.png --tab leave --eval scripts/demo/shots/fig4_5a_newrequest.js --wait 3000 --height 1100
     node scripts/demo/capture.mjs tunde project/figures/screens/fig4_5c_approvals.png --tab "approvals" --wait 4000 --height 1100
-  Crops (2x): a -c 640 2300 --cropOffset 164 536; b -c 954 1532 --cropOffset 506 930; c -c 780 2300 --cropOffset 374 536
-  (the page's "Team Availability" and "Leave Policy" cards are static text, so they are cropped out of (a)).
-  Render: scripts/figures/render.sh figure_4_5 1100 1210
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_5 1100 1369
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

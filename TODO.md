@@ -30,7 +30,7 @@ The thesis (4.3.1) says *every* query in the service and controller layers was r
 
 ### 4. Re-run and re-capture
 
-- [x] Re-run both test suites. Update Table 4.2 (test files, test cases, durations) and the 4.4.2 paragraph in `project/chapter4-revisions.md` §2. (64 backend files, 427 tests, 6.87s; 49 frontend files, 507 tests, 59.89s; 113 files, 934 tests total).
+- [x] Re-run both test suites. Update Table 4.2 (test files, test cases, durations) and the 4.4.2 paragraph in `project/chapter4-revisions.md` §2. (30 December 2026: 67 backend files, 461 tests, 5.30s; 53 frontend files, 538 tests, 34.24s; 120 files, 999 tests total).
 - [x] Capture Figure 4.12 (terminal screenshot) **after** this, from the same run (`project/figures/figure_4_12.png` generated and verified).
 
 ## Role guards: make the code match Table 3.1 (Figure 3.4 assumes these are done)

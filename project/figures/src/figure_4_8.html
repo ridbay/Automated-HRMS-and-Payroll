@@ -6,12 +6,12 @@
 <!--
   Figure 4.8: Payroll run preview with pre-run exceptions.
   Real screenshot (local stack, demo company Ebony Crest Foods Ltd), signed in as Payroll Officer Emeka Nwankwo.
-  Pre-run preview for October 2026 computes company-wide gross, deductions, and net totals while flagging
+  Pre-run preview for December 2026 computes company-wide gross, deductions, and net totals while flagging
   compliance blocking exceptions (Chinedu Obi missing bank details) before submission for approval.
   Capture:
     node scripts/demo/capture.mjs emeka project/figures/screens/fig4_8b_payroll_main.png --tab "payroll" --wait 4000 --width 1440 --height 1000
-  Crop (2x): sips -c 1200 2300 --cropOffset 130 536 project/figures/screens/fig4_8b_payroll_main.png --out project/figures/screens/fig4_8_payroll_crop.png
-  Render: scripts/figures/render.sh figure_4_8 1100 660
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_8 1100 668
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

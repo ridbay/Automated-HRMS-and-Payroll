@@ -8,11 +8,11 @@
   Real screenshots (local stack, demo company; profile detail from scripts/demo/seed-profile.mjs,
   audit entries produced through PUT /admin/employees/:id).
   Capture (signed in as HR Administrator Folake Ogunleye):
-    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2a_directory.png --tab "employee mgmt" --eval scripts/demo/shots/fig4_2a_roster.js --wait 3000
-    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2_leave.png --tab "employee mgmt" --eval scripts/demo/shots/fig4_2_leave.js --wait 2500 --height 1180
-    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2_audit.png --tab "employee mgmt" --eval scripts/demo/shots/fig4_2_audit.js --wait 2500 --height 1180
-  Crops (2x px): roster -c 1236 2368 --cropOffset 140 512; leave -c 1236 2368 --cropOffset 1064 512; audit -c 604 2368 --cropOffset 1276 512.
-  Render: scripts/figures/render.sh figure_4_2 1100 1530
+    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2a_directory.png --tab employees --eval scripts/demo/shots/fig4_2a_roster.js --wait 3000
+    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2_leave.png --tab employees --eval scripts/demo/shots/fig4_2_leave.js --wait 2500 --height 1180
+    node scripts/demo/capture.mjs folake project/figures/screens/fig4_2_audit.png --tab employees --eval scripts/demo/shots/fig4_2_audit.js --wait 2500 --height 1180
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_2 1100 1871
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

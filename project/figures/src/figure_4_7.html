@@ -9,8 +9,8 @@
   /careers/:companyIdentifier/:requisitionId without an authentication gate.
   Capture:
     node scripts/demo/capture.mjs anon project/figures/screens/fig4_7_careers_requisition.png --path "/careers/comp-73F42AE6/REQ-DEMO-comp-73F42AE6-0" --wait 3000 --width 1440 --height 900
-  Crop (2x): sips -c 1600 2880 --cropOffset 0 0 project/figures/screens/fig4_7_careers_requisition.png --out project/figures/screens/fig4_7_careers_crop.png
-  Render: scripts/figures/render.sh figure_4_7 1100 680
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_7 1100 477
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

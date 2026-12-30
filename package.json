@@ -9,6 +9,9 @@
     "dev:api": "npm run dev --prefix api",
     "build": "vite build",
     "preview": "vite preview",
+    "deploy": "npm run build && npm run deploy:api && npm run deploy:web",
+    "deploy:api": "npm run deploy --prefix api",
+    "deploy:web": "api/node_modules/.bin/wrangler pages deploy dist --project-name automated-hrms-and-payroll --branch master",
     "test": "vitest",
     "test:run": "vitest run"
   },

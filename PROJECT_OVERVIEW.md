@@ -330,9 +330,11 @@ established per-request in one of two ways:
                  └───────────────┘
 ```
 
-Backend deploys via `wrangler deploy --minify`; frontend builds via `vite build` and deploys via
-`wrangler pages deploy dist --project-name automated-hrms-and-payroll`. There is no CI/CD pipeline
-configured in-repo (no `.github/workflows`) — deploys are run manually from a developer machine.
+`npm run deploy` from the repo root deploys everything: it builds the frontend, applies all pending
+D1 migrations to production, deploys the Worker, then deploys the frontend to Cloudflare Pages, and
+stops at the first failure. It ships the working folder, including uncommitted changes. The Pages
+project is also connected to Git, so a push to `master` deploys the frontend (only) by itself.
+GitHub Actions (`.github/workflows/ci.yml`) runs tests and a build but does not deploy.
 
 ---
 

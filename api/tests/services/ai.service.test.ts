@@ -167,7 +167,9 @@ describe('Ai Service', () => {
   describe('getPayrollSummary / getComplianceTasksDue', () => {
     it('blocks payroll data for a manager', async () => {
       mockAi.run = mockAiRun([{ name: 'getPayrollSummary', arguments: {} }], "Can't share that.");
-      await service.ask(manager, "What's this month's payroll total?");
+      const result = await service.ask(manager, "What's this month's payroll total?");
+      // The refusal comes from the server, not from the model's wording.
+      expect(result.answer).toBe('Only administrative and payroll roles can access payroll data.');
       // employees.findMany would be called by PayrollService.getDashboard if it ran — it must not.
       expect(mockDb.query.payrollRuns.findMany).not.toHaveBeenCalled();
     });

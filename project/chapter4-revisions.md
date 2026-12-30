@@ -75,7 +75,7 @@ The report treats the header-based tenant fallback (Section 3.8.7) as a defect t
 
 ## 2. Section 4.4: testing (Table 4.2 is out of date)
 
-The suites were re-run on 7 October 2026. The backend now has **63 files / 404 tests** (the draft says 57 / 275), and the frontend, which the draft says has no test harness, has **49 files / 507 tests**. All pass.
+The suites were re-run on 30 December 2026. The backend now has **67 files / 461 tests** (the draft says 57 / 275), and the frontend, which the draft says has no test harness, has **53 files / 538 tests**. All pass.
 
 **4.4.1: insert after the "Integration tests" paragraph:**
 
@@ -87,24 +87,24 @@ Table 4.2: Automated test suite execution results
 
 | Metric | Backend (API) | Frontend (UI) |
 |---|---:|---:|
-| Test files executed | 64 | 49 |
-| Test files passed | 64 | 49 |
+| Test files executed | 67 | 53 |
+| Test files passed | 67 | 53 |
 | Test files failed | 0 | 0 |
-| Individual test cases executed | 427 | 507 |
-| Individual test cases passed | 427 | 507 |
+| Individual test cases executed | 461 | 538 |
+| Individual test cases passed | 461 | 538 |
 | Individual test cases failed | 0 | 0 |
 | Pass rate | 100% | 100% |
-| Total wall-clock duration | 6.87 s | 59.89 s |
+| Total wall-clock duration | 5.30 s | 34.24 s |
 
 [Take these numbers from the same run as your Figure 4.12 screenshot. Durations vary slightly between runs.]
 
 **Replace the paragraph beginning "All 57 test files…" and the "execution time" paragraph after it with:**
 
-> All 113 test files and all 934 individual test cases passed. The backend suite completed in 6.87 seconds of wall-clock time, of which the tests themselves accounted for 1.48 seconds. That figure is a property of the architecture rather than an incidental detail: because the service layer is testable in isolation from both the database and the HTTP layer, as NFR15 requires, no backend test provisions a database, starts a server, or waits on a network call, and running the full suite is a routine step during development rather than an occasional exercise. The frontend suite is slower, at 59.89 seconds, and the difference lies in set-up rather than in the tests: each test file constructs its own simulated browser environment, and Vitest attributes roughly 30% of the suite's tracked time to that construction alone.
+> All 120 test files and all 999 individual test cases passed. The backend suite completed in 5.30 seconds of wall-clock time, of which the tests themselves accounted for 1.37 seconds. That figure is a property of the architecture rather than an incidental detail: because the service layer is testable in isolation from both the database and the HTTP layer, as NFR15 requires, no service or controller test provisions a database, starts a server, or waits on a network call (one test file applies every migration to an in-memory SQLite database and compares the result with the data model), and running the full suite is a routine step during development rather than an occasional exercise. The frontend suite is slower, at 34.24 seconds, and the difference lies in set-up rather than in the tests: each test file constructs its own simulated browser environment, and Vitest attributes roughly 31% of the suite's tracked time to that construction alone.
 
 **Replace the "Coverage boundary" paragraph with:**
 
-> Coverage boundary. Each suite tests its own layer in isolation: the backend suite replaces the database with a mock, and the frontend suite replaces the API client with a mock. Neither exercises the deployed platform, and no end-to-end test drives the user interface against a running backend. The 100% pass rate should be read with that boundary in mind. Section 4.5.3 reports a defect that passed both suites and surfaced only against the real database, which is the clearest evidence of what the boundary leaves untested.
+> Coverage boundary. Each suite tests its own layer in isolation: the backend suite replaces the database with a mock, apart from the one file that checks the migrations against SQLite, and the frontend suite replaces the API client with a mock. Neither exercises the deployed platform, and no end-to-end test drives the user interface against a running backend. The 100% pass rate should be read with that boundary in mind. Section 4.5.3 reports a defect that passed both suites and surfaced only against the real database, which is the clearest evidence of what the boundary leaves untested.
 
 **Figure 4.12 (was 4.1): replace the placeholder with a screenshot and introduce it with:**
 

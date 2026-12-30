@@ -9,13 +9,11 @@
   through the ATS API by scripts/demo/seed-recruitment.mjs: two scorecards on Ifeanyi Okoro's technical
   interview, submitted under two different tokens (Zainab Bello, Recruiter; Tunde Okonkwo, hiring manager).
   Capture:
-    node scripts/demo/capture.mjs zainab project/figures/screens/fig4_6a_kanban.png --tab "pipeline" --eval scripts/demo/shots/fig4_6a_kanban.js --wait 3000 --height 1100 --width 2000
+    node scripts/demo/capture.mjs zainab project/figures/screens/fig4_6a_kanban.png --tab "pipeline" --eval scripts/demo/shots/fig4_6a_kanban.js --wait 3000 --height 1100 --width 1600
     node scripts/demo/capture.mjs zainab project/figures/screens/fig4_6b_evaluation.png --tab "pipeline" --eval scripts/demo/shots/fig4_6_evaluation.js --wait 2500 --height 1300
     node scripts/demo/capture.mjs zainab project/figures/screens/fig4_6c_timeline.png --tab "pipeline" --eval scripts/demo/shots/fig4_6_timeline.js --wait 2500 --height 1300
-  Crops (2x): a -c 1400 3364 --cropOffset 700 576; b and c -c 2240 1792 --cropOffset 80 1088
-  (the board's "Active pipeline" header is cropped out: it names one requisition but the board lists
-  candidates from all requisitions; see TODO.md).
-  Render: scripts/figures/render.sh figure_4_6 1100 1260
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_6 1100 1492
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

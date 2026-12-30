@@ -47,6 +47,30 @@ describe('Admin Payroll Controller', () => {
     };
   });
 
+  describe('updateTaxBrackets', () => {
+    beforeEach(() => {
+      PayrollService.prototype.replaceTaxBrackets = vi.fn().mockResolvedValue([]);
+      mockContext.get.mockReturnValue('comp-1');
+    });
+
+    it.each([
+      ['wrong field names', [{ minAmount: 0, maxAmount: 800000, rate: 0 }]],
+      ['no bands', []],
+      ['a missing rate', [{ minIncome: 0, maxIncome: null }]],
+    ])('refuses %s without touching the saved bands', async (_name, brackets) => {
+      mockContext.req.json.mockResolvedValue({ brackets });
+      const res: any = await payrollController.updateTaxBrackets(mockContext);
+      expect(res.status).toBe(400);
+      expect(PayrollService.prototype.replaceTaxBrackets).not.toHaveBeenCalled();
+    });
+
+    it('saves valid bands, including a 0% first band', async () => {
+      mockContext.req.json.mockResolvedValue({ brackets: [{ minIncome: 0, maxIncome: 800000, ratePercent: 0 }] });
+      await payrollController.updateTaxBrackets(mockContext);
+      expect(PayrollService.prototype.replaceTaxBrackets).toHaveBeenCalled();
+    });
+  });
+
   it('getPayrollSettings should fetch settings', async () => {
     mockContext.get.mockReturnValue('comp-1');
     (PayrollService.prototype.getSettings as any).mockResolvedValue({ id: 'set-1' });

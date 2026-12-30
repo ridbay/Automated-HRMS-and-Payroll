@@ -29,11 +29,11 @@ Project: *Design and Implementation of a Scalable Human Resource Management Syst
 | Figure 4.5 Leave balances / approval | `figure_4_5.png` | Real screenshots |
 | Figure 4.6 Recruitment pipeline | `figure_4_6.png` | Real screenshots |
 | Figure 4.7 Public careers page | `figure_4_7.png` | Real screenshot + rendered browser address bar |
-| Figure 4.8 Payroll preview & exceptions | `figure_4_8.png` | Real screenshots (October 2026 preview with Chinedu Obi missing bank details exception) |
+| Figure 4.8 Payroll preview & exceptions | `figure_4_8.png` | Real screenshots (December 2026 preview with Chinedu Obi missing bank details exception) |
 | Figure 4.9 Payslip & compliance calendar | `figure_4_9.png` | Real screenshots (Amaka Eze itemised payslip + statutory compliance remittance calendar) |
-| Figure 4.10 Review cycle configuration | `figure_4_10.png` | Real screenshots (active Q3 2026 Review stage progression bar + stage window timeline editor) |
+| Figure 4.10 Review cycle configuration | `figure_4_10.png` | Real screenshots (active Q4 2026 Review stage progression bar + stage window timeline editor) |
 | Figure 4.11 AI assistant scoped & refusal | `figure_4_11.png` | Real screenshots using Workers AI ((a) HR Admin headcount query, (b) Manager payroll refusal) |
-| Figure 4.12 Test suite execution | `figure_4_12.png` | Light terminal capture of joint test suites (113 files, 934 tests passed) |
+| Figure 4.12 Test suite execution | `figure_4_12.png` | Terminal output of both test suites, copied from one run on 30 December 2026 (120 files, 999 tests passed) |
 | Figure 4.13 Response-time curves | `figure_4_13.png` | Cold-start and warm-path response times by operation category |
 | Figure 4.14 Cost curve | `figure_4_14.png` | Matplotlib curve (`scripts/figures/figure_4_3_cost_curve.py`) |
 

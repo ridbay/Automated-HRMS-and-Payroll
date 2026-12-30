@@ -9,8 +9,8 @@
   with a temporary password issued by HR via POST /admin/employees/:id/reset-temporary-password.
   Capture: node scripts/demo/capture.mjs anon project/figures/screens/fig4_1a_login.png --eval scripts/demo/shots/fig4_1a_login.js --wait 2500
            node scripts/demo/capture.mjs anon project/figures/screens/fig4_1b_force_change.png --eval scripts/demo/shots/fig4_1b_force_change.js --wait 2500
-  then crop to the sign-in panel ((a) sips -c 1232 1146 --cropOffset 284 1446; (b) sips -c 1414 1146 --cropOffset 193 1446).
-  Render: scripts/figures/render.sh figure_4_1 1100 760
+  Crop: scripts/figures/crop.sh
+  Render: scripts/figures/render.sh figure_4_1 1100 792
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }

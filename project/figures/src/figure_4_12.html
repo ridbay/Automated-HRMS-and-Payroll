@@ -5,7 +5,9 @@
 <title>Figure 4.12: Automated Test Suite Output</title>
 <!--
   Figure 4.12: Terminal output of the backend and frontend test suites.
-  Render: scripts/figures/render.sh figure_4_12 1100 860
+  Every line is copied from one run of both suites on 30 December 2026 (local paths shortened to ~, file list cut where marked,
+  frontend act() warnings on stderr left out).
+  Render: scripts/figures/render.sh figure_4_12 1100 808
 -->
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }
@@ -99,53 +101,48 @@
       <div class="terminal-title">zenhr_automated_hrms_payroll — zsh — 110×38</div>
     </div>
     <div class="terminal-body">
-      <div><span class="prompt">zenhr_automated_hrms_payroll %</span> <span class="cmd">npm run test:run --prefix api && npm run test:run</span></div>
+      <div><span class="prompt">zenhr_automated_hrms_payroll/api %</span> <span class="cmd">npx vitest run --reporter=default</span></div>
       <div style="height: 8px;"></div>
-      <div><span class="badge-run">RUN</span> <span class="cyan">v4.1.10</span> <span class="dim">/Users/ridbay/Projects/Personal/zenhr_automated_hrms_payroll/api</span></div>
+      <div><span class="badge-run">RUN</span> <span class="cyan">v4.1.10</span> <span class="dim">~/zenhr_automated_hrms_payroll/api</span></div>
       <div style="height: 6px;"></div>
-      <div><span class="check">✓</span> tests/routes/crossTenant.test.ts <span class="dim">(11 tests)</span> <span class="dim">16ms</span></div>
-      <div><span class="check">✓</span> tests/routes/payroll.routes.test.ts <span class="dim">(8 tests)</span> <span class="dim">9ms</span></div>
-      <div><span class="check">✓</span> tests/services/payroll.service.test.ts <span class="dim">(24 tests)</span> <span class="dim">38ms</span></div>
-      <div><span class="check">✓</span> tests/services/ai.service.test.ts <span class="dim">(22 tests)</span> <span class="dim">18ms</span></div>
-      <div><span class="check">✓</span> tests/services/support.service.test.ts <span class="dim">(2 tests)</span> <span class="dim">4ms</span></div>
-      <div><span class="check">✓</span> tests/controllers/auth.controller.test.ts <span class="dim">(16 tests)</span> <span class="dim">6ms</span></div>
-      <div><span class="check">✓</span> tests/controllers/support.controller.test.ts <span class="dim">(10 tests)</span> <span class="dim">6ms</span></div>
-      <div><span class="check">✓</span> tests/controllers/admin/leave.controller.test.ts <span class="dim">(2 tests)</span> <span class="dim">4ms</span></div>
-      <div><span class="check">✓</span> tests/controllers/admin/learning.controller.test.ts <span class="dim">(4 tests)</span> <span class="dim">5ms</span></div>
-      <div><span class="dim">... [55 additional backend controller, route, middleware, and service test files]</span></div>
+      <div><span class="check">✓</span> tests/services/employee.service.test.ts <span class="dim">(8 tests)</span> <span class="dim">20ms</span></div>
+      <div><span class="check">✓</span> tests/services/benefits.service.test.ts <span class="dim">(7 tests)</span> <span class="dim">26ms</span></div>
+      <div><span class="check">✓</span> tests/services/resend.service.test.ts <span class="dim">(17 tests)</span> <span class="dim">17ms</span></div>
+      <div><span class="check">✓</span> tests/services/assessment.service.test.ts <span class="dim">(5 tests)</span> <span class="dim">20ms</span></div>
+      <div><span class="check">✓</span> tests/services/payroll.service.test.ts <span class="dim">(24 tests)</span> <span class="dim">54ms</span></div>
+      <div><span class="check">✓</span> tests/services/ats.service.test.ts <span class="dim">(21 tests)</span> <span class="dim">42ms</span></div>
+      <div><span class="check">✓</span> tests/migrations.test.ts <span class="dim">(11 tests)</span> <span class="dim">111ms</span></div>
+      <div><span class="check">✓</span> tests/services/auth.service.test.ts <span class="dim">(19 tests)</span> <span class="dim">245ms</span></div>
+      <div><span class="check">✓</span> tests/services/monnify.service.test.ts <span class="dim">(14 tests)</span> <span class="dim">23ms</span></div>
+      <div><span class="dim">... [58 further test files, all passed, omitted here]</span></div>
       <div style="height: 6px;"></div>
       <div class="summary-box">
-        <div><span class="bold">Test Files</span>  <span class="green">64 passed</span> (64)</div>
-        <div><span class="bold">Tests</span>       <span class="green">427 passed</span> (427)</div>
-        <div><span class="bold">Start at</span>    23:33:46</div>
-        <div><span class="bold">Duration</span>    <span class="bold">6.87s</span> <span class="dim">(transform 11.14s, setup 0ms, import 48.59s, tests 1.37s, environment 10ms)</span></div>
+        <div><span class="bold">Test Files</span> <span class="green">67 passed (67)</span></div>
+        <div><span class="bold">Tests</span> <span class="green">461 passed (461)</span></div>
+        <div><span class="bold">Start at</span> 17:24:04</div>
+        <div><span class="bold">Duration</span> <span class="bold">5.30s</span> <span class="dim">(transform 3.85s, setup 0ms, import 35.51s, tests 1.37s, environment 4ms)</span></div>
       </div>
-
       <div class="sep"></div>
-
-      <div><span class="dim">> zenhr---automated-hrms-&-payroll@0.0.0 test:run</span></div>
-      <div><span class="dim">> vitest run</span></div>
-      <div style="height: 4px;"></div>
-      <div><span class="badge-run">RUN</span> <span class="cyan">v5.0.1</span> <span class="dim">/Users/ridbay/Projects/Personal/zenhr_automated_hrms_payroll</span></div>
+      <div><span class="prompt">zenhr_automated_hrms_payroll %</span> <span class="cmd">npx vitest run --reporter=default</span></div>
+      <div style="height: 8px;"></div>
+      <div><span class="badge-run">RUN</span> <span class="cyan">v5.0.1</span> <span class="dim">~/zenhr_automated_hrms_payroll</span></div>
       <div style="height: 6px;"></div>
-      <div><span class="check">✓</span> src/test/ApprovalCenter.test.tsx <span class="dim">(7 tests)</span> <span class="dim">99ms</span></div>
-      <div><span class="check">✓</span> src/test/Recruitment.test.tsx <span class="dim">(12 tests)</span> <span class="dim">754ms</span></div>
-      <div><span class="check">✓</span> src/test/AttendanceManagement.test.tsx <span class="dim">(20 tests)</span> <span class="dim">412ms</span></div>
-      <div><span class="check">✓</span> src/test/AssetManagement.test.tsx <span class="dim">(7 tests)</span> <span class="dim">418ms</span></div>
-      <div><span class="check">✓</span> src/test/Payroll.test.tsx <span class="dim">(17 tests)</span> <span class="dim">894ms</span></div>
-      <div><span class="check">✓</span> src/test/Reports.test.tsx <span class="dim">(18 tests)</span> <span class="dim">696ms</span></div>
-      <div><span class="check">✓</span> src/test/HRDashboard.test.tsx <span class="dim">(12 tests)</span> <span class="dim">579ms</span></div>
-      <div><span class="check">✓</span> src/test/EmployeeDetail.test.tsx <span class="dim">(29 tests)</span> <span class="dim">35085ms</span></div>
-      <div><span class="dim">... [41 additional frontend feature component and workflow test files]</span></div>
+      <div><span class="check">✓</span> src/test/Onboarding.test.tsx <span class="dim">(9 tests)</span> <span class="dim">181ms</span></div>
+      <div><span class="check">✓</span> src/test/EmployeeLMS.test.tsx <span class="dim">(12 tests)</span> <span class="dim">204ms</span></div>
+      <div><span class="check">✓</span> src/test/AttendanceManagement.test.tsx <span class="dim">(20 tests)</span> <span class="dim">302ms</span></div>
+      <div><span class="check">✓</span> src/test/RegisterPage.test.tsx <span class="dim">(5 tests)</span> <span class="dim">363ms</span></div>
+      <div><span class="check">✓</span> src/test/LoginPage.test.tsx <span class="dim">(11 tests)</span> <span class="dim">673ms</span></div>
+      <div><span class="check">✓</span> src/test/Workforce.test.tsx <span class="dim">(18 tests)</span> <span class="dim">960ms</span></div>
+      <div><span class="check">✓</span> src/test/Performance.test.tsx <span class="dim">(9 tests)</span> <span class="dim">589ms</span></div>
+      <div><span class="check">✓</span> src/test/AdminLeaveRequests.test.tsx <span class="dim">(10 tests)</span> <span class="dim">273ms</span></div>
+      <div><span class="dim">... [45 further test files, all passed, omitted here]</span></div>
       <div style="height: 6px;"></div>
       <div class="summary-box">
-        <div><span class="bold">Test Files</span>  <span class="green">49 passed</span> (49)</div>
-        <div><span class="bold">Tests</span>       <span class="green">507 passed</span> (507)</div>
-        <div><span class="bold">Start at</span>    23:34:12</div>
-        <div><span class="bold">Duration</span>    <span class="bold">59.89s</span> <span class="dim">(environment 42%, tests 22%, transform 20%, import 11%, setup 4%)</span></div>
+        <div><span class="bold">Test Files</span> <span class="green">53 passed (53)</span></div>
+        <div><span class="bold">Tests</span> <span class="green">538 passed (538)</span></div>
+        <div><span class="bold">Start at</span> 17:24:09</div>
+        <div><span class="bold">Duration</span> <span class="bold">34.24s</span> <span class="dim">(tests 48%, environment 31%, import 9%, transform 8%, setup 4%)</span></div>
       </div>
-      <div style="height: 10px;"></div>
-      <div><span class="badge-pass">PASS</span> <span class="green">All 113 test files and all 934 automated test cases passed (100% pass rate)</span></div>
     </div>
   </div>
 </div>
